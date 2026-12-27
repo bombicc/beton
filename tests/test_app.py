@@ -1,20 +1,11 @@
 from datetime import date, time, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
 
-from beton.app import app
 from beton.calendar import Square, read_plan
 from beton.database import back_up
 
-ORIGIN = "http://localhost"
 TODAY = date.today()
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("BETON_DATA_DIR", str(tmp_path))
-    return TestClient(app, base_url=ORIGIN, headers={"origin": ORIGIN})
 
 
 @pytest.mark.parametrize(
