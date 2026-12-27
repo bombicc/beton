@@ -68,6 +68,20 @@ find("#appearance")?.addEventListener("change", ({ target }) => {
   document.documentElement.dataset[target.name] = target.value;
 });
 
+// Menu: switch between light and dark
+
+document.addEventListener("click", ({ target }) => {
+  if (!target.closest("#theme")) return;
+  const page = document.documentElement;
+  const macIsDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const isDark = page.dataset.theme === "system" ? macIsDark : page.dataset.theme === "dark";
+  const theme = isDark ? "light" : "dark";
+  page.dataset.theme = theme;
+  const choice = find(`#appearance [value="${theme}"]`);
+  if (choice) choice.checked = true;
+  htmx.ajax("POST", "/settings/appearance", { swap: "none", values: { theme } });
+});
+
 // Evening review: "Next" also adds what is still in the text field.
 
 document.addEventListener("click", (event) => {

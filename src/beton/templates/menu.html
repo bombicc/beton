@@ -8,4 +8,5 @@
 {% endfor %}
 {{ item("/insights", "Insights", path == "/insights") }}
 {{ item("/search", "Search", path == "/search") }}
+<button id="theme" aria-label="Switch between light and dark"><span>Light</span> <span>Dark</span></button>
 {{ item("/settings", "Settings", path.startswith("/settings")) }}
