@@ -8,12 +8,13 @@ A private daily journal that runs on your own computer. Plan your day, record wh
 - **Plan:** type `18:00 Call mum` or `09:00-11:00 Study` and press Enter. Tick it off when it's done.
 - **Journal:** one page per day, saved while you type. *Focus* hides everything else.
 - **Habits:** your own list, one click each, with streaks. Rate your mood, energy and sleep next to it.
+- **Evening review:** four short steps to close the day, with your own questions.
 - **Tasks:** a list with due dates. Put a task into a day with one click.
 - **Jobs:** a board of your applications. Interviews and follow-ups show up on their day.
 - **Learning:** topics with their courses, books and links, and how far you are in each.
 - **Yours to change:** features, colour, light or dark, and the amount of animation.
 
-An evening review and analytics are next. See the [plan](PLAN.md).
+Analytics are next. See the [plan](PLAN.md).
 
 ## Run it
 
