@@ -1,0 +1,93 @@
+"""The board of job applications, and the page of a single one."""
+
+from datetime import date
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Form, Request, Response
+from pydantic import BaseModel, NaiveDatetime
+
+from beton.database import Database, find
+from beton.jobs import STAGES, applications_by_stage, history, move_to_stage
+from beton.tables import Application
+from beton.templating import render
+
+router = APIRouter()
+
+Stage = Literal["Saved", "Applied", "Interview", "Offer", "Rejected"]
+
+
+class Details(BaseModel):
+    """The form on an application's page."""
+
+    company: str = ""
+    role: str = ""
+    applied_on: date | None = None
+    follow_up: date | None = None
+    interview: NaiveDatetime | None = None
+    link: str = ""
+    location: str = ""
+    salary: str = ""
+    contact: str = ""
+    cv: str = ""
+    notes: str = ""
+
+
+@router.get("")
+def board(request: Request, database: Database):
+    return render(request, "jobs.html", stages=applications_by_stage(database))
+
+
+@router.post("")
+def add_application(
+    request: Request,
+    database: Database,
+    company: Annotated[str, Form()],
+    role: Annotated[str, Form()] = "",
+    stage: Annotated[Stage, Form()] = "Applied",
+):
+    if company.strip():
+        new = Application(company=company.strip(), role=role.strip())
+        move_to_stage(database, new, stage)
+    return render(request, "job_board.html", stages=applications_by_stage(database))
+
+
+@router.get("/{application_id}")
+def application_page(request: Request, database: Database, application_id: int):
+    application = find(database, Application, application_id)
+    return render(
+        request,
+        "job.html",
+        job=application,
+        stages=STAGES,
+        history=history(database, application),
+    )
+
+
+@router.put("/{application_id}")
+def change_details(database: Database, application_id: int, details: Annotated[Details, Form()]):
+    application = find(database, Application, application_id)
+    details.company = details.company.strip() or application.company
+    application.sqlmodel_update(details.model_dump())
+    database.add(application)
+    database.commit()
+    return Response(status_code=204)
+
+
+@router.post("/{application_id}/stage")
+def change_stage(
+    request: Request, database: Database, application_id: int, stage: Annotated[Stage, Form()]
+):
+    application = find(database, Application, application_id)
+    if application.stage != stage:
+        move_to_stage(database, application, stage)
+    return render(request, "job_board.html", stages=applications_by_stage(database))
+
+
+@router.delete("/{application_id}")
+def remove_application(database: Database, application_id: int):
+    application = find(database, Application, application_id)
+    for change in history(database, application):
+        database.delete(change)
+    database.delete(application)
+    database.commit()
+    return Response(headers={"HX-Redirect": "/jobs"})

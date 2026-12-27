@@ -1,0 +1,31 @@
+.new-job { display: grid; grid-template-columns: 1fr 1fr auto auto; align-items: center; gap: 1.5rem; max-width: 60rem; margin-top: 1.5rem; }
+select { padding: .6rem 0; cursor: pointer; }
+
+/* Board */
+#board { display: grid; grid-template-columns: repeat(5, minmax(9.5rem, 1fr)); gap: 4px; margin-top: 2rem; overflow-x: auto; }
+#board section { min-height: 60vh; margin: 0; padding: .75rem; background: var(--level-0); transition: background var(--quick); }
+#board .drop-here { background: var(--level-1); }
+#board h3 { display: flex; justify-content: space-between; margin-bottom: .75rem; }
+#board h3 span { color: var(--soft); font-weight: 450; }
+.job { display: block; margin-bottom: 4px; padding: .7rem .75rem; background: var(--paper); overflow-wrap: anywhere; text-decoration: none; transition: background var(--quick), color var(--quick); }
+.job:hover { background: var(--ink); color: var(--paper); }
+.job strong { display: block; font-size: 1.125rem; font-weight: 640; line-height: 1.2; letter-spacing: -.02em; }
+.job small { display: block; margin-top: .5rem; font-size: .8125rem; }
+.job .late { font-weight: 700; }
+
+/* One application */
+.stages { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1.75rem; }
+.stages label { position: relative; padding: .7rem 1.1rem; background: var(--level-0); font-weight: 580; cursor: pointer; transition: background var(--quick); }
+.stages label:hover { background: var(--level-1); }
+.stages label:has(:checked) { background: var(--colour); color: #fff; }
+.stages label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.stages input { position: absolute; appearance: none; }
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem 2rem; margin-top: 2rem; }
+.details label { color: var(--soft); font-size: .875rem; }
+.details :is(input, textarea) { display: block; width: 100%; padding: .4rem 0; border-bottom: 1px solid var(--line); outline: 0; color: var(--ink); font-size: 1.0625rem; }
+.details :is(input, textarea):focus { border-color: var(--colour); }
+.details .notes { grid-column: 1 / -1; }
+.details textarea { min-height: 6rem; line-height: 1.5; resize: vertical; field-sizing: content; }
+.rows li > span { flex: 1; padding: .6rem 0; }
+.page h1 { margin-top: .5rem; }
+.remove-job { margin-top: 2.5rem; }

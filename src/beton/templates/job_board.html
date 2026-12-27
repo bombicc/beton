@@ -1,0 +1,18 @@
+{% from "macros.html" import short_date %}
+<div id="board">
+  {% for stage, jobs in stages.items() %}
+    <section data-stage="{{ stage }}">
+      <h3>{{ stage }} <span>{{ jobs | length }}</span></h3>
+      {% for job in jobs %}
+        <a class="job" href="/jobs/{{ job.id }}" data-job="{{ job.id }}" draggable="true">
+          <strong>{{ job.company }}</strong>
+          <span>{{ job.role }}</span>
+          {% if stage not in ("Offer", "Rejected") %}
+            {% if job.interview and job.interview.date() >= today() %}<small>Interview {{ short_date(job.interview) }}, {{ job.interview.strftime("%H:%M") }}</small>
+            {% elif job.follow_up %}<small class="{{ 'late' if job.follow_up < today() }}">Follow up {{ short_date(job.follow_up) }}</small>{% endif %}
+          {% endif %}
+        </a>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
