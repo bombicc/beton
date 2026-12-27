@@ -14,6 +14,10 @@
 </li>
 {% endmacro %}
 
+{% macro dates(cells) %}
+<li class="dates" aria-hidden="true"><span></span><span><small>{{ short_date(cells[0].day) }}</small><small>Today</small></span></li>
+{% endmacro %}
+
 {% block content %}
 <main class="page">
   <h1>Habits</h1>
@@ -23,6 +27,7 @@
     <ul class="strips">
       {% for habit, (streak, cells) in habits.items() %}
         {{ strip(habit, cells, "" if not streak else "1 day" if streak == 1 else streak ~ " days in a row") }}
+        {% if loop.last %}{{ dates(cells) }}{% endif %}
       {% else %}
         <li><p>No habits yet. Add some in <a href="/settings#habits">Settings</a>.</p></li>
       {% endfor %}
@@ -31,8 +36,8 @@
 
   <section>
     <h3>How you felt</h3>
-    <ul class="strips">{% for name, cells in ratings.items() %}{{ strip(name, cells) }}{% endfor %}</ul>
+    <ul class="strips">{% for name, cells in ratings.items() %}{{ strip(name, cells) }}{% if loop.last %}{{ dates(cells) }}{% endif %}{% endfor %}</ul>
   </section>
-  <p>The stronger the colour, the higher the number. Click a square to open that day.</p>
+  <p>The stronger the colour, the higher the number. Click a square to open that day. You tick habits and rate the day below your journal.</p>
 </main>
 {% endblock %}

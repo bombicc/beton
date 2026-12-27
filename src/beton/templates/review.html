@@ -5,7 +5,10 @@
 
 {% block content %}
 <main class="review">
-  <p class="quiet">{{ day_names[reviewed.weekday()] }} {{ reviewed.day }} {{ month_names[reviewed.month] }}, step {{ number }} of {{ count }}</p>
+  <header>
+    <p>{{ day_names[reviewed.weekday()] }} {{ reviewed.day }} {{ month_names[reviewed.month] }}, step {{ number }} of {{ count }}</p>
+    <a class="quiet" href="/day/{{ reviewed }}">Close</a>
+  </header>
   <h1>{{ title }}</h1>
 
   {% if step == "habits" %}
@@ -18,6 +21,9 @@
 {{ answers[question] }}</textarea></label>
       </form>
     {% endfor %}
+  {% elif step == "plan" %}
+    {# What you add while looking back has already happened. #}
+    <div hx-vals='{"done": true}'>{% include "plan.html" %}</div>
   {% else %}
     {% include "plan.html" %}
   {% endif %}
