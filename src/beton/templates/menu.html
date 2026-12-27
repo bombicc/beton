@@ -7,4 +7,5 @@
   {{ item("/" ~ module.id, module.name, path == "/" ~ module.id or path.startswith("/" ~ module.id ~ "/")) }}
 {% endfor %}
 {{ item("/insights", "Insights", path == "/insights") }}
+{{ item("/search", "Search", path == "/search") }}
 {{ item("/settings", "Settings", path.startswith("/settings")) }}

@@ -11,6 +11,15 @@ class JournalPage(SQLModel, table=True):
     text: str = ""
 
 
+class Attachment(SQLModel, table=True):
+    """A photo or file on a journal page. The file itself is in the `files` folder."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    day: date = Field(index=True)
+    name: str
+    stored_as: str
+
+
 class PlanItem(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     day: date = Field(index=True)
