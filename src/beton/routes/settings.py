@@ -17,7 +17,9 @@ def settings(request: Request):
 
 @router.post("/appearance")
 def change_appearance(appearance: Annotated[Appearance, Form()]):
-    save_preferences(load_preferences().model_copy(update=appearance.model_dump()))
+    save_preferences(
+        load_preferences().model_copy(update=appearance.model_dump(exclude_unset=True))
+    )
     return Response(status_code=204)
 
 

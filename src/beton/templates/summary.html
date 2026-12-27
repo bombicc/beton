@@ -1,0 +1,3 @@
+{# What matters most on this page. Replaced along with the list below it. #}
+{% set number, words = summary %}
+<h1 id="summary" {% if request.method != "GET" %}hx-swap-oob="true"{% endif %}>{% if number %}<b>{{ number }}</b> {% endif %}{{ words }}</h1>

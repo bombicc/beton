@@ -97,6 +97,14 @@ def group_tasks(database: Session) -> dict[str, list[tuple[Task, date | None]]]:
     return groups
 
 
+def summarise(groups: dict[str, list]) -> tuple[int, str]:
+    """How much is open, for the top of the page."""
+    count, overdue = sum(map(len, groups.values())), len(groups["Overdue"])
+    if not count:
+        return 0, "Nothing to do"
+    return count, f"open, {overdue} overdue" if overdue else "open"
+
+
 def finished_tasks(database: Session) -> list[Task]:
     newest_first = select(Task).where(Task.done_on.is_not(None)).order_by(Task.done_on.desc())
     return database.exec(newest_first.limit(30)).all()

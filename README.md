@@ -14,7 +14,7 @@ A private daily journal that runs on your own computer. Plan your day, record wh
 - **Learning:** topics with their courses, books and links, and how far you are in each.
 - **Insights:** goals that fill in by themselves, and charts of what you finish, your applications and how you feel.
 - **Search and export:** find anything you wrote, or download all of it in one zip.
-- **Yours to change:** features, colour, light or dark, and the amount of animation.
+- **Yours to change:** features, habits, evening questions, colour, and light or dark.
 
 See the [plan](PLAN.md) for what comes next.
 
@@ -42,7 +42,7 @@ uv run ruff check
 uv run ruff format
 ```
 
-Python and FastAPI serve the pages, SQLite stores the journal, [htmx](https://htmx.org) updates parts of a page, and the rest is plain CSS with a little JavaScript. There is no build step. All colours, fonts and animation timings are in [`tokens.css`](src/beton/static/css/tokens.css).
+Python and FastAPI serve the pages, SQLite stores the journal, [htmx](https://htmx.org) updates parts of a page, and the rest is plain CSS with a little JavaScript. There is no build step. All colours and fonts are in [`tokens.css`](src/beton/static/css/tokens.css).
 
 ## Licence
 

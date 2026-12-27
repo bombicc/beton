@@ -58,6 +58,12 @@ def applications_by_stage(database: Session) -> dict[str, list[Application]]:
     return stages
 
 
+def summarise(stages: dict[str, list[Application]]) -> tuple[int, str]:
+    """How many applications wait for an answer, for the top of the page."""
+    count = len(stages["Applied"]) + len(stages["Interview"])
+    return count, "in progress" if count else "Nothing in progress"
+
+
 def all_changes(database: Session, application: Application) -> list[StageChange]:
     changes = select(StageChange).where(StageChange.application_id == application.id)
     return database.exec(changes.order_by(StageChange.id)).all()

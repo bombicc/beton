@@ -91,3 +91,10 @@ def test_a_time_in_a_task_is_used_in_the_plan(client):
 def test_due_tasks_are_counted_on_the_day(client):
     client.post("/tasks", data={"title": "Send CV", "due": str(TODAY)})
     assert "Add from tasks, 1 due" in client.get("/").text
+
+
+def test_the_summary_follows_the_list(client):
+    late = {"title": "Late", "due": str(TODAY - timedelta(days=1))}
+    assert "<b>1</b> open, 1 overdue</h1>" in client.post("/tasks", data=late).text
+    assert "<b>2</b> open, 1 overdue</h1>" in client.post("/tasks", data={"title": "Someday"}).text
+    assert "<b>1</b> open</h1>" in client.post("/tasks/1/done").text

@@ -57,9 +57,9 @@ def test_plan_items_done_by_week(database):
 
 def test_charts_wait_until_something_is_finished(client):
     client.post(f"/day/{TODAY}/plan", data={"text": "Study"})
-    assert "done each week" not in client.get("/insights").text
+    assert "Done each week" not in client.get("/insights").text
     client.post("/plan/1/done")
-    assert "done each week" in client.get("/insights").text
+    assert "Done each week" in client.get("/insights").text
 
 
 def test_weekdays_show_how_much_of_the_plan_got_done(database):

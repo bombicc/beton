@@ -67,12 +67,18 @@ def test_module_can_be_switched_off_and_on(client):
 
 def test_appearance_is_saved_without_touching_modules(client):
     client.post("/settings/modules/jobs")
-    choice = {"theme": "dark", "colour": "rust", "motion": "off"}
+    choice = {"theme": "dark", "colour": "rust"}
     assert client.post("/settings/appearance", data=choice).status_code == 204
 
     page = client.get("/settings").text
-    assert 'data-theme="dark" data-colour="rust" data-motion="off"' in page
+    assert 'data-theme="dark" data-colour="rust"' in page
     assert client.get("/jobs").status_code == 404
+
+
+def test_switching_the_theme_keeps_the_colour(client):
+    client.post("/settings/appearance", data={"theme": "light", "colour": "moss"})
+    client.post("/settings/appearance", data={"theme": "dark"})
+    assert 'data-theme="dark" data-colour="moss"' in client.get("/").text
 
 
 def test_invalid_appearance_is_rejected(client):

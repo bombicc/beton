@@ -20,10 +20,13 @@
 
 {% block content %}
 <main class="page">
-  <h1>Habits</h1>
+  {% include "summary.html" %}
 
   <section>
-    <h3>Last 30 days</h3>
+    <header>
+      <h3>Last 30 days</h3>
+      <p>You tick habits below your journal. Click a square to open its day.</p>
+    </header>
     <ul class="strips">
       {% for habit, (streak, cells) in habits.items() %}
         {{ strip(habit, cells, "" if not streak else "1 day" if streak == 1 else streak ~ " days in a row") }}
@@ -35,9 +38,11 @@
   </section>
 
   <section>
-    <h3>How you felt</h3>
+    <header>
+      <h3>How you felt</h3>
+      <p>The stronger the colour, the higher the number.</p>
+    </header>
     <ul class="strips">{% for name, cells in ratings.items() %}{{ strip(name, cells) }}{% if loop.last %}{{ dates(cells) }}{% endif %}{% endfor %}</ul>
   </section>
-  <p>The stronger the colour, the higher the number. Click a square to open that day. You tick habits and rate the day below your journal.</p>
 </main>
 {% endblock %}
