@@ -56,3 +56,19 @@ class StageChange(SQLModel, table=True):
     application_id: int = Field(index=True)
     stage: str
     day: date
+
+
+class Topic(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    name: str
+
+
+class Resource(SQLModel, table=True):
+    """A course, book or link that belongs to a topic."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    topic_id: int = Field(index=True)
+    title: str
+    link: str = ""
+    progress: int = 0  # percent
+    finished_on: date | None = None

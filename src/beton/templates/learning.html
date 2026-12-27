@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Learning{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/learning.css">{% endblock %}
+
+{% block content %}
+<main class="page">
+  <h1>Learning</h1>
+  <form class="new-topic" hx-post="/learning" hx-target="#topics" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.reset()">
+    <input class="add" name="name" required autocomplete="off" placeholder="Add a topic, like SQL" aria-label="Topic">
+    <button class="button">Add</button>
+  </form>
+  {% include "topics.html" %}
+</main>
+{% endblock %}
