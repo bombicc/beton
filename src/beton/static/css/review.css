@@ -1,0 +1,12 @@
+/* Evening review: one step at a time, nothing else on the screen. */
+
+body { display: block; }
+#menu { display: none; }
+.review { display: flex; flex-direction: column; gap: 1.75rem; max-width: 46rem; min-height: 100dvh; margin: 0 auto; padding: 8vh var(--gap); }
+.review h1 { white-space: normal; }
+.review nav { display: flex; align-items: center; gap: 1.5rem; margin-top: 1rem; }
+.review nav a { text-decoration: none; }
+.review .ratings { margin: 0; }
+.question label { font-weight: 640; }
+.question textarea { display: block; width: 100%; min-height: 4.5rem; padding: .4rem 0; border-bottom: 1px solid var(--line); outline: 0; font-size: 1.25rem; font-weight: 450; line-height: 1.45; resize: none; field-sizing: content; }
+.question textarea:focus { border-color: var(--colour); }

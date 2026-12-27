@@ -9,10 +9,12 @@
 {{ text }}</textarea>
   </section>
 
-  {% if "habits" not in preferences.disabled_modules and day <= today() %}
-    <section class="habits" aria-label="Habits">
-      {% for habit in preferences.habits %}{% include "habit.html" %}{% endfor %}
-    </section>
-    {% include "ratings.html" %}
+  {% if answers %}
+    <section class="answers">{% for answer in answers %}<h3>{{ answer.question }}</h3><p>{{ answer.text }}</p>{% endfor %}</section>
+  {% endif %}
+
+  {% if day <= today() %}
+    {% if "habits" not in preferences.disabled_modules %}{% include "habits_today.html" %}{% endif %}
+    <a class="button" href="/review/{{ day }}/plan">{{ "Evening review" if day == today() else "Review this day" }}</a>
   {% endif %}
 </div>

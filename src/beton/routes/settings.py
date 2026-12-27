@@ -35,10 +35,16 @@ def switch_module(request: Request, module_id: str, enabled: Annotated[bool, For
 
 @router.post("/habits")
 def change_habits(habits: Annotated[str, Form()] = ""):
-    """Save the habits, written one per line."""
-    preferences = load_preferences()
-    preferences.habits = list(
-        dict.fromkeys(line.strip() for line in habits.splitlines() if line.strip())
-    )
-    save_preferences(preferences)
+    save_preferences(load_preferences().model_copy(update={"habits": read_lines(habits)}))
     return Response(status_code=204)
+
+
+@router.post("/questions")
+def change_questions(questions: Annotated[str, Form()] = ""):
+    save_preferences(load_preferences().model_copy(update={"questions": read_lines(questions)}))
+    return Response(status_code=204)
+
+
+def read_lines(text: str) -> list[str]:
+    """One entry per line, without blanks or repeats."""
+    return list(dict.fromkeys(line.strip() for line in text.splitlines() if line.strip()))

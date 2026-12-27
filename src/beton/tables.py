@@ -32,6 +32,12 @@ class DayRating(SQLModel, table=True):
     sleep: float | None = None  # hours
 
 
+class ReviewAnswer(SQLModel, table=True):
+    day: date = Field(primary_key=True)
+    question: str = Field(primary_key=True)
+    text: str = ""
+
+
 class Task(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     title: str

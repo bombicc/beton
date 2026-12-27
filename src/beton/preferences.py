@@ -17,6 +17,7 @@ class Appearance(BaseModel):
 class Preferences(Appearance):
     disabled_modules: set[str] = set()
     habits: list[str] = ["Read", "Exercise", "Sleep 8 hours"]
+    questions: list[str] = ["What went well?", "What was hard?", "What did you learn?"]
 
 
 def data_dir() -> Path:
