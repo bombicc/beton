@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/jobs.css">{% endblock %}
+
+{% block content %}
+<main class="page wide">
+  <h1>Jobs</h1>
+  <form class="new-job" hx-post="/jobs" hx-target="#board" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.reset()">
+    <input class="add" name="company" required autocomplete="off" placeholder="Company" aria-label="Company">
+    <input class="add" name="role" autocomplete="off" placeholder="Role" aria-label="Role">
+    <select name="stage" aria-label="Stage">{% for stage in stages %}<option {{ "selected" if stage == "Applied" }}>{{ stage }}</option>{% endfor %}</select>
+    <button class="button">Add</button>
+  </form>
+  {% include "job_board.html" %}
+</main>
+{% endblock %}

@@ -72,6 +72,10 @@ main { position: relative; min-height: 0; border-left: 1px solid var(--line); ov
   to { clip-path: inset(0 100% 0 0); }
 }
 
+.events { margin-top: .5rem; }
+.events a { display: block; margin-bottom: 4px; padding: .5rem .75rem; background: var(--level-1); text-decoration: none; }
+.events a:hover { background: var(--level-2); }
+
 .from-tasks { margin-top: .75rem; color: var(--soft); }
 .from-tasks summary { cursor: pointer; }
 .from-tasks button { display: block; padding: .3rem 0; color: var(--ink); }
