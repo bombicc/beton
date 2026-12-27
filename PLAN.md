@@ -33,7 +33,7 @@ Beton is a private daily journal that runs on your own computer. You plan the da
 
 - **Tasks:** a list with due dates. Put a task into a day with one click, and tick it off in either place.
 - **Jobs:** a board from Saved to Offer. Each application keeps its link, salary, CV version, contact, notes and history. Interviews and follow-ups appear on their day.
-- **Learning:** topics and resources, with progress and hours from the calendar.
+- **Learning:** topics, each with its courses, books and links and how far you are.
 - **Habits:** daily habits and streaks, plus mood, energy and sleep ratings.
 
 Switching a module off hides it everywhere and keeps its data.

@@ -10,9 +10,10 @@ A private daily journal that runs on your own computer. Plan your day, record wh
 - **Habits:** your own list, one click each.
 - **Tasks:** a list with due dates. Put a task into a day with one click.
 - **Jobs:** a board of your applications. Interviews and follow-ups show up on their day.
+- **Learning:** topics with their courses, books and links, and how far you are in each.
 - **Yours to change:** features, colour, light or dark, and the amount of animation.
 
-Learning, habit streaks and analytics are next. See the [plan](PLAN.md).
+Habit streaks and analytics are next. See the [plan](PLAN.md).
 
 ## Run it
 
