@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, time, timedelta
 
 import pytest
@@ -44,6 +45,19 @@ def test_unfinished_items_can_be_planned_again(client):
     assert "<time>09:00</time>" in page
     assert "unfinished yesterday" not in page
     assert "0 of 1 done" in client.get(f"/day/{YESTERDAY}").text
+
+
+def test_the_review_offers_what_is_unfinished_today(client):
+    client.post(f"/day/{TODAY}/plan", data={"text": "Gym"})
+    assert "1 unfinished today" in client.get(f"/review/{TODAY}/tomorrow").text
+
+
+def test_saves_that_overlap_do_not_fail(client):
+    with ThreadPoolExecutor() as pool:
+        saves = pool.map(
+            lambda mood: client.put(f"/day/{TODAY}/ratings", data={"mood": mood}), [1, 2, 3, 4] * 5
+        )
+    assert {save.status_code for save in saves} == {204}
 
 
 def test_the_browser_never_shows_an_old_copy(client):

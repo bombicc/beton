@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import select
 
 from beton.calendar import days_in_month, get_squares, read_plan
-from beton.database import Database, find
+from beton.database import Database, find, save_row
 from beton.files import get_attachments
 from beton.jobs import events_on
 from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, ReviewAnswer, Task
@@ -132,8 +132,7 @@ def remove_from_plan(request: Request, database: Database, item_id: int):
 
 @router.put("/day/{day}/journal")
 def write_journal(database: Database, day: date, text: Annotated[str, Form()] = ""):
-    database.merge(JournalPage(day=day, text=text))
-    database.commit()
+    save_row(database, JournalPage(day=day, text=text))
     return Response(status_code=204)
 
 
@@ -151,8 +150,7 @@ def switch_habit(request: Request, database: Database, day: date, habit: Annotat
 
 @router.put("/day/{day}/ratings")
 def rate_day(database: Database, day: date, ratings: Annotated[Ratings, Form()]):
-    database.merge(DayRating(day=day, **ratings.model_dump()))
-    database.commit()
+    save_row(database, DayRating(day=day, **ratings.model_dump()))
     return Response(status_code=204)
 
 
