@@ -16,7 +16,8 @@ router = APIRouter(prefix="/insights")
 
 @router.get("")
 def show_insights(request: Request, database: Database):
-    finished = insights.finished_per_day(database)
+    plans = insights.plan_per_day(database)
+    weeks = insights.by_week(plans)
     jobs, reply_days = insights.job_results(database)
     return render(
         request,
@@ -24,9 +25,9 @@ def show_insights(request: Request, database: Database):
         goals=goal_progress(database),
         measures=available_measures(),
         periods=PERIODS,
-        has_finished=bool(finished),
-        weeks=insights.by_week(finished),
-        weekdays=insights.by_weekday(finished),
+        has_finished=any(week.value for week in weeks),
+        weeks=weeks,
+        weekdays=insights.by_weekday(plans),
         followed=insights.plan_followed(database),
         jobs=jobs,
         reply_days=reply_days,
@@ -39,7 +40,7 @@ def add_goal(
     request: Request,
     database: Database,
     measure: Annotated[str, Form()],
-    period: Annotated[Literal["week", "month", "year"], Form()],
+    period: Annotated[Literal["week", "month", "year", "once"], Form()],
     target: Annotated[int, Form(ge=1, le=9999)] = 1,
     title: Annotated[str, Form()] = "",
 ):
@@ -50,6 +51,22 @@ def add_goal(
         database.add(Goal(measure=measure, period=period, title=title))
     else:
         raise HTTPException(status_code=422)
+    database.commit()
+    return show_goals(request, database)
+
+
+@router.put("/goals/{goal_id}")
+def edit_goal(
+    request: Request,
+    database: Database,
+    goal_id: int,
+    target: Annotated[int | None, Form(ge=1, le=9999)] = None,
+    title: Annotated[str, Form()] = "",
+):
+    goal = find(database, Goal, goal_id)
+    goal.target = target or goal.target
+    goal.title = title.strip() or goal.title
+    database.add(goal)
     database.commit()
     return show_goals(request, database)
 

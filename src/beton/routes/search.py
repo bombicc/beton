@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Form, Request
 
 from beton.database import Database
-from beton.search import search
+from beton.search import MOST_RESULTS, search
 from beton.templating import render
 
 router = APIRouter(prefix="/search")
@@ -20,4 +20,5 @@ def search_page(request: Request):
 def find_words(request: Request, database: Database, words: Annotated[str, Form()] = ""):
     words = words.strip()
     results = search(database, words) if words else []
-    return render(request, "results.html", results=results, words=words)
+    limit = MOST_RESULTS if len(results) == MOST_RESULTS else None
+    return render(request, "results.html", results=results, words=words, limit=limit)

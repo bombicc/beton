@@ -47,6 +47,15 @@ async def block_other_websites(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def always_show_the_latest(request: Request, call_next):
+    """Stop the browser from showing an old copy of a page after going back."""
+    response = await call_next(request)
+    if not request.url.path.startswith(("/static/", "/files/")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
 

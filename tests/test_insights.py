@@ -7,7 +7,7 @@ from beton import insights
 from beton.database import open_database
 from beton.jobs import move_to_stage
 from beton.preferences import data_dir
-from beton.tables import Application, DayRating, PlanItem
+from beton.tables import Application, DayRating, HabitCheck, PlanItem
 
 TODAY = date.today()
 
@@ -46,21 +46,34 @@ def test_goals_of_a_hidden_module_are_hidden(client):
     assert "Applications sent" not in client.get("/insights").text
 
 
-def test_finished_items_by_week_and_weekday(database):
+def test_plan_items_done_by_week(database):
     monday = TODAY - timedelta(days=TODAY.weekday())
     for day in (monday, monday, monday - timedelta(weeks=1), monday - timedelta(weeks=20)):
         database.add(PlanItem(day=day, title="Study", done=True))
     database.commit()
-    finished = insights.finished_per_day(database)
-    assert [bar.value for bar in insights.by_week(finished)][-2:] == [1, 2]
-    assert insights.by_weekday(finished)[0].value == 3
+    plans = insights.plan_per_day(database)
+    assert [bar.value for bar in insights.by_week(plans)][-2:] == [1, 2]
 
 
 def test_charts_wait_until_something_is_finished(client):
     client.post(f"/day/{TODAY}/plan", data={"text": "Study"})
-    assert "Finished each week" not in client.get("/insights").text
+    assert "done each week" not in client.get("/insights").text
     client.post("/plan/1/done")
-    assert "Finished each week" in client.get("/insights").text
+    assert "done each week" in client.get("/insights").text
+
+
+def test_weekdays_show_how_much_of_the_plan_got_done(database):
+    monday = TODAY - timedelta(days=TODAY.weekday(), weeks=1)
+    for done in (True, True, True, False):
+        database.add(PlanItem(day=monday, title="Study", done=done))
+    database.commit()
+    [bar] = insights.by_weekday(insights.plan_per_day(database))
+    assert (bar.label, bar.value) == ("Mon", 75)
+
+
+def test_goals_can_be_changed_and_reached_once(client):
+    client.post("/insights/goals", data={"measure": "plan", "period": "once", "target": 5})
+    assert "0 of 6" in client.put("/insights/goals/1", data={"target": 6}).text
 
 
 def test_plan_followed_ignores_today(database):
@@ -96,14 +109,28 @@ def test_moving_a_job_back_undoes_the_reply(database):
     assert insights.job_results(database)[0][1].value == 0
 
 
-def test_mood_is_compared_only_with_enough_days(database):
-    for ago in range(5):
-        hours, mood = (8, 5) if ago < 3 else (5, 2)
-        database.add(DayRating(day=TODAY - timedelta(days=ago), sleep=hours, mood=mood))
+def rate(database, ago, sleep, mood):
+    database.add(DayRating(day=TODAY - timedelta(days=ago), sleep=sleep, mood=mood))
     database.commit()
+
+
+def test_mood_is_compared_only_with_enough_days(database):
+    for ago in range(19):
+        rate(database, ago, *((8, 5) if ago < 10 else (5, 2)))
     assert insights.what_goes_with_mood(database) == {}
 
-    database.add(DayRating(day=TODAY - timedelta(days=5), sleep=5, mood=2))
-    database.commit()
+    rate(database, 19, 5, 2)
     [bars] = insights.what_goes_with_mood(database)["Mood"]
-    assert [bar.value for bar in bars] == [5, 2]
+    assert [(bar.label, bar.value) for bar in bars] == [
+        ("7 hours of sleep or more, 10 days", 5),
+        ("Less than 7 hours, 10 days", 2),
+    ]
+
+
+def test_days_before_a_habit_began_are_not_compared(database):
+    for ago in range(40):
+        rate(database, ago, 8, 3)
+    for ago in range(10):
+        database.add(HabitCheck(day=TODAY - timedelta(days=ago), habit="Read"))
+    database.commit()
+    assert insights.what_goes_with_mood(database) == {}

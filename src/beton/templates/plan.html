@@ -1,5 +1,8 @@
-{% from "macros.html" import calendar_square %}
-<section id="plan">
+{% from "macros.html" import actions, calendar_square, short_date %}
+
+{% macro clock(item) %}{{ item.start.strftime("%H:%M") if item.start }}{{ "–" ~ item.end.strftime("%H:%M") if item.end }}{% endmacro %}
+
+<section id="plan" hx-target="#plan" hx-swap="outerHTML">
   <p class="date"><span>{{ day.day }} {{ month_names[day.month] }}{{ "" if day.year == today().year else " " ~ day.year }}</span> <span>{{ square.label }}</span></p>
   <h3>{{ "Today's plan" if day == today() else "Plan" if day > today() else "What you did" }}</h3>
   {% if events and "jobs" not in preferences.disabled_modules %}
@@ -7,24 +10,35 @@
   {% endif %}
   <ul class="rows">
     {% for item in items %}
-      <li id="item-{{ item.id }}" class="{{ 'done' if item.done }}">
-        <button class="tick" hx-post="/plan/{{ item.id }}/done" hx-target="#plan" hx-swap="outerHTML" aria-pressed="{{ 'true' if item.done else 'false' }}">
+      <li id="item-{{ item.id }}" class="editable {{ 'done' if item.done }}">
+        <button id="tick-{{ item.id }}" class="tick" hx-post="/plan/{{ item.id }}/done" aria-pressed="{{ 'true' if item.done else 'false' }}">
           <i id="box-{{ item.id }}"></i>
-          <time>{{ item.start.strftime("%H:%M") if item.start }}{{ "–" ~ item.end.strftime("%H:%M") if item.end }}</time>
+          <time>{{ clock(item) }}</time>
           <span>{{ item.title }}</span>
         </button>
-        <button class="quiet remove" hx-delete="/plan/{{ item.id }}" hx-target="#plan" hx-swap="outerHTML" aria-label="Remove {{ item.title }}">Remove</button>
+        {{ actions(item.title, "/plan/%d" % item.id) }}
+        <form class="change" hx-put="/plan/{{ item.id }}">
+          <input class="add" name="text" value="{{ (clock(item) ~ ' ' ~ item.title) | trim }}" required autocomplete="off" aria-label="Time and title">
+          <button class="quiet">Save</button>
+        </form>
       </li>
     {% endfor %}
   </ul>
-  <form hx-post="/day/{{ day }}/plan" hx-target="#plan" hx-swap="outerHTML">
+  <form hx-post="/day/{{ day }}/plan">
     <input id="add" class="add" name="text" required autocomplete="off" aria-label="Add to this day"
            placeholder="{{ 'Add something you did' if day < today() else 'Add something, like 18:00 Call mum' }}">
   </form>
+  {% if unfinished %}
+    <details id="unfinished" class="suggestions" {{ "open" if step == "tomorrow" }}>
+      <summary>{{ unfinished | length }} unfinished {{ {0: "yesterday", 1: "today"}.get((day - today()).days, "the day before") }}</summary>
+      {% for item in unfinished %}<button hx-post="/day/{{ day }}/plan/again/{{ item.id }}">{{ item.title }}</button>{% endfor %}
+    </details>
+  {% endif %}
   {% if tasks and "tasks" not in preferences.disabled_modules %}
-    <details class="from-tasks">
-      <summary>Add from tasks</summary>
-      {% for task in tasks %}<button hx-post="/day/{{ day }}/plan/task/{{ task.id }}" hx-target="#plan" hx-swap="outerHTML">{{ task.title }}</button>{% endfor %}
+    {% set due = tasks | selectattr("due") | selectattr("due", "le", day) | list | length %}
+    <details id="from-tasks" class="suggestions">
+      <summary>Add from tasks{{ ", %d due" % due if due }}</summary>
+      {% for task in tasks %}<button hx-post="/day/{{ day }}/plan/task/{{ task.id }}">{{ task.title }} <time>{{ short_date(task.due) if task.due }}</time></button>{% endfor %}
     </details>
   {% endif %}
 </section>

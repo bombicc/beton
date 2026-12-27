@@ -5,7 +5,7 @@ A private daily journal that runs on your own computer. Plan your day, record wh
 ## What it does
 
 - **Calendar:** a month or a whole year at a glance. The more you did, the stronger the colour.
-- **Plan:** type `18:00 Call mum` or `09:00-11:00 Study` and press Enter. Tick it off when it's done.
+- **Plan:** type `18:00 Call mum`, `6pm Gym` or `09:00-11:00 Study` and press Enter. Tick it off when it's done. What you didn't finish is offered again the next day.
 - **Journal:** one page per day with photos and files, saved while you type. *Focus* hides everything else.
 - **Habits:** your own list, one click each, with streaks. Rate your mood, energy and sleep next to it.
 - **Evening review:** four short steps to close the day, with your own questions.

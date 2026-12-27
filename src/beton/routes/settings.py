@@ -33,13 +33,13 @@ def switch_module(request: Request, module_id: str, enabled: Annotated[bool, For
     return render(request, "menu.html")
 
 
-@router.post("/habits")
+@router.put("/habits")
 def change_habits(habits: Annotated[str, Form()] = ""):
     save_preferences(load_preferences().model_copy(update={"habits": read_lines(habits)}))
     return Response(status_code=204)
 
 
-@router.post("/questions")
+@router.put("/questions")
 def change_questions(questions: Annotated[str, Form()] = ""):
     save_preferences(load_preferences().model_copy(update={"questions": read_lines(questions)}))
     return Response(status_code=204)

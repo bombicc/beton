@@ -6,7 +6,7 @@ from datetime import date
 from sqlmodel import Session, or_, select
 
 from beton.preferences import load_preferences
-from beton.tables import Application, JournalPage, PlanItem, Resource, ReviewAnswer, Task
+from beton.tables import Application, JournalPage, PlanItem, Resource, ReviewAnswer, Task, Topic
 
 MOST_RESULTS = 50
 CONTEXT = 60  # characters shown around a match
@@ -25,8 +25,12 @@ def search(database: Session, words: str) -> list[Result]:
     disabled = load_preferences().disabled_modules
 
     def matches(table, *columns):
-        found = or_(*(column.icontains(words, autoescape=True) for column in columns))
-        return database.exec(select(table).where(found))
+        """Rows that contain every word, in any order and in any of the columns."""
+        for_each_word = (
+            or_(*(column.icontains(word, autoescape=True) for column in columns))
+            for word in words.split()
+        )
+        return database.exec(select(table).where(*for_each_word))
 
     results = [
         Result("Journal", snippet(page.text, words), f"/day/{page.day}", page.day)
@@ -42,10 +46,17 @@ def search(database: Session, words: str) -> list[Result]:
     ]
     if "tasks" not in disabled:
         results += [
-            Result("Task", task.title, "/tasks", task.due) for task in matches(Task, Task.title)
+            Result("Task", task.title, f"/tasks#task-{task.id}", task.due)
+            for task in matches(Task, Task.title)
         ]
     if "jobs" not in disabled:
-        columns = (Application.company, Application.role, Application.contact, Application.notes)
+        columns = (
+            Application.company,
+            Application.role,
+            Application.location,
+            Application.contact,
+            Application.notes,
+        )
         results += [
             Result("Job", f"{job.company} {job.role}", f"/jobs/{job.id}", job.applied_on)
             for job in matches(Application, *columns)
@@ -55,12 +66,15 @@ def search(database: Session, words: str) -> list[Result]:
             Result("Learning", resource.title, "/learning", resource.finished_on)
             for resource in matches(Resource, Resource.title)
         ]
+        results += [
+            Result("Learning", topic.name, "/learning") for topic in matches(Topic, Topic.name)
+        ]
     results.sort(key=lambda result: result.day or date.min, reverse=True)
     return results[:MOST_RESULTS]
 
 
 def snippet(text: str, words: str) -> str:
-    """The match with a little text around it."""
-    position = max(text.lower().find(words.lower()), 0)
+    """The first match with a little text around it."""
+    position = min(max(text.lower().find(word.lower()), 0) for word in words.split())
     start, end = max(position - CONTEXT, 0), position + len(words) + CONTEXT
     return ("…" if start else "") + text[start:end].strip() + ("…" if end < len(text) else "")

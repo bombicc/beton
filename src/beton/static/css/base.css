@@ -60,13 +60,18 @@ h3 { font-size: .9375rem; font-weight: 640; }
 .rows time:empty { display: none; }
 .quiet { color: var(--soft); transition: color var(--quick), opacity var(--quick); }
 .quiet:hover { color: var(--ink); }
-.rows .remove { opacity: 0; }
-.rows li:hover .remove, .remove:focus-visible { opacity: 1; }
+.actions { display: flex; gap: .75rem; opacity: 0; transition: opacity var(--quick); }
+:is(li, header):hover > .actions, .actions:focus-within { opacity: 1; }
 .add { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; }
 .add:focus { border-color: var(--colour); }
 
 .button { padding: .6rem 1.1rem; background: var(--ink); color: var(--paper); font-weight: 600; transition: background var(--quick); }
 .button:hover { background: var(--colour); color: #fff; }
+
+/* Edit: a row makes place for its form */
+.change { display: none; flex: 1; align-items: center; gap: 1rem; }
+.editing > * { display: none; }
+.editing > .change { display: flex; }
 
 /* Simple pages */
 .page { max-width: 62rem; padding: var(--gap); padding-left: 0; }
