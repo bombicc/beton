@@ -1,0 +1,14 @@
+<ul id="goals" class="rows" hx-target="#goals" hx-swap="outerHTML">
+  {% for progress in goals %}
+    <li class="{{ 'done' if progress.percent == 100 }}">
+      {% if progress.measured %}<span>{{ progress.title }}</span>
+        <i class="track"><b style="width: {{ progress.percent }}%"></b></i>
+        <strong>{{ progress.count }} of {{ progress.goal.target }}</strong>
+      {% else %}<button class="tick" hx-post="/insights/goals/{{ progress.goal.id }}/done" aria-pressed="{{ 'true' if progress.count else 'false' }}"><i></i><span>{{ progress.title }}</span></button>{% endif %}
+      <small>this {{ progress.goal.period }}</small>
+      <button class="quiet remove" hx-delete="/insights/goals/{{ progress.goal.id }}" aria-label="Remove {{ progress.title }}">Remove</button>
+    </li>
+  {% else %}
+    <li><p>No goals yet. Pick something to count below, and it fills in as you go.</p></li>
+  {% endfor %}
+</ul>

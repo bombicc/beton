@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Insights{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/insights.css">{% endblock %}
+
+{% macro columns(bars) %}
+<ol class="columns">{% for bar in bars %}<li><b>{{ bar.value }}</b><i style="--size: {{ bar.size / 100 }}"></i><small>{{ bar.label }}</small></li>{% endfor %}</ol>
+{% endmacro %}
+
+{% macro rows(bars) %}
+<ol class="bars">{% for bar in bars %}<li><span>{{ bar.label }}</span><i class="track"><b style="width: {{ bar.size }}%"></b></i><strong>{{ bar.value }}</strong></li>{% endfor %}</ol>
+{% endmacro %}
+
+{% block content %}
+<main class="page">
+  <h1>Insights</h1>
+
+  <section>
+    <h3>Goals</h3>
+    {% include "goals.html" %}
+    <form class="new-goal" hx-post="/insights/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.reset()">
+      <select name="measure" aria-label="What to count">
+        {% for id, measure in measures.items() %}<option value="{{ id }}">{{ measure.name }}</option>{% endfor %}
+        <option value="own">My own goal</option>
+      </select>
+      <input class="add number" type="number" name="target" min="1" max="9999" value="5" aria-label="How many">
+      <input class="add title" name="title" autocomplete="off" placeholder="What do you want to reach?" aria-label="Your goal">
+      <select name="period" aria-label="How often">{% for period in periods %}<option value="{{ period }}">every {{ period }}</option>{% endfor %}</select>
+      <button class="button">Add</button>
+    </form>
+  </section>
+
+  {% if has_plans %}
+    <section>
+      <h3>Finished each week</h3>
+      {% if followed is not none %}<p>In the last 30 days you did {{ followed }}% of what you planned.</p>{% endif %}
+      {{ columns(weeks) }}
+    </section>
+    <section>
+      <h3>Finished by day of the week</h3>
+      <p>Over the last 12 weeks.</p>
+      {{ columns(weekdays) }}
+    </section>
+  {% else %}
+    <section><p>Charts appear here once you start planning your days.</p></section>
+  {% endif %}
+
+  {% if jobs and "jobs" not in preferences.disabled_modules %}
+    <section>
+      <h3>Job applications</h3>
+      {% if reply_days %}<p>A reply usually takes {{ reply_days }} {{ "day" if reply_days == 1 else "days" }}.</p>{% endif %}
+      {{ rows(jobs) }}
+    </section>
+  {% endif %}
+
+  {% if comparisons and "habits" not in preferences.disabled_modules %}
+    <section>
+      <h3>What goes with a good day</h3>
+      <p>Average rating out of 5 over the last 90 days. It shows what happened together, not what caused it.</p>
+      {% for name, pairs in comparisons.items() %}
+        <h4>{{ name }}</h4>
+        {% for bars in pairs %}{{ rows(bars) }}{% endfor %}
+      {% endfor %}
+    </section>
+  {% endif %}
+</main>
+{% endblock %}
