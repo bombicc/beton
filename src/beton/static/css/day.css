@@ -1,0 +1,28 @@
+/* Parts of a day, used by the home screen and the evening review. */
+
+.date { display: flex; justify-content: space-between; margin: -.7rem 0 1.6rem; font-weight: 520; }
+
+.events { margin-top: .5rem; }
+.events a { display: block; margin-bottom: 4px; padding: .5rem .75rem; background: var(--level-1); text-decoration: none; }
+.events a:hover { background: var(--level-2); }
+
+.from-tasks { margin-top: .75rem; color: var(--soft); }
+.from-tasks summary { cursor: pointer; }
+.from-tasks button { display: block; padding: .3rem 0; color: var(--ink); }
+.from-tasks button:hover { color: var(--colour); }
+
+.habits { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 4px; }
+.habit { padding: .7rem .75rem; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat var(--level-0); font-weight: 580; transition: background-size var(--quick) var(--cut), color var(--quick); }
+.habit.done { background-size: 100% 100%; color: #fff; }
+
+.ratings { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: -.75rem; color: var(--soft); }
+.ratings fieldset { display: flex; align-items: center; gap: 4px; padding: 0; border: 0; }
+.ratings legend { float: left; padding: 0 .5rem 0 0; }
+.ratings fieldset label { position: relative; width: 1.6rem; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; cursor: pointer; transition: background var(--quick); }
+.ratings fieldset label:hover { background: var(--level-1); }
+.ratings fieldset label:has(:checked) { background: var(--colour); color: #fff; }
+.ratings fieldset label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ratings [type="radio"] { position: absolute; appearance: none; }
+.sleep input { width: 2.25rem; border-bottom: 1px solid var(--line); outline: 0; color: var(--ink); text-align: center; appearance: textfield; }
+.sleep input::-webkit-inner-spin-button { appearance: none; }
+.sleep input:focus { border-color: var(--colour); }
