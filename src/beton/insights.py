@@ -1,5 +1,7 @@
 """What the recorded days say when you look at them together."""
 
+from calendar import day_abbr
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, timedelta
 from statistics import mean, median
@@ -12,7 +14,7 @@ from beton.tables import Application, DayRating, HabitCheck, PlanItem, StageChan
 
 WEEKS = 12
 GOOD_SLEEP = 7  # hours
-ENOUGH_DAYS = 3  # fewer than this on either side says nothing
+ENOUGH_DAYS = 10  # fewer than this on either side says nothing
 
 
 @dataclass(frozen=True)
@@ -27,10 +29,14 @@ def make_bars(values: dict[str, float], longest: float | None = None) -> list[Ba
     return [Bar(label, value, 100 * value / longest) for label, value in values.items()]
 
 
-def finished_per_day(database: Session) -> dict[date, int]:
-    """Plan items done, by day, from the Monday 12 weeks ago."""
-    rows = select(PlanItem.day, func.count()).where(PlanItem.done, PlanItem.day >= first_monday())
-    return dict(database.exec(rows.group_by(PlanItem.day)).all())
+def plan_per_day(database: Session) -> dict[date, tuple[int, int]]:
+    """How much was planned and done, by day, from the Monday 12 weeks ago until today."""
+    rows = database.exec(
+        select(PlanItem.day, func.count(), func.count().filter(PlanItem.done))
+        .where(PlanItem.day.between(first_monday(), date.today()))
+        .group_by(PlanItem.day)
+    )
+    return {day: (planned, done) for day, planned, done in rows}
 
 
 def first_monday() -> date:
@@ -38,22 +44,24 @@ def first_monday() -> date:
     return today - timedelta(days=today.weekday(), weeks=WEEKS - 1)
 
 
-def by_week(finished: dict[date, int]) -> list[Bar]:
+def by_week(plans: dict[date, tuple[int, int]]) -> list[Bar]:
+    """Items done in each of the last 12 weeks."""
     weeks = [first_monday() + timedelta(weeks=number) for number in range(WEEKS)]
-    totals = {f"{monday.day} {monday:%b}": 0 for monday in weeks}
-    for day, number in finished.items():
-        monday = day - timedelta(days=day.weekday())
-        if monday in weeks:
-            totals[f"{monday.day} {monday:%b}"] += number
-    return make_bars(totals)
+    totals = dict.fromkeys(weeks, 0)
+    for day, (_planned, done) in plans.items():
+        totals[day - timedelta(days=day.weekday())] += done
+    return make_bars({f"{monday.day} {monday:%b}": total for monday, total in totals.items()})
 
 
-def by_weekday(finished: dict[date, int]) -> list[Bar]:
-    totals = dict.fromkeys(("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), 0)
-    names = list(totals)
-    for day, number in finished.items():
-        totals[names[day.weekday()]] += number
-    return make_bars(totals)
+def by_weekday(plans: dict[date, tuple[int, int]]) -> list[Bar]:
+    """Percent of the plan that got done on each day of the week. Today isn't over yet."""
+    planned, done = Counter(), Counter()
+    for day, (day_planned, day_done) in plans.items():
+        if day < date.today():
+            planned[day.weekday()] += day_planned
+            done[day.weekday()] += day_done
+    percents = {day_abbr[day]: round(100 * done[day] / planned[day]) for day in sorted(planned)}
+    return make_bars(percents, longest=100)
 
 
 def plan_followed(database: Session) -> int | None:
@@ -104,14 +112,17 @@ def what_goes_with_mood(database: Session) -> dict[str, list[list[Bar]]]:
         select(HabitCheck.day, HabitCheck.habit).where(HabitCheck.day >= start)
     ).all()
 
-    slept = {
-        rating.day: rating.sleep >= GOOD_SLEEP for rating in ratings if rating.sleep is not None
+    groups = {
+        ("7 hours of sleep or more", "Less than 7 hours"): {
+            rating.day: rating.sleep >= GOOD_SLEEP for rating in ratings if rating.sleep is not None
+        }
     }
-    groups = {("7 hours of sleep or more", "Less than 7 hours"): slept}
     for habit in load_preferences().habits:
         done_on = {day for day, name in checks if name == habit}
         groups[f"With “{habit}”", f"Without “{habit}”"] = {
-            rating.day: rating.day in done_on for rating in ratings
+            rating.day: rating.day in done_on
+            for rating in ratings
+            if done_on and rating.day >= min(done_on)  # days before the habit began don't count
         }
 
     comparisons = {}
@@ -121,6 +132,9 @@ def what_goes_with_mood(database: Session) -> dict[str, list[list[Bar]]]:
             with_it = [score for day, score in scores.items() if days.get(day) is True]
             without = [score for day, score in scores.items() if days.get(day) is False]
             if min(len(with_it), len(without)) >= ENOUGH_DAYS:
-                averages = {yes: float(round(mean(with_it), 1)), no: float(round(mean(without), 1))}
+                averages = {
+                    f"{label}, {len(group)} days": round(float(mean(group)), 1)
+                    for label, group in ((yes, with_it), (no, without))
+                }
                 comparisons.setdefault(name.capitalize(), []).append(make_bars(averages, longest=5))
     return comparisons

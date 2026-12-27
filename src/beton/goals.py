@@ -10,7 +10,7 @@ from sqlmodel import Session, func, select
 from beton.preferences import load_preferences
 from beton.tables import Application, Goal, HabitCheck, JournalPage, PlanItem, Resource, Task
 
-PERIODS = ("week", "month", "year")
+PERIODS = {"week": "every week", "month": "every month", "year": "every year", "once": "once"}
 
 
 @dataclass(frozen=True)
@@ -54,8 +54,10 @@ def available_measures() -> dict[str, Measure]:
 
 
 def period_dates(period: str) -> tuple[date, date]:
-    """The first and last day of this week, month or year."""
+    """The first and last day of this week, month or year. "Once" has no limits."""
     today = date.today()
+    if period == "once":
+        return date.min, date.max
     if period == "week":
         monday = today - timedelta(days=today.weekday())
         return monday, monday + timedelta(days=6)
