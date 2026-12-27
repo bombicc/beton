@@ -51,3 +51,43 @@ def test_removing_a_task(client):
     client.post("/tasks", data={"title": "Send CV"})
     assert "Send CV" not in client.delete("/tasks/1").text
     assert client.post("/tasks/1/done").status_code == 404
+
+
+def test_correcting_a_task_also_corrects_the_plan(client):
+    client.post("/tasks", data={"title": "Buy bred"})
+    client.post("/tasks/1/today")
+    page = client.put("/tasks/1", data={"title": "Buy bread", "due": str(TODAY)}).text
+    assert "Buy bread" in page
+    assert "Buy bread" in client.get("/").text
+
+
+def test_removing_a_finished_item_keeps_the_task_finished(client):
+    client.post("/tasks", data={"title": "Send CV"})
+    client.post("/tasks/1/today")
+    client.post("/plan/1/done")
+    client.delete("/plan/1")
+    assert "Finished" in client.get("/tasks").text
+
+
+def test_removing_a_task_removes_its_coming_plan(client):
+    client.post("/tasks", data={"title": "Send CV"})
+    client.post("/tasks/1/today")
+    client.delete("/tasks/1")
+    assert "Send CV" not in client.get("/").text
+
+
+def test_planning_can_be_undone(client):
+    client.post("/tasks", data={"title": "Send CV"})
+    client.post("/tasks/1/today")
+    assert "Plan today" in client.delete("/tasks/1/plan").text
+
+
+def test_a_time_in_a_task_is_used_in_the_plan(client):
+    client.post("/tasks", data={"title": "18:00 Call mum"})
+    client.post("/tasks/1/today")
+    assert "<time>18:00</time>" in client.get("/").text
+
+
+def test_due_tasks_are_counted_on_the_day(client):
+    client.post("/tasks", data={"title": "Send CV", "due": str(TODAY)})
+    assert "Add from tasks, 1 due" in client.get("/").text
