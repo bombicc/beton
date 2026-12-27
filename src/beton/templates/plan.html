@@ -1,0 +1,22 @@
+{% from "macros.html" import calendar_square %}
+<section id="plan">
+  <p class="date"><span>{{ day.day }} {{ month_names[day.month] }}{{ "" if day.year == today().year else " " ~ day.year }}</span> <span>{{ square.label }}</span></p>
+  <h3>{{ "Today's plan" if day == today() else "Plan" if day > today() else "What you did" }}</h3>
+  <ul>
+    {% for item in items %}
+      <li id="item-{{ item.id }}" class="{{ 'done' if item.done }}">
+        <button hx-post="/plan/{{ item.id }}/done" hx-target="#plan" hx-swap="outerHTML" aria-pressed="{{ 'true' if item.done else 'false' }}">
+          <i id="box-{{ item.id }}"></i>
+          <time>{{ item.start.strftime("%H:%M") if item.start }}{{ "–" ~ item.end.strftime("%H:%M") if item.end }}</time>
+          <span>{{ item.title }}</span>
+        </button>
+        <button class="remove" hx-delete="/plan/{{ item.id }}" hx-target="#plan" hx-swap="outerHTML" aria-label="Remove {{ item.title }}">Remove</button>
+      </li>
+    {% endfor %}
+  </ul>
+  <form hx-post="/day/{{ day }}/plan" hx-target="#plan" hx-swap="outerHTML">
+    <input id="add" name="text" required autocomplete="off" aria-label="Add to this day"
+           placeholder="{{ 'Add something you did' if day < today() else 'Add something, like 18:00 Call mum' }}">
+  </form>
+</section>
+{% if update_square %}{{ calendar_square(square, update=true) }}{% endif %}

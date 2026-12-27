@@ -1,0 +1,50 @@
+/* Every colour, font and timing in the app. Change the look here. */
+
+@font-face {
+  font-family: "Inter Tight";
+  src: url("../fonts/inter-tight-latin.woff2");
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "Inter Tight";
+  src: url("../fonts/inter-tight-latin-ext.woff2");
+  font-weight: 100 900;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(#f0f0ee, #141414);
+  --ink: light-dark(#121212, #f0f0ee);
+  --soft: light-dark(#5b5b59, #a2a29f);
+  --line: light-dark(#12121226, #ffffff2b);
+  --colour: light-dark(#2438f0, #4d5fff);
+
+  /* How busy a day was, from nothing (0) to a lot (5) */
+  --level-0: light-dark(#e2e2df, #232322);
+  --level-1: color-mix(in oklab, var(--colour) 20%, var(--level-0));
+  --level-2: color-mix(in oklab, var(--colour) 38%, var(--level-0));
+  --level-3: color-mix(in oklab, var(--colour) 58%, var(--level-0));
+  --level-4: var(--colour);
+  --level-5: color-mix(in oklab, var(--colour) 62%, light-dark(#000, #fff));
+
+  --font: "Inter Tight", "Helvetica Neue", Helvetica, sans-serif;
+  --gap: 1.75rem;
+
+  --cut: cubic-bezier(.76, 0, .18, 1);
+  --quick: .15s;
+  --sweep: .4s;
+}
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+[data-colour="rust"] { --colour: light-dark(#b93613, #cf4720); }
+[data-colour="moss"] { --colour: light-dark(#3a6630, #4c813f); }
+
+[data-motion="subtle"] { --sweep: 0s; }
+[data-motion="off"] { --quick: 0s; --sweep: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  [data-motion="system"] { --quick: 0s; --sweep: 0s; }
+}

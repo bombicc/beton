@@ -1,0 +1,34 @@
+"""The web application."""
+
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from beton.routes import modules, settings, today
+from beton.templating import render
+
+app = FastAPI(title="Beton", docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+app.include_router(today.router)
+app.include_router(settings.router)
+app.include_router(modules.router)
+
+
+@app.middleware("http")
+async def block_other_websites(request: Request, call_next):
+    """Refuse changes sent by other sites open in the same browser."""
+    own_origin = f"{request.url.scheme}://{request.url.netloc}"
+    if request.method != "GET" and request.headers.get("origin") != own_origin:
+        return PlainTextResponse("This request came from another site.", status_code=403)
+    return await call_next(request)
+
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+
+@app.exception_handler(404)
+async def not_found(request: Request, _error: Exception) -> HTMLResponse:
+    return render(request, "not_found.html", status_code=404)
