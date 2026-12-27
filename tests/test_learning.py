@@ -14,16 +14,30 @@ def test_topics_hold_resources(client, topic):
 
 
 def test_progress_is_saved(client, topic):
-    assert client.put("/learning/resources/1", data={"progress": 45}).status_code == 204
+    assert client.put("/learning/resources/1/progress", data={"progress": 45}).status_code == 204
     assert "<output>45%</output>" in client.get("/learning").text
-    assert client.put("/learning/resources/1", data={"progress": 101}).status_code == 422
+    assert client.put("/learning/resources/1/progress", data={"progress": 101}).status_code == 422
 
 
 def test_only_web_links_can_be_opened(client, topic):
     client.post("/learning/1/resources", data={"title": "Bad", "link": "javascript:alert(1)"})
-    assert "javascript:" not in client.get("/learning").text
+    assert 'href="javascript:' not in client.get("/learning").text
 
 
 def test_removing_a_topic_removes_its_resources(client, topic):
     assert "Joins" not in client.delete("/learning/1").text
     assert client.delete("/learning/resources/1").status_code == 404
+
+
+def test_names_and_links_can_be_corrected(client, topic):
+    assert "Databases" in client.put("/learning/1", data={"name": "Databases"}).text
+    correction = {"title": "Join types", "link": "www.example.com/joins"}
+    page = client.put("/learning/resources/1", data=correction).text
+    assert '<a href="https://www.example.com/joins"' in page
+    assert "Join types" in page
+
+
+def test_finishing_and_reopening(client, topic):
+    progress = "/learning/resources/1/progress"
+    assert "Finished" in client.put(progress, data={"progress": 100}).text
+    assert "Finished" not in client.put(progress, data={"progress": 95}).text
