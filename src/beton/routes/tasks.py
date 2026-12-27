@@ -7,7 +7,14 @@ from fastapi import APIRouter, Form, Request
 
 from beton.database import Database, find
 from beton.tables import Task
-from beton.tasks import finished_tasks, group_tasks, put_into_plan, switch_task
+from beton.tasks import (
+    change_task,
+    finished_tasks,
+    group_tasks,
+    put_into_plan,
+    switch_task,
+    take_out_of_plan,
+)
 from beton.templating import render
 
 router = APIRouter()
@@ -31,6 +38,19 @@ def add_task(
     return show(request, database)
 
 
+@router.put("/{task_id}")
+def edit_task(
+    request: Request,
+    database: Database,
+    task_id: int,
+    title: Annotated[str, Form()],
+    due: Annotated[date | None, Form()] = None,
+):
+    task = find(database, Task, task_id)
+    change_task(database, task, title.strip() or task.title, due)
+    return show(request, database)
+
+
 @router.post("/{task_id}/done")
 def tick_task(request: Request, database: Database, task_id: int):
     switch_task(database, find(database, Task, task_id))
@@ -43,9 +63,18 @@ def plan_task_today(request: Request, database: Database, task_id: int):
     return show(request, database)
 
 
+@router.delete("/{task_id}/plan")
+def undo_planning(request: Request, database: Database, task_id: int):
+    take_out_of_plan(database, find(database, Task, task_id))
+    database.commit()
+    return show(request, database)
+
+
 @router.delete("/{task_id}")
 def remove_task(request: Request, database: Database, task_id: int):
-    database.delete(find(database, Task, task_id))
+    task = find(database, Task, task_id)
+    take_out_of_plan(database, task)
+    database.delete(task)
     database.commit()
     return show(request, database)
 

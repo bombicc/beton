@@ -4,6 +4,7 @@ from datetime import date
 
 from sqlmodel import Session, select
 
+from beton.calendar import read_plan
 from beton.tables import PlanItem, Task
 
 
@@ -19,7 +20,7 @@ def open_tasks(database: Session) -> list[Task]:
 
 
 def put_into_plan(database: Session, task: Task, day: date) -> None:
-    item = PlanItem(day=day, title=task.title)
+    item = read_plan(task.title, day)
     database.add(item)
     database.flush()  # gives the item its id
     task.plan_id = item.id
@@ -27,12 +28,40 @@ def put_into_plan(database: Session, task: Task, day: date) -> None:
     database.commit()
 
 
-def follow_plan(database: Session, item: PlanItem, removed: bool = False) -> None:
-    """Keep a task in step with the plan item it was put into."""
-    task = database.exec(select(Task).where(Task.plan_id == item.id)).first()
-    if task:
+def change_task(database: Session, task: Task, title: str, due: date | None) -> None:
+    """Correct a task, and the plan item that was made from it."""
+    task.title, task.due = title, due
+    database.add(task)
+    if item := plan_item_of(database, task):
+        corrected = read_plan(title, item.day)
+        item.title = corrected.title
+        item.start = corrected.start or item.start
+        item.end = corrected.end or item.end
+        database.add(item)
+    database.commit()
+
+
+def take_out_of_plan(database: Session, task: Task) -> None:
+    """Remove a task from the day it is planned for, but leave past days as they were."""
+    item = plan_item_of(database, task)
+    if item and not item.done and item.day >= date.today():
+        database.delete(item)
+    task.plan_id = None
+    database.add(task)
+
+
+def plan_item_of(database: Session, task: Task) -> PlanItem | None:
+    return database.get(PlanItem, task.plan_id) if task.plan_id else None
+
+
+def task_of(database: Session, item: PlanItem) -> Task | None:
+    return database.exec(select(Task).where(Task.plan_id == item.id)).first()
+
+
+def follow_plan(database: Session, item: PlanItem) -> None:
+    """Tick or untick the task that a plan item was made from."""
+    if task := task_of(database, item):
         task.done_on = date.today() if item.done else None
-        task.plan_id = None if removed else item.id
         database.add(task)
 
 
@@ -40,8 +69,7 @@ def switch_task(database: Session, task: Task) -> None:
     """Tick or untick a task, together with its plan item."""
     task.done_on = None if task.done_on else date.today()
     database.add(task)
-    item = database.get(PlanItem, task.plan_id) if task.plan_id else None
-    if item:
+    if item := plan_item_of(database, task):
         item.done = task.done_on is not None
         database.add(item)
     database.commit()

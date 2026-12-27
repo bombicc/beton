@@ -1,17 +1,29 @@
-{% from "macros.html" import short_date %}
+{% from "macros.html" import actions, short_date %}
+
+{% macro row(task, done=false) %}
+<li id="task-{{ task.id }}" class="editable {{ 'done' if done }}">
+  <button id="tick-{{ task.id }}" class="tick" hx-post="/tasks/{{ task.id }}/done" aria-pressed="{{ 'true' if done else 'false' }}"><i></i><span>{{ task.title }}</span></button>
+  {{ caller() }}
+  {{ actions(task.title, "/tasks/%d" % task.id) }}
+  <form class="change" hx-put="/tasks/{{ task.id }}">
+    <input class="add" name="title" value="{{ task.title }}" required autocomplete="off" aria-label="Task">
+    <input type="date" name="due" value="{{ task.due or '' }}" min="2000-01-01" max="2999-12-31" aria-label="Due">
+    <button class="quiet">Save</button>
+  </form>
+</li>
+{% endmacro %}
+
 <div id="tasks" hx-target="#tasks" hx-swap="outerHTML">
   {% for name, tasks in groups.items() if tasks %}
     <section>
       <h3>{{ name }}</h3>
       <ul class="rows">
         {% for task, planned in tasks %}
-          <li>
-            <button class="tick" hx-post="/tasks/{{ task.id }}/done" aria-pressed="false"><i></i><span>{{ task.title }}</span></button>
+          {% call row(task) %}
             {% if task.due and name != "Today" %}<time>{{ short_date(task.due) }}</time>{% endif %}
-            {% if planned %}<small>Planned {{ "today" if planned == today() else short_date(planned) }}</small>
+            {% if planned %}<small>Planned {{ "today" if planned == today() else short_date(planned) }}</small> <button class="quiet" hx-delete="/tasks/{{ task.id }}/plan">Undo</button>
             {% else %}<button class="quiet" hx-post="/tasks/{{ task.id }}/today">Plan today</button>{% endif %}
-            <button class="quiet remove" hx-delete="/tasks/{{ task.id }}" aria-label="Remove {{ task.title }}">Remove</button>
-          </li>
+          {% endcall %}
         {% endfor %}
       </ul>
     </section>
@@ -20,16 +32,10 @@
   {% endfor %}
 
   {% if finished %}
-    <details>
+    <details id="finished">
       <summary>Finished</summary>
       <ul class="rows">
-        {% for task in finished %}
-          <li class="done">
-            <button class="tick" hx-post="/tasks/{{ task.id }}/done" aria-pressed="true"><i></i><span>{{ task.title }}</span></button>
-            <time>{{ short_date(task.done_on) }}</time>
-            <button class="quiet remove" hx-delete="/tasks/{{ task.id }}" aria-label="Remove {{ task.title }}">Remove</button>
-          </li>
-        {% endfor %}
+        {% for task in finished %}{% call row(task, done=true) %}<time>{{ short_date(task.done_on) }}</time>{% endcall %}{% endfor %}
       </ul>
     </details>
   {% endif %}
