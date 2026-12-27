@@ -15,15 +15,15 @@
 :root {
   color-scheme: light dark;
 
-  --paper: light-dark(#f0f0ee, #141414);
-  --ink: light-dark(#121212, #f0f0ee);
+  --paper: light-dark(#fff, #141414);
+  --ink: light-dark(#121212, #fff);
   --soft: light-dark(#5b5b59, #a2a29f);
   --line: light-dark(#12121226, #ffffff2b);
   --colour: light-dark(#2438f0, #4d5fff);
   --panel: light-dark(#101010, #000);
 
   /* How busy a day was, from nothing (0) to a lot (5) */
-  --level-0: light-dark(#e2e2df, #232322);
+  --level-0: light-dark(#ebebe9, #232322);
   --level-1: color-mix(in oklab, var(--colour) 20%, var(--level-0));
   --level-2: color-mix(in oklab, var(--colour) 38%, var(--level-0));
   --level-3: color-mix(in oklab, var(--colour) 58%, var(--level-0));
