@@ -5,7 +5,7 @@
 
 {% block content %}
 <main class="page wide">
-  <h1>Jobs</h1>
+  {% include "summary.html" %}
   <form class="new-job" hx-post="/jobs" hx-target="#board" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.reset()">
     <input class="add" name="company" required autocomplete="off" placeholder="Company" aria-label="Company">
     <input class="add" name="role" autocomplete="off" placeholder="Role" aria-label="Role">

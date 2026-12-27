@@ -16,7 +16,7 @@
 <div id="tasks" hx-target="#tasks" hx-swap="outerHTML">
   {% for name, tasks in groups.items() if tasks %}
     <section>
-      <h3>{{ name }}</h3>
+      <header><h3>{{ name }}</h3></header>
       <ul class="rows">
         {% for task, planned in tasks %}
           {% call row(task) %}
@@ -28,7 +28,7 @@
       </ul>
     </section>
   {% else %}
-    <section><p>Nothing to do. Add a task above, then plan it for today with one click.</p></section>
+    <p>Add a task above, then plan it for today with one click.</p>
   {% endfor %}
 
   {% if finished %}
@@ -40,3 +40,4 @@
     </details>
   {% endif %}
 </div>
+{% if request.method != "GET" %}{% include "summary.html" %}{% endif %}

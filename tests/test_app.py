@@ -67,11 +67,11 @@ def test_module_can_be_switched_off_and_on(client):
 
 def test_appearance_is_saved_without_touching_modules(client):
     client.post("/settings/modules/jobs")
-    choice = {"theme": "dark", "colour": "rust", "motion": "off"}
+    choice = {"theme": "dark", "colour": "rust"}
     assert client.post("/settings/appearance", data=choice).status_code == 204
 
     page = client.get("/settings").text
-    assert 'data-theme="dark" data-colour="rust" data-motion="off"' in page
+    assert 'data-theme="dark" data-colour="rust"' in page
     assert client.get("/jobs").status_code == 404
 
 

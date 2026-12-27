@@ -38,7 +38,7 @@
   {% include "job_link.html" %}
 
   <section>
-    <h3>History</h3>
+    <header><h3>History</h3></header>
     <ul class="rows">{% for change in history %}<li><span>{{ change.stage }}</span> <time>{{ short_date(change.day) }}</time></li>{% endfor %}</ul>
   </section>
   <button class="quiet remove-job" hx-delete="/jobs/{{ job.id }}" hx-confirm="Remove {{ job.company }} and its history? This can't be undone.">Remove this application</button>
