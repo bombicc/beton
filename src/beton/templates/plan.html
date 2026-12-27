@@ -4,7 +4,7 @@
   <h3>{{ "Today's plan" if day == today() else "Plan" if day > today() else "What you did" }}</h3>
   <ul>
     {% for item in items %}
-      <li id="item-{{ item.id }}" class="{{ 'done' if item.done }} {{ 'entering' if entering or item == added }}" style="--i: {{ 0 if added else loop.index0 }}">
+      <li id="item-{{ item.id }}" class="{{ 'done' if item.done }}">
         <button hx-post="/plan/{{ item.id }}/done" hx-target="#plan" hx-swap="outerHTML" aria-pressed="{{ 'true' if item.done else 'false' }}">
           <i id="box-{{ item.id }}"></i>
           <time>{{ item.start.strftime("%H:%M") if item.start }}{{ "–" ~ item.end.strftime("%H:%M") if item.end }}</time>

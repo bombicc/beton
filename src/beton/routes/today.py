@@ -29,7 +29,6 @@ def open_day(request: Request, database: Database, day: date):
     context = get_plan(database, day) | {
         "text": page.text if page else "",
         "checked": set(checks),
-        "entering": True,
     }
     if "HX-Request" in request.headers:
         return render(request, "day.html", **context)
@@ -52,7 +51,7 @@ def add_to_plan(request: Request, database: Database, day: date, text: Annotated
     if item := read_plan(text, day):
         database.add(item)
         database.commit()
-    return show_plan(request, database, day, added=item)
+    return show_plan(request, database, day)
 
 
 @router.post("/plan/{item_id}/done")
@@ -116,6 +115,6 @@ def get_month(database: Database, year: int, month: int) -> dict:
     }
 
 
-def show_plan(request: Request, database: Database, day: date, added: PlanItem | None = None):
+def show_plan(request: Request, database: Database, day: date):
     """The updated plan, together with the day's square on the calendar."""
-    return render(request, "plan.html", added=added, update_square=True, **get_plan(database, day))
+    return render(request, "plan.html", update_square=True, **get_plan(database, day))

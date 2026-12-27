@@ -1,6 +1,5 @@
-{% from "macros.html" import rolling %}
 <div data-open="{{ day }}">
-  <h1>{{ rolling(day_names[day.weekday()]) }}</h1>
+  <h1>{{ day_names[day.weekday()] }}</h1>
   {% include "plan.html" %}
 
   <section class="journal">

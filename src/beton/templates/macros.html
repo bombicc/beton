@@ -1,23 +1,17 @@
-{# Text whose letters roll into place one after the other. #}
-{% macro rolling(text) %}
-<span class="rolling" aria-hidden="true">{% for letter in text | string %}<i style="--i: {{ loop.index0 }}">{{ letter if letter != " " else "&nbsp;" | safe }}</i>{% endfor %}</span>
-<span class="visually-hidden">{{ text }}</span>
-{% endmacro %}
-
 {# One day on the calendar. `update` replaces a square that is already on the page. #}
 {% macro calendar_square(square, update=false) %}
-<button id="square-{{ square.day }}" class="square {{ square.style }} {{ 'still' if update }}" data-day="{{ square.day }}"
+<button id="square-{{ square.day }}" class="square {{ square.style }}" data-day="{{ square.day }}"
         style="--column: {{ square.column }}; --row: {{ square.row }}"
         aria-label="{{ square.day.day }} {{ month_names[square.day.month] }}{{ ', ' ~ square.label if square.label }}"
         hx-get="/day/{{ square.day }}" hx-target="#day" hx-swap="innerHTML swap:170ms" hx-push-url="true"
         {% if update %}hx-swap-oob="true"{% endif %}>
-  <b>{{ square.day.day }}</b><small>{{ square.label }}</small>
+  <b>{{ square.day.day }}</b>{% if square.day >= today() %}<small>{{ square.label }}</small>{% endif %}
 </button>
 {% endmacro %}
 
 {% macro calendar_header(title, year, month, back, next) %}
 <header>
-  <h2>{{ rolling(title) }}</h2>
+  <h2>{{ title }}</h2>
   <div class="tools" hx-target="#calendar">
     <button hx-get="/calendar/{{ back }}">Back</button>
     <button hx-get="/calendar/{{ next }}">Next</button>

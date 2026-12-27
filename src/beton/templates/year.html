@@ -4,7 +4,7 @@
   {% for squares in months %}
     <button hx-get="/calendar/{{ year }}/{{ loop.index }}" hx-target="#calendar">
       {{ month_names[loop.index] }}
-      <span style="--order: {{ loop.index0 }}">
+      <span>
         {% for square in squares %}<i class="{{ square.style }}" style="--column: {{ square.column }}; --row: {{ square.row }}"></i>{% endfor %}
       </span>
     </button>

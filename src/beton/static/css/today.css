@@ -20,8 +20,8 @@ body { grid-template-columns: 9.5rem minmax(0, 1.75fr) minmax(21rem, 1fr); heigh
 .tools button:is(:hover, [aria-pressed="true"]) { color: var(--ink); }
 .tools [aria-pressed="true"] { border-color: var(--colour); }
 
-.weekdays { display: grid; grid-template-columns: var(--columns); gap: 4px; padding-bottom: .45rem; color: var(--soft); font-size: .8125rem; transition: grid-template-columns var(--slow) var(--glide); }
-.wall { flex: 1; display: grid; grid-template: var(--rows) / var(--columns); gap: 4px; min-height: 0; transition: grid-template-columns var(--slow) var(--glide), grid-template-rows var(--slow) var(--glide); }
+.weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding-bottom: .45rem; color: var(--soft); font-size: .8125rem; }
+.wall { flex: 1; display: grid; grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; min-height: 0; }
 
 .square {
   position: relative;
@@ -36,18 +36,14 @@ body { grid-template-columns: 9.5rem minmax(0, 1.75fr) minmax(21rem, 1fr); heigh
   background: var(--fill);
   color: var(--text, var(--ink));
   transition: background var(--quick);
-  animation: grow var(--slow) calc(var(--step) * (var(--row) + var(--column))) var(--cut) backwards;
 }
-.square.still { animation: none; }
+.square:hover { background: color-mix(in oklab, var(--fill, var(--paper)) 82%, var(--ink)); }
+.square.today:hover { background: color-mix(in oklab, var(--fill) 82%, var(--paper)); }
 .square.ahead { border: 1px solid var(--line); color: var(--soft); }
-@keyframes grow { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
-
-.square b { font-size: 1.125rem; font-weight: 620; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; transform-origin: 0 0; transition: scale var(--slow) var(--glide); }
-.square small { font-size: .8125rem; font-weight: 520; line-height: 1.2; white-space: nowrap; opacity: 0; translate: 0 .5rem; transition: opacity var(--quick), translate var(--slow) var(--glide); }
-.square:is(:hover, .open) b { scale: 2.1; }
-.square:is(:hover, .open) small { opacity: 1; translate: 0; }
-.square::after { content: ""; position: absolute; inset: 0; border: 4px solid var(--ink); clip-path: inset(0 100% 0 0); transition: clip-path var(--quick) var(--cut); }
-.square.open::after { clip-path: inset(0); }
+.square.open { outline: 4px solid var(--ink); outline-offset: -4px; }
+.square.today.open { outline-color: var(--colour); }
+.square b { font-size: 1.125rem; font-weight: 620; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.square small { font-size: .8125rem; font-weight: 520; line-height: 1.2; }
 
 .legend { display: flex; align-items: center; gap: 4px; padding-top: .9rem; color: var(--soft); font-size: .8125rem; }
 .legend i { width: 1.1rem; height: .7rem; background: var(--fill); }
@@ -59,7 +55,7 @@ body { grid-template-columns: 9.5rem minmax(0, 1.75fr) minmax(21rem, 1fr); heigh
 .year button { display: flex; flex-direction: column; gap: .45rem; font-weight: 620; transition: color var(--quick); }
 .year button:hover { color: var(--colour); }
 .year span { flex: 1; align-self: stretch; display: grid; grid-template: repeat(6, 1fr) / repeat(7, 1fr); gap: 2px; }
-.year i { grid-area: calc(var(--row) + 1) / calc(var(--column) + 1); background: var(--fill, var(--level-0)); animation: grow var(--slow) calc(var(--step) * (var(--order) + var(--row))) var(--cut) backwards; }
+.year i { grid-area: calc(var(--row) + 1) / calc(var(--column) + 1); background: var(--fill, var(--level-0)); }
 .year .ahead { opacity: .45; }
 
 /* Open day */
@@ -77,8 +73,6 @@ main { position: relative; min-height: 0; border-left: 1px solid var(--line); ov
 }
 
 #plan li { position: relative; border-bottom: 1px solid var(--line); }
-#plan li.entering { animation: slide var(--slow) calc(var(--step) * 2 * var(--i)) var(--glide) backwards; }
-@keyframes slide { from { opacity: 0; translate: 1.5rem 0; } }
 #plan li button:first-child { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .6rem 0; }
 #plan i { flex: none; width: 1.1rem; height: 1.1rem; border: 1.5px solid; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat border-box; transition: background-size var(--quick) var(--cut), border-color var(--quick); }
 #plan .done i { border-color: var(--colour); background-size: 100% 100%; }
@@ -89,8 +83,8 @@ main { position: relative; min-height: 0; border-left: 1px solid var(--line); ov
 #plan .remove { position: absolute; top: .6rem; right: 0; padding-left: .75rem; background: var(--paper); color: var(--soft); opacity: 0; transition: opacity var(--quick); }
 #plan .remove:hover { color: var(--ink); }
 #plan li:hover .remove, #plan .remove:focus-visible { opacity: 1; }
-#add { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; background: linear-gradient(var(--colour) 0 0) 0 100% / 0 2px no-repeat; transition: background-size var(--slow) var(--glide); }
-#add:focus { background-size: 100% 2px; }
+#add { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; }
+#add:focus { border-color: var(--colour); }
 
 .journal { flex: 1; display: flex; flex-direction: column; }
 .journal h3 { display: flex; gap: .75rem; margin-bottom: .35rem; }
@@ -104,7 +98,6 @@ main { position: relative; min-height: 0; border-left: 1px solid var(--line); ov
 .habit.done { background-size: 100% 100%; color: #fff; }
 
 /* Focus: only you and the page */
-#text { view-transition-name: journal; }
 body.focused { grid-template-columns: minmax(0, 1fr); }
 .focused :is(#menu, #calendar, #plan, .habits) { display: none; }
 .focused main { border: 0; }
