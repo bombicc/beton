@@ -75,6 +75,12 @@ def test_appearance_is_saved_without_touching_modules(client):
     assert client.get("/jobs").status_code == 404
 
 
+def test_switching_the_theme_keeps_the_colour(client):
+    client.post("/settings/appearance", data={"theme": "light", "colour": "moss"})
+    client.post("/settings/appearance", data={"theme": "dark"})
+    assert 'data-theme="dark" data-colour="moss"' in client.get("/").text
+
+
 def test_invalid_appearance_is_rejected(client):
     assert client.post("/settings/appearance", data={"theme": "pink"}).status_code == 422
 
