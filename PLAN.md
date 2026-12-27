@@ -13,9 +13,9 @@ Beton is a private daily journal that runs on your own computer. You plan the da
 
 **Today.** A calendar of the month next to one open day: its plan, journal page and habits.
 
-**Journal.** One page per day with formatted text, photos and files. Searchable.
+**Journal.** One page per day with photos and files. Search covers everything you wrote.
 
-**Calendar.** Past days are coloured by how much was done. Plans can have a start and end time, and are ticked off with one click. Categories come later.
+**Calendar.** Past days are coloured by how much was done. Plans can have a start and end time, and are ticked off with one click.
 
 **Evening review.** Four short steps: finish the plan, check habits and rate the day, answer your own questions, plan tomorrow.
 
@@ -41,10 +41,10 @@ Switching a module off hides it everywhere and keeps its data.
 
 - [x] **1. Foundation:** app frame, design system, modules, settings
 - [x] **2. Journal and calendar:** day pages, plans, habits, year view, daily backups
-- [ ] **Journal extras:** attachments, search, categories
+- [x] **Journal extras:** photos and files, search, export
 - [x] **3. Tasks and jobs**
 - [x] **4. Habit streaks, mood and sleep ratings, learning, evening review**
 - [x] **5. Goals and insights**
-- [ ] **6. Release:** first-run setup, export, accessibility review, optional app window
+- [ ] **6. Release:** first-run setup, accessibility review, optional app window
 
 Not planned for the first release: phone access, sync, AI features, multiple users.
