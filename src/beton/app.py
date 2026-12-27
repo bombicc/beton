@@ -8,13 +8,14 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from beton.modules import only_if_enabled
-from beton.routes import jobs, learning, modules, settings, tasks, today
+from beton.routes import habits, jobs, learning, modules, settings, tasks, today
 from beton.templating import render
 
 app = FastAPI(title="Beton", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 app.include_router(today.router)
 app.include_router(settings.router)
+app.include_router(habits.router, prefix="/habits", dependencies=[only_if_enabled("habits")])
 app.include_router(jobs.router, prefix="/jobs", dependencies=[only_if_enabled("jobs")])
 app.include_router(learning.router, prefix="/learning", dependencies=[only_if_enabled("learning")])
 app.include_router(tasks.router, prefix="/tasks", dependencies=[only_if_enabled("tasks")])
