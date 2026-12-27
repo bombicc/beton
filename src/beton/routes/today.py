@@ -4,12 +4,13 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Path, Request, Response
+from pydantic import BaseModel, Field
 from sqlmodel import select
 
 from beton.calendar import days_in_month, get_squares, read_plan
 from beton.database import Database, find
 from beton.jobs import events_on
-from beton.tables import HabitCheck, JournalPage, PlanItem, Task
+from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan
 from beton.templating import render
 
@@ -17,6 +18,12 @@ router = APIRouter()
 
 Year = Annotated[int, Path(ge=1900, le=2999)]
 Month = Annotated[int, Path(ge=1, le=12)]
+
+
+class Ratings(BaseModel):
+    mood: int | None = Field(default=None, ge=1, le=5)
+    energy: int | None = Field(default=None, ge=1, le=5)
+    sleep: float | None = Field(default=None, ge=0, le=24)
 
 
 @router.get("/")
@@ -32,6 +39,7 @@ def open_day(request: Request, database: Database, day: date):
     context = get_plan(database, day) | {
         "text": page.text if page else "",
         "checked": set(checks),
+        "rating": database.get(DayRating, day) or DayRating(day=day),
     }
     if "HX-Request" in request.headers:
         return render(request, "day.html", **context)
@@ -101,6 +109,13 @@ def switch_habit(request: Request, database: Database, day: date, habit: Annotat
     database.commit()
     checked = {habit} if not check else set()
     return render(request, "habit.html", day=day, habit=habit, checked=checked)
+
+
+@router.put("/day/{day}/ratings")
+def rate_day(database: Database, day: date, ratings: Annotated[Ratings, Form()]):
+    database.merge(DayRating(day=day, **ratings.model_dump()))
+    database.commit()
+    return Response(status_code=204)
 
 
 def get_plan(database: Database, day: date) -> dict:

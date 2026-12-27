@@ -25,6 +25,13 @@ class HabitCheck(SQLModel, table=True):
     habit: str = Field(primary_key=True)
 
 
+class DayRating(SQLModel, table=True):
+    day: date = Field(primary_key=True)
+    mood: int | None = None  # 1 to 5
+    energy: int | None = None  # 1 to 5
+    sleep: float | None = None  # hours
+
+
 class Task(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     title: str
