@@ -30,7 +30,7 @@
   </form>
   {% if unfinished %}
     <details id="unfinished" class="suggestions" {{ "open" if step == "tomorrow" }}>
-      <summary>{{ unfinished | length }} unfinished {{ "yesterday" if day == today() else "the day before" }}</summary>
+      <summary>{{ unfinished | length }} unfinished {{ {0: "yesterday", 1: "today"}.get((day - today()).days, "the day before") }}</summary>
       {% for item in unfinished %}<button hx-post="/day/{{ day }}/plan/again/{{ item.id }}">{{ item.title }}</button>{% endfor %}
     </details>
   {% endif %}

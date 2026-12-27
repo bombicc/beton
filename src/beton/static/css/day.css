@@ -3,7 +3,7 @@
 .date { display: flex; justify-content: space-between; margin: -.7rem 0 1.6rem; font-weight: 520; }
 
 #plan li { position: relative; }
-#plan .actions { position: absolute; right: 0; padding-left: .75rem; background: var(--paper); }
+#plan .actions { position: absolute; top: .6rem; right: 0; padding-left: .75rem; background: var(--paper); }
 
 .events { margin-top: .5rem; }
 .events a { display: block; margin-bottom: 4px; padding: .5rem .75rem; background: var(--level-1); text-decoration: none; }
