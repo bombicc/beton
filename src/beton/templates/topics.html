@@ -1,0 +1,30 @@
+<div id="topics" hx-target="#topics" hx-swap="outerHTML">
+  {% for topic in topics %}
+    <section>
+      <header>
+        <h2>{{ topic.name }}</h2>
+        <button class="quiet" hx-delete="/learning/{{ topic.id }}" hx-confirm="Remove {{ topic.name }} and everything in it? This can't be undone.">Remove topic</button>
+      </header>
+      <ul class="rows">
+        {% for resource in resources[topic.id] %}
+          <li>
+            {% if resource.link.startswith(("https://", "http://")) %}<a href="{{ resource.link }}" target="_blank" rel="noreferrer">{{ resource.title }}</a>
+            {% else %}<span>{{ resource.title }}</span>{% endif %}
+            <input type="range" name="progress" min="0" max="100" step="5" value="{{ resource.progress }}" style="--done: {{ resource.progress }}%"
+                   aria-label="Progress in {{ resource.title }}" hx-put="/learning/resources/{{ resource.id }}" hx-trigger="change" hx-swap="none"
+                   oninput="this.style.setProperty('--done', this.value + '%'); this.nextElementSibling.value = this.value + '%'">
+            <output>{{ resource.progress }}%</output>
+            <button class="quiet remove" hx-delete="/learning/resources/{{ resource.id }}" aria-label="Remove {{ resource.title }}">Remove</button>
+          </li>
+        {% endfor %}
+      </ul>
+      <form class="new-resource" hx-post="/learning/{{ topic.id }}/resources">
+        <input class="add" name="title" required autocomplete="off" placeholder="Add a course, book or article" aria-label="Title">
+        <input class="add" name="link" autocomplete="off" placeholder="Link, if it has one" aria-label="Link">
+        <button class="quiet">Add</button>
+      </form>
+    </section>
+  {% else %}
+    <section><p>Nothing here yet. Add a topic, then the courses, books and links you use to learn it.</p></section>
+  {% endfor %}
+</div>

@@ -1,0 +1,12 @@
+.new-topic, .new-resource { display: flex; align-items: center; gap: 1.5rem; }
+.new-topic { margin-top: 1.5rem; }
+#topics header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+#topics h2 { font-size: 2.25rem; line-height: 1.1; letter-spacing: -.045em; white-space: normal; }
+.rows li { align-items: center; }
+.rows :is(a, span) { flex: 1; min-width: 0; padding: .6rem 0; overflow-wrap: anywhere; }
+output { width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Progress: a flat bar you can drag */
+[type="range"] { appearance: none; width: 12rem; height: 1.1rem; background: linear-gradient(var(--colour) 0 0) 0 / var(--done) 100% no-repeat var(--level-0); cursor: pointer; }
+[type="range"]::-webkit-slider-thumb { appearance: none; width: 4px; height: 1.1rem; background: var(--ink); }
+[type="range"]::-moz-range-thumb { width: 4px; height: 1.1rem; border: 0; border-radius: 0; background: var(--ink); }
