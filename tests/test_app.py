@@ -48,7 +48,7 @@ def test_journal_is_saved_per_day(client):
 
 
 def test_habits_can_be_changed_and_ticked(client):
-    client.post("/settings/habits", data={"habits": "Swim\n\n  Read \nSwim"})
+    client.put("/settings/habits", data={"habits": "Swim\n\n  Read \nSwim"})
     page = client.get("/").text
     assert page.count('name="habit"') == 2
     assert 'aria-pressed="true"' in client.post(f"/day/{TODAY}/habit", data={"habit": "Swim"}).text

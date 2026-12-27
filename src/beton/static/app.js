@@ -68,6 +68,28 @@ find("#appearance")?.addEventListener("change", ({ target }) => {
   document.documentElement.dataset[target.name] = target.value;
 });
 
+// Evening review: "Next" also adds what is still in the text field.
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest(".review a");
+  const add = find("#add");
+  if (!link || !add?.value.trim()) return;
+  event.preventDefault();
+  document.addEventListener("htmx:afterRequest", ({ detail }) => {
+    if (detail.successful) location.assign(link.href);
+  }, { once: true });
+  add.form.requestSubmit();
+});
+
+// Search: remember the words, so going back shows the same results. Forgotten with the tab.
+
+const search = find(".search");
+if (search) {
+  search.value = sessionStorage.getItem("search") ?? "";
+  search.addEventListener("input", () => sessionStorage.setItem("search", search.value));
+  addEventListener("load", () => { if (search.value) htmx.trigger(search, "search"); });
+}
+
 // Jobs: drag an application to another stage
 
 let dragged;
@@ -129,8 +151,8 @@ if (calendar) {
   });
 
   // In a narrow window the day is below the calendar.
-  document.addEventListener("htmx:afterSettle", ({ target }) => {
-    if (target.id === "day" && matchMedia("(max-width: 1050px)").matches) target.scrollIntoView();
+  document.addEventListener("htmx:afterSettle", ({ detail }) => {
+    if (detail.target.id === "day" && matchMedia("(max-width: 1050px)").matches) detail.target.scrollIntoView();
   });
 
   document.addEventListener("click", ({ target }) => { if (target.id === "focus") toggleFocus(); });

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 TODAY = date.today()
 
@@ -17,7 +17,7 @@ def test_answers_appear_on_the_day(client):
 
 
 def test_empty_steps_are_left_out(client):
-    client.post("/settings/questions", data={"questions": ""})
+    client.put("/settings/questions", data={"questions": ""})
     client.post("/settings/modules/habits", data={})
     page = client.get(f"/review/{TODAY}/plan").text
     assert "step 1 of 2" in page
@@ -25,5 +25,16 @@ def test_empty_steps_are_left_out(client):
 
 
 def test_own_questions(client):
-    client.post("/settings/questions", data={"questions": "Who did you help?\n\n"})
+    client.put("/settings/questions", data={"questions": "Who did you help?\n\n"})
     assert "Who did you help?" in client.get(f"/review/{TODAY}/questions").text
+
+
+def test_adding_while_looking_back_counts_as_done(client):
+    assert """hx-vals='{"done": true}'""" in client.get(f"/review/{TODAY}/plan").text
+    added = client.post(f"/day/{TODAY}/plan", data={"text": "Cooked dinner", "done": "true"})
+    assert "1 of 1 done" in added.text
+
+
+def test_old_days_have_nothing_left_to_plan(client):
+    assert "step 1 of 3" in client.get(f"/review/{TODAY - timedelta(days=9)}/plan").text
+    assert "step 1 of 4" in client.get(f"/review/{TODAY - timedelta(days=1)}/plan").text
