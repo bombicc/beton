@@ -13,6 +13,7 @@ from starlette.background import BackgroundTask
 
 from beton.database import Database
 from beton.files import path_of
+from beton.preferences import load_preferences
 from beton.tables import Attachment
 
 router = APIRouter()
@@ -31,6 +32,7 @@ def export(database: Database):
     ):
         text = json.dumps(tables, default=str, ensure_ascii=False, indent=2)
         archive.writestr("journal.json", text)
+        archive.writestr("settings.json", load_preferences().model_dump_json(indent=2))
         for row in tables["attachment"]:
             path = path_of(Attachment(**row))
             if path.exists():

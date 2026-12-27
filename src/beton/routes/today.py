@@ -1,6 +1,6 @@
 """The home screen: a calendar next to one open day."""
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Path, Request, Response
@@ -8,11 +8,11 @@ from pydantic import BaseModel, Field
 from sqlmodel import select
 
 from beton.calendar import days_in_month, get_squares, read_plan
-from beton.database import Database, find
+from beton.database import Database, find, save_row
 from beton.files import get_attachments
 from beton.jobs import events_on
 from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, ReviewAnswer, Task
-from beton.tasks import follow_plan, open_tasks, put_into_plan
+from beton.tasks import follow_plan, open_tasks, put_into_plan, task_of
 from beton.templating import render
 
 router = APIRouter()
@@ -63,8 +63,16 @@ def year(request: Request, database: Database, year: Year):
 
 
 @router.post("/day/{day}/plan")
-def add_to_plan(request: Request, database: Database, day: date, text: Annotated[str, Form()]):
+def add_to_plan(
+    request: Request,
+    database: Database,
+    day: date,
+    text: Annotated[str, Form()],
+    done: Annotated[bool, Form()] = False,
+):
+    """Add an item. On a past day it is something you did, so it is done already."""
     if item := read_plan(text, day):
+        item.done = done or day < date.today()
         database.add(item)
         database.commit()
     return show_plan(request, database, day)
@@ -74,6 +82,30 @@ def add_to_plan(request: Request, database: Database, day: date, text: Annotated
 def plan_task(request: Request, database: Database, day: date, task_id: int):
     put_into_plan(database, find(database, Task, task_id), day)
     return show_plan(request, database, day)
+
+
+@router.post("/day/{day}/plan/again/{item_id}")
+def plan_again(request: Request, database: Database, day: date, item_id: int):
+    """Give an unfinished item another day. The old day stays as it was."""
+    old = find(database, PlanItem, item_id)
+    new = PlanItem(day=day, title=old.title, start=old.start, end=old.end)
+    database.add(new)
+    database.flush()  # gives the item its id
+    if task := task_of(database, old):
+        task.plan_id = new.id
+        database.add(task)
+    database.commit()
+    return show_plan(request, database, day)
+
+
+@router.put("/plan/{item_id}")
+def edit_plan(request: Request, database: Database, item_id: int, text: Annotated[str, Form()]):
+    item = find(database, PlanItem, item_id)
+    if corrected := read_plan(text, item.day):
+        item.title, item.start, item.end = corrected.title, corrected.start, corrected.end
+        database.add(item)
+        database.commit()
+    return show_plan(request, database, item.day)
 
 
 @router.post("/plan/{item_id}/done")
@@ -90,8 +122,9 @@ def switch_done(request: Request, database: Database, item_id: int):
 def remove_from_plan(request: Request, database: Database, item_id: int):
     item = find(database, PlanItem, item_id)
     day = item.day
-    item.done = False
-    follow_plan(database, item, removed=True)
+    if task := task_of(database, item):
+        task.plan_id = None
+        database.add(task)
     database.delete(item)
     database.commit()
     return show_plan(request, database, day)
@@ -99,8 +132,7 @@ def remove_from_plan(request: Request, database: Database, item_id: int):
 
 @router.put("/day/{day}/journal")
 def write_journal(database: Database, day: date, text: Annotated[str, Form()] = ""):
-    database.merge(JournalPage(day=day, text=text))
-    database.commit()
+    save_row(database, JournalPage(day=day, text=text))
     return Response(status_code=204)
 
 
@@ -118,8 +150,7 @@ def switch_habit(request: Request, database: Database, day: date, habit: Annotat
 
 @router.put("/day/{day}/ratings")
 def rate_day(database: Database, day: date, ratings: Annotated[Ratings, Form()]):
-    database.merge(DayRating(day=day, **ratings.model_dump()))
-    database.commit()
+    save_row(database, DayRating(day=day, **ratings.model_dump()))
     return Response(status_code=204)
 
 
@@ -129,13 +160,28 @@ def get_plan(database: Database, day: date) -> dict:
         .where(PlanItem.day == day)
         .order_by(PlanItem.start.is_(None), PlanItem.start, PlanItem.id)
     ).all()
+    unfinished = get_unfinished(database, day) if day >= date.today() else []
+    offered = {item.id for item in unfinished}
+    tasks = open_tasks(database) if day >= date.today() else []
     return {
         "day": day,
         "items": items,
         "square": get_squares(database, [day])[0],
         "events": events_on(database, day),
-        "tasks": open_tasks(database) if day >= date.today() else [],
+        "unfinished": unfinished,
+        "tasks": [task for task in tasks if task.plan_id not in offered],
     }
+
+
+def get_unfinished(database: Database, day: date) -> list[PlanItem]:
+    """What stayed undone the day before and isn't in this day's plan yet."""
+    planned = select(PlanItem.title).where(PlanItem.day == day)
+    return database.exec(
+        select(PlanItem)
+        .where(PlanItem.day == day - timedelta(days=1), ~PlanItem.done)
+        .where(PlanItem.title.not_in(planned))
+        .order_by(PlanItem.id)
+    ).all()
 
 
 def get_habits(database: Database, day: date) -> dict:

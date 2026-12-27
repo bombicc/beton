@@ -1,3 +1,11 @@
+{# Edit and Remove for a row. `question` is asked before removing. #}
+{% macro actions(name, address, question="") %}
+<div class="actions">
+  <button type="button" class="quiet edit" aria-label="Edit {{ name }}">Edit</button>
+  <button class="quiet" hx-delete="{{ address }}" hx-confirm="{{ question or "Remove “" ~ name ~ "”?" }}" aria-label="Remove {{ name }}">Remove</button>
+</div>
+{% endmacro %}
+
 {% macro short_date(day) %}{{ day.day }} {{ month_names[day.month][:3] }}{{ "" if day.year == today().year else " " ~ day.year }}{% endmacro %}
 
 {# One day on the calendar. `update` replaces a square that is already on the page. #}
@@ -15,10 +23,10 @@
 <header>
   <h2>{{ title }}</h2>
   <div class="tools" hx-target="#calendar">
-    <button hx-get="/calendar/{{ back }}">Back</button>
-    <button hx-get="/calendar/{{ next }}">Next</button>
-    <button hx-get="/calendar/{{ year }}/{{ month or today().month }}" aria-pressed="{{ 'true' if month else 'false' }}">Month</button>
-    <button hx-get="/calendar/{{ year }}" aria-pressed="{{ 'false' if month else 'true' }}">Year</button>
+    <button id="back" hx-get="/calendar/{{ back }}">Back</button>
+    <button id="next" hx-get="/calendar/{{ next }}">Next</button>
+    <button id="show-month" hx-get="/calendar/{{ year }}/{{ month or today().month }}" aria-pressed="{{ 'true' if month else 'false' }}">Month</button>
+    <button id="show-year" hx-get="/calendar/{{ year }}" aria-pressed="{{ 'false' if month else 'true' }}">Year</button>
   </div>
 </header>
 {% endmacro %}

@@ -6,10 +6,9 @@
 #goals small { width: 5.5rem; }
 #goals p { padding-bottom: .6rem; }
 .new-goal { display: flex; align-items: center; gap: 1.5rem; margin-top: 1rem; }
-.new-goal .title { display: none; }
-.new-goal .number { flex: none; width: 4rem; }
-.new-goal:has([value="own"]:checked) .title { display: block; }
-.new-goal:has([value="own"]:checked) .number { display: none; }
+.number { flex: none; width: 4rem; }
+
+.new-goal :disabled { display: none; }
 
 /* Charts: one colour, square ends, every bar with its number */
 .track { flex: none; width: 16rem; height: .7rem; background: var(--level-0); }
@@ -27,3 +26,8 @@
 .bars strong { font-weight: 580; font-variant-numeric: tabular-nums; text-align: right; }
 .bars span { overflow-wrap: anywhere; }
 h4 { margin-top: 1.25rem; font-size: 1rem; font-weight: 580; }
+
+@media (max-width: 700px) {
+  #goals .track { width: 6rem; }
+  .bars li { grid-template-columns: 9rem 1fr 3rem; }
+}

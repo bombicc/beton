@@ -37,15 +37,15 @@
 
   <section>
     <h3><label for="habits">Habits</label></h3>
-    <p>One per line. They appear under your journal. A renamed habit starts fresh.</p>
-    <textarea id="habits" name="habits" hx-post="/settings/habits" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
+    <p>One per line. They appear under your journal. A renamed habit starts fresh. Saved as you type.</p>
+    <textarea id="habits" name="habits" hx-put="/settings/habits" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
 {{ preferences.habits | join("\n") }}</textarea>
   </section>
 
   <section>
     <h3><label for="questions">Evening questions</label></h3>
-    <p>One per line. The evening review asks them, and your answers appear on that day.</p>
-    <textarea id="questions" name="questions" hx-post="/settings/questions" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
+    <p>One per line. The evening review asks them, and your answers appear on that day. Saved as you type.</p>
+    <textarea id="questions" name="questions" hx-put="/settings/questions" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
 {{ preferences.questions | join("\n") }}</textarea>
   </section>
 

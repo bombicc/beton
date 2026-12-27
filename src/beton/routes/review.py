@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Form, Request, Response
 from sqlmodel import select
 
-from beton.database import Database
+from beton.database import Database, save_row
 from beton.preferences import load_preferences
 from beton.routes.today import get_habits, get_plan
 from beton.tables import ReviewAnswer
@@ -29,7 +29,7 @@ def review(
     day: date,
     step: Literal["plan", "habits", "questions", "tomorrow"],
 ):
-    steps = available_steps()
+    steps = available_steps(day)
     position = steps.index(step) if step in steps else 0
     step = steps[position]
     if step == "habits":
@@ -59,17 +59,18 @@ def write_answer(
     question: Annotated[str, Form()],
     text: Annotated[str, Form()] = "",
 ):
-    database.merge(ReviewAnswer(day=day, question=question, text=text))
-    database.commit()
+    save_row(database, ReviewAnswer(day=day, question=question, text=text))
     return Response(status_code=204)
 
 
-def available_steps() -> list[str]:
-    """Leave out steps that would be empty."""
+def available_steps(day: date) -> list[str]:
+    """Leave out steps that would be empty, or that plan a day in the past."""
     preferences = load_preferences()
     skipped = set()
     if "habits" in preferences.disabled_modules:
         skipped.add("habits")
+    if day + timedelta(days=1) < date.today():
+        skipped.add("tomorrow")
     if not preferences.questions:
         skipped.add("questions")
     return [step for step in TITLES if step not in skipped]

@@ -5,4 +5,5 @@
   {% else %}
     {% if words %}<li><p>Nothing found for “{{ words }}”.</p></li>{% endif %}
   {% endfor %}
+  {% if limit %}<li><p>These are the newest {{ limit }}. Add a word to find older ones.</p></li>{% endif %}
 </ul>

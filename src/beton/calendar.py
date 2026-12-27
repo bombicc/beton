@@ -64,19 +64,32 @@ def days_in_month(year: int, month: int) -> list[date]:
     return [date(year, month, number) for number in range(1, length + 1)]
 
 
-CLOCK = r"([01]?\d|2[0-3])[:.]([0-5]\d)"
-PLAN_TEXT = re.compile(rf"^(?:{CLOCK}(?:\s*[-–]\s*{CLOCK})?\s+)?(.+)$")  # noqa: RUF001
+CLOCK = r"((?:[01]?\d|2[0-3])[:.][0-5]\d(?:\s*[ap]m)?|(?:1[0-2]|0?[1-9])\s*[ap]m)"
+PLAN_TEXT = re.compile(
+    rf"^(?:{CLOCK}(?:\s*(?:[-–]|to)\s*{CLOCK})?,?\s+)?(.+)$",  # noqa: RUF001
+    re.IGNORECASE,
+)
 
 
 def read_plan(text: str, day: date) -> PlanItem | None:
-    """Read text such as "Gym", "18:00 Gym" or "18:00-19:30 Gym"."""
+    """Read text such as "Gym", "18:00 Gym", "6pm Gym" or "18:00-19:30 Gym"."""
     match = PLAN_TEXT.match(text.strip())
     if not match:
         return None
-    start_hour, start_minute, end_hour, end_minute, title = match.groups()
+    start, end, title = match.groups()
     return PlanItem(
         day=day,
         title=title,
-        start=time(int(start_hour), int(start_minute)) if start_hour else None,
-        end=time(int(end_hour), int(end_minute)) if end_hour else None,
+        start=read_clock(start) if start else None,
+        end=read_clock(end) if end else None,
     )
+
+
+def read_clock(text: str) -> time:
+    """Read "18:00", "6pm" or "6:30 pm"."""
+    hour, minute, *_ = [int(number) for number in re.findall(r"\d+", text)] + [0]
+    if text.lower().endswith("am"):
+        hour %= 12
+    elif text.lower().endswith("pm"):
+        hour = hour % 12 + 12
+    return time(hour, minute)

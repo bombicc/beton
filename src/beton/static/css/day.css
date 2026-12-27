@@ -2,14 +2,18 @@
 
 .date { display: flex; justify-content: space-between; margin: -.7rem 0 1.6rem; font-weight: 520; }
 
+#plan li { position: relative; }
+#plan .actions { position: absolute; top: .6rem; right: 0; padding-left: .75rem; background: var(--paper); }
+
 .events { margin-top: .5rem; }
 .events a { display: block; margin-bottom: 4px; padding: .5rem .75rem; background: var(--level-1); text-decoration: none; }
 .events a:hover { background: var(--level-2); }
 
-.from-tasks { margin-top: .75rem; color: var(--soft); }
-.from-tasks summary { cursor: pointer; }
-.from-tasks button { display: block; padding: .3rem 0; color: var(--ink); }
-.from-tasks button:hover { color: var(--colour); }
+.suggestions { margin-top: .75rem; color: var(--soft); }
+.suggestions summary { cursor: pointer; }
+.suggestions button { display: block; padding: .3rem 0; color: var(--ink); }
+.suggestions time { color: var(--soft); }
+.suggestions button:hover { color: var(--colour); }
 
 .habits { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 4px; }
 .habit { padding: .7rem .75rem; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat var(--level-0); font-weight: 580; transition: background-size var(--quick) var(--cut), color var(--quick); }

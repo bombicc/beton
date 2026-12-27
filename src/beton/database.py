@@ -5,15 +5,18 @@ from collections.abc import Iterator
 from datetime import date
 from functools import cache
 from pathlib import Path
+from threading import Lock
 from typing import Annotated
 
 from fastapi import Depends, HTTPException
+from sqlalchemy import insert
 from sqlmodel import Session, SQLModel, create_engine
 
 from beton import tables  # noqa: F401  (creating the database needs to know every table)
 from beton.preferences import data_dir
 
 BACKUPS_KEPT = 14
+opening = Lock()
 
 
 @cache
@@ -40,7 +43,9 @@ def back_up(folder: Path) -> None:
 
 
 def get_session() -> Iterator[Session]:
-    with Session(open_database(data_dir())) as session:
+    with opening:  # only one request may create the database
+        engine = open_database(data_dir())
+    with Session(engine) as session:
         yield session
 
 
@@ -53,3 +58,9 @@ def find[Row: SQLModel](database: Session, table: type[Row], key: object) -> Row
     if row is None:
         raise HTTPException(status_code=404)
     return row
+
+
+def save_row(database: Session, row: SQLModel) -> None:
+    """Write a row, replacing the one with the same key. Safe when two saves overlap."""
+    database.exec(insert(type(row)).prefix_with("OR REPLACE").values(**row.model_dump()))
+    database.commit()
