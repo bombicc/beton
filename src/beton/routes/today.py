@@ -10,7 +10,7 @@ from sqlmodel import select
 from beton.calendar import days_in_month, get_squares, read_plan
 from beton.database import Database, find
 from beton.jobs import events_on
-from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, Task
+from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, ReviewAnswer, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan
 from beton.templating import render
 
@@ -35,12 +35,15 @@ def today(request: Request, database: Database):
 def open_day(request: Request, database: Database, day: date):
     """Show a day. Clicking a square only needs the day itself, not the whole page."""
     page = database.get(JournalPage, day)
-    checks = database.exec(select(HabitCheck.habit).where(HabitCheck.day == day))
-    context = get_plan(database, day) | {
-        "text": page.text if page else "",
-        "checked": set(checks),
-        "rating": database.get(DayRating, day) or DayRating(day=day),
-    }
+    answers = select(ReviewAnswer).where(ReviewAnswer.day == day, ReviewAnswer.text != "")
+    context = (
+        get_plan(database, day)
+        | get_habits(database, day)
+        | {
+            "text": page.text if page else "",
+            "answers": database.exec(answers).all(),
+        }
+    )
     if "HX-Request" in request.headers:
         return render(request, "day.html", **context)
     return render(request, "today.html", **context, **get_month(database, day.year, day.month))
@@ -130,6 +133,14 @@ def get_plan(database: Database, day: date) -> dict:
         "square": get_squares(database, [day])[0],
         "events": events_on(database, day),
         "tasks": open_tasks(database) if day >= date.today() else [],
+    }
+
+
+def get_habits(database: Database, day: date) -> dict:
+    checks = select(HabitCheck.habit).where(HabitCheck.day == day)
+    return {
+        "checked": set(database.exec(checks)),
+        "rating": database.get(DayRating, day) or DayRating(day=day),
     }
 
 

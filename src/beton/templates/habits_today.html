@@ -1,0 +1,6 @@
+{% if preferences.habits %}
+  <section class="habits" aria-label="Habits">
+    {% for habit in preferences.habits %}{% include "habit.html" %}{% endfor %}
+  </section>
+{% endif %}
+{% include "ratings.html" %}
