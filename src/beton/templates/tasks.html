@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Tasks{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/tasks.css">{% endblock %}
+
+{% block content %}
+<main class="page">
+  <h1>Tasks</h1>
+  <form class="new-task" hx-post="/tasks" hx-target="#tasks" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.reset()">
+    <input class="add" name="title" required autocomplete="off" placeholder="Add a task" aria-label="Task">
+    <label>Due <input type="date" name="due"></label>
+    <button class="button">Add</button>
+  </form>
+  {% include "task_list.html" %}
+</main>
+{% endblock %}

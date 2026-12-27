@@ -31,7 +31,7 @@ Beton is a private daily journal that runs on your own computer. You plan the da
 
 ### Modules
 
-- **Tasks:** due dates, priorities and repeats. Drag a task onto the calendar to plan it.
+- **Tasks:** a list with due dates. Put a task into a day with one click, and tick it off in either place.
 - **Jobs:** company, role, link, salary, CV version, contacts, notes, interviews and follow-ups. Board and table views with editable stages.
 - **Learning:** topics and resources, with progress and hours from the calendar.
 - **Habits:** daily habits and streaks, plus mood, energy and sleep ratings.

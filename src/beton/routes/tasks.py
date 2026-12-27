@@ -1,0 +1,55 @@
+"""The tasks page."""
+
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, Form, Request
+
+from beton.database import Database, find
+from beton.tables import Task
+from beton.tasks import finished_tasks, group_tasks, put_into_plan, switch_task
+from beton.templating import render
+
+router = APIRouter()
+
+
+@router.get("")
+def tasks(request: Request, database: Database):
+    return show(request, database, "tasks.html")
+
+
+@router.post("")
+def add_task(
+    request: Request,
+    database: Database,
+    title: Annotated[str, Form()],
+    due: Annotated[date | None, Form()] = None,
+):
+    if title.strip():
+        database.add(Task(title=title.strip(), due=due))
+        database.commit()
+    return show(request, database)
+
+
+@router.post("/{task_id}/done")
+def tick_task(request: Request, database: Database, task_id: int):
+    switch_task(database, find(database, Task, task_id))
+    return show(request, database)
+
+
+@router.post("/{task_id}/today")
+def plan_task_today(request: Request, database: Database, task_id: int):
+    put_into_plan(database, find(database, Task, task_id), date.today())
+    return show(request, database)
+
+
+@router.delete("/{task_id}")
+def remove_task(request: Request, database: Database, task_id: int):
+    database.delete(find(database, Task, task_id))
+    database.commit()
+    return show(request, database)
+
+
+def show(request: Request, database: Database, template: str = "task_list.html"):
+    groups, finished = group_tasks(database), finished_tasks(database)
+    return render(request, template, groups=groups, finished=finished)

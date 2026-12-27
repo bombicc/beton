@@ -2,6 +2,10 @@
 
 from dataclasses import dataclass
 
+from fastapi import Depends, HTTPException
+
+from beton.preferences import load_preferences
+
 
 @dataclass(frozen=True)
 class Module:
@@ -13,6 +17,16 @@ class Module:
 MODULES = [
     Module("tasks", "Tasks", "Things to do, with due dates and a place in your day."),
     Module("jobs", "Jobs", "Every application, its stage and what to do next."),
-    Module("learning", "Learning", "Topics, courses and books, and the hours you put in."),
+    Module("learning", "Learning", "Topics with their courses, books and links."),
     Module("habits", "Habits", "Daily habits, plus how you slept and felt."),
 ]
+
+
+def only_if_enabled(module_id: str):
+    """Hide a module's pages while it is switched off."""
+
+    def check():
+        if module_id in load_preferences().disabled_modules:
+            raise HTTPException(status_code=404)
+
+    return Depends(check)

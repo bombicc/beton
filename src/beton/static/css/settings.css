@@ -1,6 +1,5 @@
 /* Settings screen: plain rows separated by thin lines. */
 
-.page section { margin-top: 3rem; }
 .modules, #appearance { margin-top: 1rem; border-top: 1px solid var(--line); }
 
 .modules label { display: grid; grid-template-columns: 1.1rem 9rem 1fr; align-items: center; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
