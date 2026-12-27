@@ -12,6 +12,7 @@
     <select name="stage" aria-label="Stage">{% for stage in stages %}<option {{ "selected" if stage == "Applied" }}>{{ stage }}</option>{% endfor %}</select>
     <button class="button">Add</button>
   </form>
+  {% if not stages.values() | sum(start=[]) %}<p class="empty">Add a company above. Drag its card to the next column when something happens.</p>{% endif %}
   {% include "job_board.html" %}
 </main>
 {% endblock %}

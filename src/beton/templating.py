@@ -9,12 +9,17 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from beton.files import is_picture
+from beton.links import is_web_link
 from beton.modules import MODULES
 from beton.preferences import load_preferences
 
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 templates.env.globals.update(
-    today=date.today, month_names=month_name, day_names=day_name, is_picture=is_picture
+    today=date.today,
+    month_names=month_name,
+    day_names=day_name,
+    is_picture=is_picture,
+    is_web_link=is_web_link,
 )
 
 
