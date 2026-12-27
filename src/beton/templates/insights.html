@@ -30,7 +30,7 @@
     </form>
   </section>
 
-  {% if has_plans %}
+  {% if has_finished %}
     <section>
       <h3>Finished each week</h3>
       {% if followed is not none %}<p>In the last 30 days you did {{ followed }}% of what you planned.</p>{% endif %}
@@ -42,7 +42,7 @@
       {{ columns(weekdays) }}
     </section>
   {% else %}
-    <section><p>Charts appear here once you start planning your days.</p></section>
+    <section><p>Charts appear here once you tick things off in your plan.</p></section>
   {% endif %}
 
   {% if jobs and "jobs" not in preferences.disabled_modules %}
