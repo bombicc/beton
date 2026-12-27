@@ -1,0 +1,133 @@
+from datetime import date, time, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+
+from beton.app import app
+from beton.calendar import Square, read_plan
+from beton.database import back_up
+
+ORIGIN = "http://localhost"
+TODAY = date.today()
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("BETON_DATA_DIR", str(tmp_path))
+    return TestClient(app, base_url=ORIGIN, headers={"origin": ORIGIN})
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/", "/day/2026-02-28", "/calendar/2026/12", "/calendar/2028", "/settings", "/jobs"],
+)
+def test_pages_open(client, path):
+    assert client.get(path).status_code == 200
+
+
+@pytest.mark.parametrize("path", ["/nothing", "/day/2026-02-30", "/calendar/2026/13"])
+def test_wrong_addresses_fail_politely(client, path):
+    assert client.get(path).status_code in (404, 422)
+
+
+def test_plan_is_saved_ticked_and_removed(client):
+    plan = client.post(f"/day/{TODAY}/plan", data={"text": "18:00 Buy bread"}).text
+    assert "Buy bread" in plan
+    assert "0 of 1 done" in plan
+    assert "1 of 1 done" in client.post("/plan/1/done").text
+    assert "Buy bread" in client.get("/").text
+    assert "Buy bread" not in client.delete("/plan/1").text
+    assert client.post("/plan/1/done").status_code == 404
+
+
+def test_plan_text_cannot_inject_html(client):
+    plan = client.post(f"/day/{TODAY}/plan", data={"text": "<script>alert(1)</script>"}).text
+    assert "<script>" not in plan
+
+
+def test_journal_is_saved_per_day(client):
+    yesterday = TODAY - timedelta(days=1)
+    client.put(f"/day/{TODAY}/journal", data={"text": "First\n\nțară, naïve, 日記"})
+    client.put(f"/day/{TODAY}/journal", data={"text": "Rewritten țară"})
+    assert "Rewritten țară" in client.get(f"/day/{TODAY}").text
+    assert "Rewritten" not in client.get(f"/day/{yesterday}").text
+
+    client.put(f"/day/{TODAY}/journal", data={"text": ""})
+    assert "Rewritten" not in client.get(f"/day/{TODAY}").text
+
+
+def test_habits_can_be_changed_and_ticked(client):
+    client.post("/settings/habits", data={"habits": "Swim\n\n  Read \nSwim"})
+    page = client.get("/").text
+    assert page.count('name="habit"') == 2
+    assert 'aria-pressed="true"' in client.post(f"/day/{TODAY}/habit", data={"habit": "Swim"}).text
+    assert 'aria-pressed="false"' in client.post(f"/day/{TODAY}/habit", data={"habit": "Swim"}).text
+
+
+def test_module_can_be_switched_off_and_on(client):
+    assert "/habits" not in client.post("/settings/modules/habits").text
+    assert client.get("/habits").status_code == 404
+    assert 'name="habit"' not in client.get("/").text
+
+    menu = client.post("/settings/modules/habits", data={"enabled": "true"}).text
+    assert "/habits" in menu
+    assert client.get("/habits").status_code == 200
+
+
+def test_appearance_is_saved_without_touching_modules(client):
+    client.post("/settings/modules/jobs")
+    choice = {"theme": "dark", "colour": "rust", "motion": "off"}
+    assert client.post("/settings/appearance", data=choice).status_code == 204
+
+    page = client.get("/settings").text
+    assert 'data-theme="dark" data-colour="rust" data-motion="off"' in page
+    assert client.get("/jobs").status_code == 404
+
+
+def test_invalid_appearance_is_rejected(client):
+    assert client.post("/settings/appearance", data={"theme": "pink"}).status_code == 422
+
+
+@pytest.mark.parametrize("headers", [{"origin": "https://evil.example"}, {"host": "evil.example"}])
+def test_other_websites_cannot_change_anything(client, headers):
+    response = client.post("/settings/modules/jobs", headers=headers)
+    assert response.status_code in (400, 403)
+    assert client.get("/jobs").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("text", "start", "end", "title"),
+    [
+        ("Gym", None, None, "Gym"),
+        (" 9.30 Run ", time(9, 30), None, "Run"),
+        ("18:00-19:30 Gym", time(18), time(19, 30), "Gym"),
+        ("25:00 Gym", None, None, "25:00 Gym"),
+        ("2 applications", None, None, "2 applications"),
+    ],
+)
+def test_reading_plans(text, start, end, title):
+    item = read_plan(text, TODAY)
+    assert (item.start, item.end, item.title) == (start, end, title)
+
+
+def test_empty_plans_are_ignored():
+    assert read_plan("   ", TODAY) is None
+
+
+def test_squares():
+    yesterday, tomorrow = TODAY - timedelta(days=1), TODAY + timedelta(days=1)
+    assert Square(yesterday, planned=9, done=8).style == "level-5"
+    assert Square(TODAY).style == "today"
+    assert Square(tomorrow, planned=2).label == "2 planned"
+    assert (Square(date(2026, 12, 27)).row, Square(date(2026, 12, 27)).column) == (3, 6)
+
+
+def test_backups_are_made_once_a_day_and_old_ones_removed(tmp_path):
+    (tmp_path / "beton.db").touch()
+    (tmp_path / "backups").mkdir()
+    for number in range(20):
+        (tmp_path / "backups" / f"2020-01-{number + 1:02}.db").touch()
+    back_up(tmp_path)
+    copies = sorted(copy.stem for copy in (tmp_path / "backups").iterdir())
+    assert len(copies) == 14
+    assert copies[-1] == str(TODAY)
