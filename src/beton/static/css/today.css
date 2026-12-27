@@ -64,9 +64,19 @@ main { position: relative; min-height: 0; border-left: 1px solid var(--line); ov
 .journal { flex: 1; display: flex; flex-direction: column; }
 .journal h3 { display: flex; gap: .75rem; margin-bottom: .35rem; }
 #saved { flex: 1; color: var(--soft); font-weight: 450; }
-#focus { color: var(--soft); font-weight: 560; transition: color var(--quick); }
-#focus:hover { color: var(--ink); }
+.attach, #focus { color: var(--soft); font-weight: 560; transition: color var(--quick); }
+.attach:hover, #focus:hover { color: var(--ink); }
 #text { flex: 1; width: 100%; min-height: 8rem; outline: 0; resize: none; font-size: 1.25rem; line-height: 1.45; letter-spacing: -.012em; field-sizing: content; }
+
+.attach { cursor: pointer; }
+.attach input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.attach:has(:focus-visible) { outline: 2px solid var(--colour); outline-offset: 3px; }
+#files { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 4px; }
+#files li { position: relative; aspect-ratio: 1; background: var(--level-0); overflow: hidden; }
+#files img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#files span { display: block; padding: .6rem .7rem; font-size: .875rem; overflow-wrap: anywhere; }
+#files button { position: absolute; right: 0; bottom: 0; padding: .2rem .5rem; background: var(--ink); color: var(--paper); font-size: .8125rem; opacity: 0; }
+#files li:hover button, #files button:focus-visible { opacity: 1; }
 
 .answers { white-space: pre-line; }
 .answers h3 { margin-top: .75rem; }
@@ -74,7 +84,7 @@ main { position: relative; min-height: 0; border-left: 1px solid var(--line); ov
 
 /* Focus: only you and the page */
 body.focused { grid-template-columns: minmax(0, 1fr); }
-.focused :is(#menu, #calendar, #plan, .answers, .habits, .ratings, [data-open] .button) { display: none; }
+.focused :is(#menu, #calendar, #plan, .attach, .answers, .habits, .ratings, [data-open] .button) { display: none; }
 .focused main { border: 0; }
 .focused [data-open] { max-width: 46rem; margin: 0 auto; padding-top: 8vh; }
 .focused #text { font-size: 1.625rem; line-height: 1.5; }

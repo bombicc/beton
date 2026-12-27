@@ -1,0 +1,8 @@
+{% from "macros.html" import short_date %}
+<ul id="results" class="rows">
+  {% for result in results %}
+    <li><a href="{{ result.link }}"><small>{{ result.kind }}</small> <span>{{ result.text }}</span> <time>{{ short_date(result.day) if result.day }}</time></a></li>
+  {% else %}
+    {% if words %}<li><p>Nothing found for “{{ words }}”.</p></li>{% endif %}
+  {% endfor %}
+</ul>

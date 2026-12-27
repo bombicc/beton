@@ -3,10 +3,11 @@
   {% include "plan.html" %}
 
   <section class="journal">
-    <h3><label for="text">Journal</label> <span id="saved" role="status"></span> <button id="focus" type="button">Focus</button></h3>
+    <h3><label for="text">Journal</label> <span id="saved" role="status"></span> <label class="attach">Add photo or file<input type="file" name="files" multiple hx-post="/day/{{ day }}/files" hx-encoding="multipart/form-data" hx-target="#files" hx-swap="outerHTML"></label> <button id="focus" type="button">Focus</button></h3>
     <textarea id="text" name="text" placeholder="Write about your day"
               hx-put="/day/{{ day }}/journal" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
 {{ text }}</textarea>
+    {% include "attachments.html" %}
   </section>
 
   {% if answers %}
