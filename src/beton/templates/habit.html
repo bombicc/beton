@@ -1,0 +1,2 @@
+<button class="habit {{ 'done' if habit in checked }}" id="habit-{{ habit | urlencode }}" aria-pressed="{{ 'true' if habit in checked else 'false' }}"
+        name="habit" value="{{ habit }}" hx-post="/day/{{ day }}/habit" hx-swap="outerHTML">{{ habit }}</button>

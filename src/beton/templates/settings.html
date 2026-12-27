@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "macros.html" import rolling %}
+
+{% block title %}Settings{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/settings.css">{% endblock %}
+
+{% macro choices(name, label, options) %}
+<fieldset class="{{ name }}">
+  <legend>{{ label }}</legend>
+  {% for value, text in options %}
+    <label data-value="{{ value }}">
+      <input type="radio" name="{{ name }}" value="{{ value }}" {% if preferences[name] == value %}checked{% endif %}>
+      {{ text }}
+    </label>
+  {% endfor %}
+</fieldset>
+{% endmacro %}
+
+{% block content %}
+<main class="page">
+  <h1>{{ rolling("Settings") }}</h1>
+
+  <section>
+    <h3>Modules</h3>
+    <p>Switch off what you don't use. Anything you saved in it is kept.</p>
+    <div class="modules" hx-sync="this:queue all">
+      {% for module in modules %}
+        <label>
+          <input type="checkbox" role="switch" name="enabled" value="true"
+                 {% if module.id not in preferences.disabled_modules %}checked{% endif %}
+                 hx-post="/settings/modules/{{ module.id }}" hx-target="#menu">
+          <strong>{{ module.name }}</strong>
+          <span>{{ module.summary }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h3><label for="habits">Habits</label></h3>
+    <p>One per line. They appear under your journal. A renamed habit starts fresh.</p>
+    <textarea id="habits" name="habits" hx-post="/settings/habits" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
+{{ preferences.habits | join("\n") }}</textarea>
+  </section>
+
+  <section>
+    <h3>Appearance</h3>
+    <form id="appearance" hx-post="/settings/appearance" hx-trigger="change" hx-swap="none" hx-sync="this:queue all">
+      {{ choices("theme", "Theme", [("system", "Match Mac"), ("light", "Light"), ("dark", "Dark")]) }}
+      {{ choices("colour", "Colour", [("cobalt", "Cobalt"), ("rust", "Rust"), ("moss", "Moss")]) }}
+      {{ choices("motion", "Animations", [("system", "Match Mac"), ("full", "Full"), ("subtle", "Subtle"), ("off", "Off")]) }}
+    </form>
+  </section>
+</main>
+{% endblock %}
