@@ -25,11 +25,20 @@ def data_dir() -> Path:
     return Path(custom) if custom else user_data_path("Beton")
 
 
+def settings_file() -> Path:
+    return data_dir() / "settings.json"
+
+
+def is_first_start() -> bool:
+    return not settings_file().exists()
+
+
 def load_preferences() -> Preferences:
-    file = data_dir() / "settings.json"
-    return Preferences.model_validate_json(file.read_text()) if file.exists() else Preferences()
+    if is_first_start():
+        return Preferences()
+    return Preferences.model_validate_json(settings_file().read_text())
 
 
 def save_preferences(preferences: Preferences) -> None:
     data_dir().mkdir(parents=True, exist_ok=True)
-    (data_dir() / "settings.json").write_text(preferences.model_dump_json(indent=2))
+    settings_file().write_text(preferences.model_dump_json(indent=2))

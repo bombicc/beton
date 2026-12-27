@@ -46,7 +46,7 @@ cd beton
 just run
 ```
 
-That's it. Your browser opens with today's page.
+That's it. Your browser opens, you pick what you need, and your first day is waiting.
 
 | Command | What it does |
 |---|---|
