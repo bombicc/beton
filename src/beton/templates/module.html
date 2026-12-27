@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import rolling %}
+
+{% block title %}{{ module.name }}{% endblock %}
+
+{% block content %}
+<main class="page">
+  <h1>{{ rolling(module.name) }}</h1>
+  <p>{{ module.summary }}</p>
+  <p>Not built yet.</p>
+</main>
+{% endblock %}

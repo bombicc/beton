@@ -1,0 +1,121 @@
+"""The home screen: a calendar next to one open day."""
+
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, Form, HTTPException, Path, Request, Response
+from sqlmodel import select
+
+from beton.calendar import days_in_month, get_squares, read_plan
+from beton.database import Database, HabitCheck, JournalPage, PlanItem
+from beton.templating import render
+
+router = APIRouter()
+
+Year = Annotated[int, Path(ge=1900, le=2999)]
+Month = Annotated[int, Path(ge=1, le=12)]
+
+
+@router.get("/")
+def today(request: Request, database: Database):
+    return open_day(request, database, date.today())
+
+
+@router.get("/day/{day}")
+def open_day(request: Request, database: Database, day: date):
+    """Show a day. Clicking a square only needs the day itself, not the whole page."""
+    page = database.get(JournalPage, day)
+    checks = database.exec(select(HabitCheck.habit).where(HabitCheck.day == day))
+    context = get_plan(database, day) | {
+        "text": page.text if page else "",
+        "checked": set(checks),
+        "entering": True,
+    }
+    if "HX-Request" in request.headers:
+        return render(request, "day.html", **context)
+    return render(request, "today.html", **context, **get_month(database, day.year, day.month))
+
+
+@router.get("/calendar/{year}/{month}")
+def month(request: Request, database: Database, year: Year, month: Month):
+    return render(request, "month.html", **get_month(database, year, month))
+
+
+@router.get("/calendar/{year}")
+def year(request: Request, database: Database, year: Year):
+    months = [get_squares(database, days_in_month(year, number)) for number in range(1, 13)]
+    return render(request, "year.html", year=year, months=months)
+
+
+@router.post("/day/{day}/plan")
+def add_to_plan(request: Request, database: Database, day: date, text: Annotated[str, Form()]):
+    if item := read_plan(text, day):
+        database.add(item)
+        database.commit()
+    return show_plan(request, database, day, added=item)
+
+
+@router.post("/plan/{item_id}/done")
+def switch_done(request: Request, database: Database, item_id: int):
+    item = find_item(database, item_id)
+    item.done = not item.done
+    database.add(item)
+    database.commit()
+    return show_plan(request, database, item.day)
+
+
+@router.delete("/plan/{item_id}")
+def remove_from_plan(request: Request, database: Database, item_id: int):
+    item = find_item(database, item_id)
+    day = item.day
+    database.delete(item)
+    database.commit()
+    return show_plan(request, database, day)
+
+
+@router.put("/day/{day}/journal")
+def write_journal(database: Database, day: date, text: Annotated[str, Form()] = ""):
+    database.merge(JournalPage(day=day, text=text))
+    database.commit()
+    return Response(status_code=204)
+
+
+@router.post("/day/{day}/habit")
+def switch_habit(request: Request, database: Database, day: date, habit: Annotated[str, Form()]):
+    check = database.get(HabitCheck, (day, habit))
+    if check:
+        database.delete(check)
+    else:
+        database.add(HabitCheck(day=day, habit=habit))
+    database.commit()
+    checked = {habit} if not check else set()
+    return render(request, "habit.html", day=day, habit=habit, checked=checked)
+
+
+def find_item(database: Database, item_id: int) -> PlanItem:
+    item = database.get(PlanItem, item_id)
+    if item is None:
+        raise HTTPException(status_code=404)
+    return item
+
+
+def get_plan(database: Database, day: date) -> dict:
+    items = database.exec(
+        select(PlanItem)
+        .where(PlanItem.day == day)
+        .order_by(PlanItem.start.is_(None), PlanItem.start, PlanItem.id)
+    ).all()
+    return {"day": day, "items": items, "square": get_squares(database, [day])[0]}
+
+
+def get_month(database: Database, year: int, month: int) -> dict:
+    return {
+        "year": year,
+        "month": month,
+        "squares": get_squares(database, days_in_month(year, month)),
+    }
+
+
+def show_plan(request: Request, database: Database, day: date, added: PlanItem | None = None):
+    """The updated plan, together with the day's square on the calendar."""
+    return render(request, "plan.html", added=added, update_square=True, **get_plan(database, day))
