@@ -2,6 +2,7 @@
 
 from datetime import date, time
 
+from pydantic import NaiveDatetime
 from sqlmodel import Field, SQLModel
 
 
@@ -30,3 +31,28 @@ class Task(SQLModel, table=True):
     due: date | None = None
     done_on: date | None = None
     plan_id: int | None = None  # the plan item it was put into, if any
+
+
+class Application(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    company: str
+    role: str = ""
+    stage: str = "Applied"
+    applied_on: date | None = None
+    follow_up: date | None = None
+    interview: NaiveDatetime | None = None
+    link: str = ""
+    location: str = ""
+    salary: str = ""
+    contact: str = ""
+    cv: str = ""
+    notes: str = ""
+
+
+class StageChange(SQLModel, table=True):
+    """When an application moved to a stage. Makes reply times possible."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    application_id: int = Field(index=True)
+    stage: str
+    day: date

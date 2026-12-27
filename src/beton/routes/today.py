@@ -8,6 +8,7 @@ from sqlmodel import select
 
 from beton.calendar import days_in_month, get_squares, read_plan
 from beton.database import Database, find
+from beton.jobs import events_on
 from beton.tables import HabitCheck, JournalPage, PlanItem, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan
 from beton.templating import render
@@ -112,6 +113,7 @@ def get_plan(database: Database, day: date) -> dict:
         "day": day,
         "items": items,
         "square": get_squares(database, [day])[0],
+        "events": events_on(database, day),
         "tasks": open_tasks(database) if day >= date.today() else [],
     }
 
