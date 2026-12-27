@@ -1,49 +1,64 @@
 # Beton
 
-A private daily journal that runs on your own computer. Plan your day, record what you did, write about it, and see the patterns.
+**Your day on one page. Your year on one wall.**
 
-## What it does
+![The calendar next to the open day, with its plan, journal, habits and ratings](docs/today.png)
 
-- **Calendar:** a month or a whole year at a glance. The more you did, the stronger the colour.
-- **Plan:** type `18:00 Call mum`, `6pm Gym` or `09:00-11:00 Study` and press Enter. Tick it off when it's done. What you didn't finish is offered again the next day.
-- **Journal:** one page per day with photos and files, saved while you type. *Focus* hides everything else.
-- **Habits:** your own list, one click each, with streaks. Rate your mood, energy and sleep next to it.
-- **Evening review:** four short steps to close the day, with your own questions.
-- **Tasks:** a list with due dates. Put a task into a day with one click.
-- **Jobs:** a board of your applications. Interviews and follow-ups show up on their day.
-- **Learning:** topics with their courses, books and links, and how far you are in each.
-- **Insights:** goals that fill in by themselves, and charts of what you finish, your applications and how you feel.
-- **Search and export:** find anything you wrote, or download all of it in one zip.
-- **Yours to change:** features, habits, evening questions, colour, and light or dark.
+I had one app for my plans, another for my journal, another for my habits, and my job applications somewhere else entirely. So I made one place for all of it.
 
-See the [plan](PLAN.md) for what comes next.
+Every day is a square. Do nothing and it stays grey. Do a lot and it turns deep blue. After a few weeks, one look tells you how life has been going.
 
-## Run it
+Beton lives on your Mac. No account, no cloud, nobody reading over your shoulder.
 
-You need [uv](https://docs.astral.sh/uv/).
+| **Light or dark**, with one click | **Jobs**, from Saved to Offer |
+|---|---|
+| ![The same day in dark mode](docs/today-dark.png) | ![Job applications in columns from Saved to Offer](docs/jobs.png) |
+| **Insights** into what you finish | **Habits** and how you felt |
+| ![Goals and charts of finished plans](docs/insights.png) | ![Thirty days of habits and moods as strips of colour](docs/habits.png) |
+
+## A day with Beton
+
+**Morning.** Type `18:00 Call mum` or `6pm Gym`, press Enter, and it's in your plan. Whatever you didn't get to yesterday is one click away.
+
+**During the day.** Tick things off. Write a few lines, add a photo. Press *Focus* and everything except your words disappears.
+
+**Evening.** Four small steps: what you did, how it felt, your own questions, and a plan for tomorrow. Then close the laptop.
+
+## And the bigger things
+
+- **Jobs:** drag an application from Saved to, hopefully, Offer. Interviews and follow-ups turn up in your day by themselves.
+- **Learning:** every course, book and link you meant to finish, with an honest bar showing how far you really got.
+- **Tasks:** for everything that isn't today's problem yet. When it is, one click puts it in your plan.
+- **Habits:** one click a day, and a streak you won't want to break.
+- **Insights:** which weekday do you actually stick to your plan? Are the days after a good night better? Your own days have the answer.
+- **Search and export:** find that thing you wrote in March, or take everything with you in one zip.
+
+Don't need something? Switch it off. The colour, the habits and the evening questions are yours to choose too.
+
+## Set it up
+
+With [Homebrew](https://brew.sh):
 
 ```sh
-uv run beton
+brew install uv just
+git clone https://github.com/Flacarel/beton.git
+cd beton
+just run
 ```
 
-The app opens at `http://127.0.0.1:4747`. It only answers requests from your own computer.
+That's it. Your browser opens with today's page.
+
+| Command | What it does |
+|---|---|
+| `just run` | Starts Beton. `Ctrl+C` stops it |
+| `just test` | Runs the tests |
+| `just check` | Looks for mistakes and untidy code |
+| `just format` | Tidies the code |
 
 ## Your data
 
-Everything stays in one folder on your computer. On a Mac that is `~/Library/Application Support/Beton`. Set `BETON_DATA_DIR` to use a different one.
-
-Beton copies your journal once a day, when it starts, and keeps the last 14 copies in the `backups` folder. Photos and files are kept in `files` and are not part of those copies, so export now and then or include the folder in your own backup.
-
-## Develop
-
-```sh
-uv run pytest
-uv run ruff check
-uv run ruff format
-```
-
-Python and FastAPI serve the pages, SQLite stores the journal, [htmx](https://htmx.org) updates parts of a page, and the rest is plain CSS with a little JavaScript. There is no build step. All colours and fonts are in [`tokens.css`](src/beton/static/css/tokens.css).
+It all sits in one folder, `~/Library/Application Support/Beton`. Beton backs up your writing every day you start it and keeps the last 14 copies. Photos and files aren't in those copies, so press *Export* in Settings now and then.
 
 ## Licence
 
-[MIT](LICENSE). The bundled font, Inter Tight, uses the SIL Open Font License.
+[MIT](LICENSE). The font is Inter Tight, under the SIL Open Font License.
