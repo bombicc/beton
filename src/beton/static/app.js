@@ -1,13 +1,6 @@
 // Page behaviour that CSS and htmx can't cover.
 
-const root = document.documentElement;
 const find = (selector) => document.querySelector(selector);
-
-function animate(change) {
-  if (!document.startViewTransition) return change();
-  // A second change skips the running animation, which is fine.
-  document.startViewTransition(change).ready.catch(() => {});
-}
 
 // Saving
 
@@ -30,27 +23,17 @@ addEventListener("pagehide", () => {
 // Settings: apply appearance changes straight away, while htmx saves them.
 
 find("#appearance")?.addEventListener("change", ({ target }) => {
-  animate(() => { root.dataset[target.name] = target.value; });
+  document.documentElement.dataset[target.name] = target.value;
 });
 
-// Calendar: the open day, and the day under the pointer, get more room.
+// Calendar
 
 const calendar = find("#calendar");
 const openDay = () => find("[data-open]").dataset.open;
 
-function giveRoomTo(square) {
-  const position = (name) => (square ? Number(square.style.getPropertyValue(name)) : -1);
-  const tracks = (count, large, size) =>
-    Array.from({ length: count }, (_, i) => `minmax(0, ${i === large ? size : 1}fr)`).join(" ");
-  calendar.style.setProperty("--columns", tracks(7, position("--column"), 1.55));
-  calendar.style.setProperty("--rows", tracks(find(".wall")?.dataset.rows ?? 5, position("--row"), 1.45));
-}
-
-function showOpenDay() {
+function markOpenDay() {
   find(".square.open")?.classList.remove("open");
-  const square = document.getElementById(`square-${openDay()}`);
-  square?.classList.add("open");
-  giveRoomTo(square);
+  document.getElementById(`square-${openDay()}`)?.classList.add("open");
 }
 
 function moveBy(days) {
@@ -61,22 +44,14 @@ function moveBy(days) {
 }
 
 function toggleFocus() {
-  animate(() => {
-    const focused = document.body.classList.toggle("focused");
-    find("#focus").textContent = focused ? "Done" : "Focus";
-    find("#text").focus();
-  });
+  const focused = document.body.classList.toggle("focused");
+  find("#focus").textContent = focused ? "Done" : "Focus";
+  find("#text").focus();
 }
 
 if (calendar) {
-  showOpenDay();
-  document.addEventListener("htmx:afterSettle", showOpenDay);
-
-  calendar.addEventListener("pointerover", ({ target }) => {
-    const square = target.closest(".square");
-    if (square) giveRoomTo(square);
-  });
-  calendar.addEventListener("pointerleave", showOpenDay);
+  markOpenDay();
+  document.addEventListener("htmx:afterSettle", markOpenDay);
 
   document.addEventListener("htmx:beforeRequest", ({ detail }) => {
     if (detail.target.id !== "day") return;
