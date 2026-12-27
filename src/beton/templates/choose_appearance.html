@@ -1,0 +1,16 @@
+{% macro choices(name, label, options) %}
+<fieldset class="{{ name }}">
+  <legend>{{ label }}</legend>
+  {% for value, text in options %}
+    <label data-value="{{ value }}">
+      <input type="radio" name="{{ name }}" value="{{ value }}" {% if preferences[name] == value %}checked{% endif %}>
+      {{ text }}
+    </label>
+  {% endfor %}
+</fieldset>
+{% endmacro %}
+
+<form id="appearance" hx-post="/settings/appearance" hx-trigger="change" hx-swap="none" hx-sync="this:queue all">
+  {{ choices("theme", "Theme", [("system", "Match Mac"), ("light", "Light"), ("dark", "Dark")]) }}
+  {{ choices("colour", "Colour", [("cobalt", "Cobalt"), ("rust", "Rust"), ("moss", "Moss")]) }}
+</form>
