@@ -7,15 +7,15 @@ Beton is a private daily journal that runs on your own computer. You plan the da
 - **Easy.** Common actions take one or two steps.
 - **Private.** Data stays on the computer it was written on. No accounts and no tracking.
 - **Configurable.** Features are modules that can be switched off, and settings never require editing code.
-- **Heavy, not slow.** The brutalist look carries big animations for special moments. Everyday actions respond immediately.
+- **Bold and flat.** Big type, solid squares and one colour. Movement explains what changed and never makes you wait.
 
 ## Features
 
-**Today.** The date, today's plan, habits, tasks due, goals and the journal page.
+**Today.** A calendar of the month next to one open day: its plan, journal page and habits.
 
 **Journal.** One page per day with formatted text, photos and files. Searchable.
 
-**Day calendar.** Time blocks with a category, either planned or done. Confirm a planned block with one click or adjust it to what really happened.
+**Calendar.** Past days are coloured by how much was done. Plans can have a start and end time, and are ticked off with one click. Categories come later.
 
 **Evening review.** A short guided flow: confirm the day's blocks, check habits, rate the day, answer editable questions and plan tomorrow.
 
@@ -40,10 +40,11 @@ Switching a module off hides it everywhere and keeps its data.
 
 ## Phases
 
-- [ ] **1. Foundation:** app frame, design system, modules, settings
-- [ ] **2. Journal and calendar:** day pages, attachments, time blocks, daily backups
+- [x] **1. Foundation:** app frame, design system, modules, settings
+- [x] **2. Journal and calendar:** day pages, plans, habits, year view, daily backups
+- [ ] **Journal extras:** attachments, search, categories
 - [ ] **3. Tasks and jobs**
-- [ ] **4. Habits, learning and the evening review**
+- [ ] **4. Habit streaks, mood and sleep ratings, learning, evening review**
 - [ ] **5. Goals and analytics**
 - [ ] **6. Release:** first-run setup, export, accessibility review, optional app window
 
