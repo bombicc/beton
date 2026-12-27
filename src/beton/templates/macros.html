@@ -1,3 +1,5 @@
+{% macro short_date(day) %}{{ day.day }} {{ month_names[day.month][:3] }}{{ "" if day.year == today().year else " " ~ day.year }}{% endmacro %}
+
 {# One day on the calendar. `update` replaces a square that is already on the page. #}
 {% macro calendar_square(square, update=false) %}
 <button id="square-{{ square.day }}" class="square {{ square.style }}" data-day="{{ square.day }}"

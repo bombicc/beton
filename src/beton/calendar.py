@@ -9,7 +9,7 @@ from datetime import date, time
 from sqlalchemy import func
 from sqlmodel import Session, select
 
-from beton.database import PlanItem
+from beton.tables import PlanItem
 
 BUSIEST_LEVEL = 5
 

@@ -1,0 +1,36 @@
+{% from "macros.html" import short_date %}
+<div id="tasks" hx-target="#tasks" hx-swap="outerHTML">
+  {% for name, tasks in groups.items() if tasks %}
+    <section>
+      <h3>{{ name }}</h3>
+      <ul class="rows">
+        {% for task, planned in tasks %}
+          <li>
+            <button class="tick" hx-post="/tasks/{{ task.id }}/done" aria-pressed="false"><i></i><span>{{ task.title }}</span></button>
+            {% if task.due and name != "Today" %}<time>{{ short_date(task.due) }}</time>{% endif %}
+            {% if planned %}<small>Planned {{ "today" if planned == today() else short_date(planned) }}</small>
+            {% else %}<button class="quiet" hx-post="/tasks/{{ task.id }}/today">Plan today</button>{% endif %}
+            <button class="quiet remove" hx-delete="/tasks/{{ task.id }}" aria-label="Remove {{ task.title }}">Remove</button>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% else %}
+    <section><p>Nothing to do. Add a task above, then plan it for today with one click.</p></section>
+  {% endfor %}
+
+  {% if finished %}
+    <details>
+      <summary>Finished</summary>
+      <ul class="rows">
+        {% for task in finished %}
+          <li class="done">
+            <button class="tick" hx-post="/tasks/{{ task.id }}/done" aria-pressed="true"><i></i><span>{{ task.title }}</span></button>
+            <time>{{ short_date(task.done_on) }}</time>
+            <button class="quiet remove" hx-delete="/tasks/{{ task.id }}" aria-label="Remove {{ task.title }}">Remove</button>
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</div>
