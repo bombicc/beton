@@ -1,37 +1,19 @@
-"""What the journal remembers, and where it is stored."""
+"""Opening, backing up and reading the database."""
 
 import sqlite3
 from collections.abc import Iterator
-from datetime import date, time
+from datetime import date
 from functools import cache
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends
-from sqlmodel import Field, Session, SQLModel, create_engine
+from fastapi import Depends, HTTPException
+from sqlmodel import Session, SQLModel, create_engine
 
+from beton import tables  # noqa: F401  (creating the database needs to know every table)
 from beton.preferences import data_dir
 
 BACKUPS_KEPT = 14
-
-
-class JournalPage(SQLModel, table=True):
-    day: date = Field(primary_key=True)
-    text: str = ""
-
-
-class PlanItem(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    day: date = Field(index=True)
-    title: str
-    start: time | None = None
-    end: time | None = None
-    done: bool = False
-
-
-class HabitCheck(SQLModel, table=True):
-    day: date = Field(primary_key=True)
-    habit: str = Field(primary_key=True)
 
 
 @cache
@@ -63,3 +45,11 @@ def get_session() -> Iterator[Session]:
 
 
 Database = Annotated[Session, Depends(get_session)]
+
+
+def find[Row: SQLModel](database: Session, table: type[Row], key: object) -> Row:
+    """Get one row, or answer "not found"."""
+    row = database.get(table, key)
+    if row is None:
+        raise HTTPException(status_code=404)
+    return row

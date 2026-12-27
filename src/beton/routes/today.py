@@ -3,11 +3,13 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Form, HTTPException, Path, Request, Response
+from fastapi import APIRouter, Form, Path, Request, Response
 from sqlmodel import select
 
 from beton.calendar import days_in_month, get_squares, read_plan
-from beton.database import Database, HabitCheck, JournalPage, PlanItem
+from beton.database import Database, find
+from beton.tables import HabitCheck, JournalPage, PlanItem, Task
+from beton.tasks import follow_plan, open_tasks, put_into_plan
 from beton.templating import render
 
 router = APIRouter()
@@ -54,19 +56,28 @@ def add_to_plan(request: Request, database: Database, day: date, text: Annotated
     return show_plan(request, database, day)
 
 
+@router.post("/day/{day}/plan/task/{task_id}")
+def plan_task(request: Request, database: Database, day: date, task_id: int):
+    put_into_plan(database, find(database, Task, task_id), day)
+    return show_plan(request, database, day)
+
+
 @router.post("/plan/{item_id}/done")
 def switch_done(request: Request, database: Database, item_id: int):
-    item = find_item(database, item_id)
+    item = find(database, PlanItem, item_id)
     item.done = not item.done
     database.add(item)
+    follow_plan(database, item)
     database.commit()
     return show_plan(request, database, item.day)
 
 
 @router.delete("/plan/{item_id}")
 def remove_from_plan(request: Request, database: Database, item_id: int):
-    item = find_item(database, item_id)
+    item = find(database, PlanItem, item_id)
     day = item.day
+    item.done = False
+    follow_plan(database, item, removed=True)
     database.delete(item)
     database.commit()
     return show_plan(request, database, day)
@@ -91,20 +102,18 @@ def switch_habit(request: Request, database: Database, day: date, habit: Annotat
     return render(request, "habit.html", day=day, habit=habit, checked=checked)
 
 
-def find_item(database: Database, item_id: int) -> PlanItem:
-    item = database.get(PlanItem, item_id)
-    if item is None:
-        raise HTTPException(status_code=404)
-    return item
-
-
 def get_plan(database: Database, day: date) -> dict:
     items = database.exec(
         select(PlanItem)
         .where(PlanItem.day == day)
         .order_by(PlanItem.start.is_(None), PlanItem.start, PlanItem.id)
     ).all()
-    return {"day": day, "items": items, "square": get_squares(database, [day])[0]}
+    return {
+        "day": day,
+        "items": items,
+        "square": get_squares(database, [day])[0],
+        "tasks": open_tasks(database) if day >= date.today() else [],
+    }
 
 
 def get_month(database: Database, year: int, month: int) -> dict:

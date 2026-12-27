@@ -72,19 +72,10 @@ main { position: relative; min-height: 0; border-left: 1px solid var(--line); ov
   to { clip-path: inset(0 100% 0 0); }
 }
 
-#plan li { position: relative; border-bottom: 1px solid var(--line); }
-#plan li button:first-child { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .6rem 0; }
-#plan i { flex: none; width: 1.1rem; height: 1.1rem; border: 1.5px solid; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat border-box; transition: background-size var(--quick) var(--cut), border-color var(--quick); }
-#plan .done i { border-color: var(--colour); background-size: 100% 100%; }
-#plan time { color: var(--soft); font-variant-numeric: tabular-nums; }
-#plan time:empty { display: none; }
-#plan li span { overflow-wrap: anywhere; }
-#plan .done span { color: var(--soft); text-decoration: line-through; }
-#plan .remove { position: absolute; top: .6rem; right: 0; padding-left: .75rem; background: var(--paper); color: var(--soft); opacity: 0; transition: opacity var(--quick); }
-#plan .remove:hover { color: var(--ink); }
-#plan li:hover .remove, #plan .remove:focus-visible { opacity: 1; }
-#add { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; }
-#add:focus { border-color: var(--colour); }
+.from-tasks { margin-top: .75rem; color: var(--soft); }
+.from-tasks summary { cursor: pointer; }
+.from-tasks button { display: block; padding: .3rem 0; color: var(--ink); }
+.from-tasks button:hover { color: var(--colour); }
 
 .journal { flex: 1; display: flex; flex-direction: column; }
 .journal h3 { display: flex; gap: .75rem; margin-bottom: .35rem; }

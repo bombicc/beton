@@ -7,13 +7,15 @@ from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from beton.routes import modules, settings, today
+from beton.modules import only_if_enabled
+from beton.routes import modules, settings, tasks, today
 from beton.templating import render
 
 app = FastAPI(title="Beton", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 app.include_router(today.router)
 app.include_router(settings.router)
+app.include_router(tasks.router, prefix="/tasks", dependencies=[only_if_enabled("tasks")])
 app.include_router(modules.router)
 
 

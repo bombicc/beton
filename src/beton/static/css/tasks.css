@@ -1,0 +1,4 @@
+.new-task { display: flex; align-items: center; gap: 1.5rem; margin-top: 1.5rem; }
+.new-task label { flex: none; color: var(--soft); }
+details { margin-top: 2.5rem; }
+summary { font-size: .9375rem; font-weight: 640; cursor: pointer; }
