@@ -1,0 +1,9 @@
+.strips { margin-top: .75rem; }
+.strips li { display: grid; grid-template-columns: 9rem 1fr 8.5rem; align-items: center; gap: 1.25rem; padding: .3rem 0; }
+.strips strong { font-weight: 580; overflow-wrap: anywhere; }
+.strips small { color: var(--soft); font-size: .9375rem; }
+.strips p { grid-column: 1 / -1; }
+.strip { display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; }
+.strip a { height: 2.25rem; background: var(--fill); transition: background var(--quick); }
+.strip a:hover { background: var(--ink); }
+.page section + p { margin-top: 1.5rem; }

@@ -2,15 +2,6 @@
 
 body { grid-template-columns: 9.5rem minmax(0, 1.75fr) minmax(21rem, 1fr); height: 100dvh; overflow: hidden; }
 
-/* Days are coloured the same way in the month, the year and the legend. */
-.level-0 { --fill: var(--level-0); }
-.level-1 { --fill: var(--level-1); }
-.level-2 { --fill: var(--level-2); }
-.level-3 { --fill: var(--level-3); --text: light-dark(#121212, #fff); }
-.level-4 { --fill: var(--level-4); --text: #fff; }
-.level-5 { --fill: var(--level-5); --text: light-dark(#fff, #121212); }
-.today { --fill: var(--ink); --text: var(--paper); }
-
 /* Calendar */
 #calendar { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--gap) var(--gap) var(--gap) 0; }
 #calendar header { display: flex; align-items: end; gap: 1.5rem; padding-bottom: 1rem; }
@@ -92,9 +83,22 @@ main { position: relative; min-height: 0; border-left: 1px solid var(--line); ov
 .habit { padding: .7rem .75rem; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat var(--level-0); font-weight: 580; transition: background-size var(--quick) var(--cut), color var(--quick); }
 .habit.done { background-size: 100% 100%; color: #fff; }
 
+.habits:empty { display: none; }
+.ratings { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: -.75rem; color: var(--soft); }
+.ratings fieldset { display: flex; align-items: center; gap: 4px; padding: 0; border: 0; }
+.ratings legend { float: left; padding: 0 .5rem 0 0; }
+.ratings fieldset label { position: relative; width: 1.6rem; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; cursor: pointer; transition: background var(--quick); }
+.ratings fieldset label:hover { background: var(--level-1); }
+.ratings fieldset label:has(:checked) { background: var(--colour); color: #fff; }
+.ratings fieldset label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ratings [type="radio"] { position: absolute; appearance: none; }
+.sleep input { width: 2.25rem; border-bottom: 1px solid var(--line); outline: 0; color: var(--ink); text-align: center; appearance: textfield; }
+.sleep input::-webkit-inner-spin-button { appearance: none; }
+.sleep input:focus { border-color: var(--colour); }
+
 /* Focus: only you and the page */
 body.focused { grid-template-columns: minmax(0, 1fr); }
-.focused :is(#menu, #calendar, #plan, .habits) { display: none; }
+.focused :is(#menu, #calendar, #plan, .habits, .ratings) { display: none; }
 .focused main { border: 0; }
 .focused [data-open] { max-width: 46rem; margin: 0 auto; padding-top: 8vh; }
 .focused #text { font-size: 1.625rem; line-height: 1.5; }

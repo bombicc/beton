@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import short_date %}
+
+{% block title %}Habits{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/habits.css">{% endblock %}
+
+{% macro strip(name, cells, note="") %}
+<li>
+  <strong>{{ name }}</strong>
+  <span class="strip">
+    {% for cell in cells %}<a class="level-{{ cell.level }}" href="/day/{{ cell.day }}" title="{{ short_date(cell.day) }}: {{ cell.label }}" aria-label="{{ name }}, {{ short_date(cell.day) }}: {{ cell.label }}"></a>{% endfor %}
+  </span>
+  <small>{{ note }}</small>
+</li>
+{% endmacro %}
+
+{% block content %}
+<main class="page">
+  <h1>Habits</h1>
+
+  <section>
+    <h3>Last 30 days</h3>
+    <ul class="strips">
+      {% for habit, (streak, cells) in habits.items() %}
+        {{ strip(habit, cells, "" if not streak else "1 day" if streak == 1 else streak ~ " days in a row") }}
+      {% else %}
+        <li><p>No habits yet. Add some in <a href="/settings#habits">Settings</a>.</p></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h3>How you felt</h3>
+    <ul class="strips">{% for name, cells in ratings.items() %}{{ strip(name, cells) }}{% endfor %}</ul>
+  </section>
+  <p>The stronger the colour, the higher the number. Click a square to open that day.</p>
+</main>
+{% endblock %}
