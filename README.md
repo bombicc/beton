@@ -1,12 +1,14 @@
 # Beton
 
-**One private place for your days: what you plan, what you did and how it went.**
+**Your day on one page. Your year on one wall.**
 
 ![The calendar next to the open day, with its plan, journal, habits and ratings](docs/today.png)
 
-I made Beton because my plans, journal, habits, courses and job applications were spread over different apps. Here they share one calendar. Each day has its own page, and the more you did, the stronger its colour.
+I had one app for my plans, another for my journal, another for my habits, and my job applications somewhere else entirely. So I made one place for all of it.
 
-It runs on your own computer and opens in your browser. There is no account, and nothing you write leaves your machine.
+Every day is a square. Do nothing and it stays grey. Do a lot and it turns deep blue. After a few weeks, one look tells you how life has been going.
+
+Beton lives on your Mac. No account, no cloud, nobody reading over your shoulder.
 
 | **Light or dark**, with one click | **Jobs**, from Saved to Offer |
 |---|---|
@@ -14,42 +16,49 @@ It runs on your own computer and opens in your browser. There is no account, and
 | **Insights** into what you finish | **Habits** and how you felt |
 | ![Goals and charts of finished plans](docs/insights.png) | ![Thirty days of habits and moods as strips of colour](docs/habits.png) |
 
-## What it does
+## A day with Beton
 
-- **Calendar:** a month or a whole year at a glance.
-- **Plan:** type `18:00 Call mum`, `6pm Gym` or `09:00-11:00 Study` and press Enter. Tick it off when it's done. What you didn't finish is offered again the next day.
-- **Journal:** one page per day with photos and files, saved while you type. *Focus* hides everything else.
-- **Habits:** your own list, one click each, with streaks. Rate your mood, energy and sleep next to it.
-- **Evening review:** four short steps to close the day, with your own questions.
-- **Tasks:** a list with due dates. Put a task into a day with one click.
-- **Jobs:** a board of your applications. Interviews and follow-ups show up on their day.
-- **Learning:** topics with their courses, books and links, and how far you are in each.
-- **Insights:** goals that fill in by themselves, and charts of what you finish, your applications and how you feel.
-- **Search and export:** find anything you wrote, or download all of it in one zip.
-- **Yours to change:** switch off what you don't need, and choose your habits, evening questions, colour, and light or dark.
+**Morning.** Type `18:00 Call mum` or `6pm Gym`, press Enter, and it's in your plan. Whatever you didn't get to yesterday is one click away.
 
-## Run it
+**During the day.** Tick things off. Write a few lines, add a photo. Press *Focus* and everything except your words disappears.
 
-Beton is made for the Mac. You need [git](https://git-scm.com) and [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs everything else.
+**Evening.** Four small steps: what you did, how it felt, your own questions, and a plan for tomorrow. Then close the laptop.
+
+## And the bigger things
+
+- **Jobs:** drag an application from Saved to, hopefully, Offer. Interviews and follow-ups turn up in your day by themselves.
+- **Learning:** every course, book and link you meant to finish, with an honest bar showing how far you really got.
+- **Tasks:** for everything that isn't today's problem yet. When it is, one click puts it in your plan.
+- **Habits:** one click a day, and a streak you won't want to break.
+- **Insights:** which weekday do you actually stick to your plan? Are the days after a good night better? Your own days have the answer.
+- **Search and export:** find that thing you wrote in March, or take everything with you in one zip.
+
+Don't need something? Switch it off. The colour, the habits and the evening questions are yours to choose too.
+
+## Set it up
+
+With [Homebrew](https://brew.sh):
 
 ```sh
+brew install uv just
 git clone https://github.com/Flacarel/beton.git
 cd beton
-uv run beton
+just run
 ```
 
-The app opens at `http://127.0.0.1:4747` and only answers your own computer. Press `Ctrl+C` to stop it.
+That's it. Your browser opens with today's page.
+
+| Command | What it does |
+|---|---|
+| `just run` | Starts Beton. `Ctrl+C` stops it |
+| `just test` | Runs the tests |
+| `just check` | Looks for mistakes and untidy code |
+| `just format` | Tidies the code |
 
 ## Your data
 
-Everything stays in one folder: `~/Library/Application Support/Beton`. Set `BETON_DATA_DIR` to use a different one.
-
-Beton copies your journal once a day, when it starts, and keeps the last 14 copies in the `backups` folder. Photos and files are kept in `files` and are not part of those copies, so export now and then or include the folder in your own backup.
-
-## What comes next
-
-The [plan](PLAN.md) lists what is done and what is still to come.
+It all sits in one folder, `~/Library/Application Support/Beton`. Beton backs up your writing every day you start it and keeps the last 14 copies. Photos and files aren't in those copies, so press *Export* in Settings now and then.
 
 ## Licence
 
-[MIT](LICENSE). The bundled font, Inter Tight, uses the SIL Open Font License.
+[MIT](LICENSE). The font is Inter Tight, under the SIL Open Font License.
