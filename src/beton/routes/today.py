@@ -9,6 +9,7 @@ from sqlmodel import select
 
 from beton.calendar import days_in_month, get_squares, read_plan
 from beton.database import Database, find
+from beton.files import get_attachments
 from beton.jobs import events_on
 from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, ReviewAnswer, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan
@@ -41,6 +42,7 @@ def open_day(request: Request, database: Database, day: date):
         | get_habits(database, day)
         | {
             "text": page.text if page else "",
+            "attachments": get_attachments(database, day),
             "answers": database.exec(answers).all(),
         }
     )

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Search{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/search.css">{% endblock %}
+
+{% block content %}
+<main class="page">
+  <h1>Search</h1>
+  <input class="add search" type="search" name="words" autofocus autocomplete="off" placeholder="Find a word" aria-label="Find a word"
+         hx-post="/search" hx-trigger="input changed delay:200ms, search" hx-target="#results" hx-swap="outerHTML" hx-sync="this:replace">
+  {% include "results.html" %}
+</main>
+{% endblock %}

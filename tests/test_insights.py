@@ -56,6 +56,13 @@ def test_finished_items_by_week_and_weekday(database):
     assert insights.by_weekday(finished)[0].value == 3
 
 
+def test_charts_wait_until_something_is_finished(client):
+    client.post(f"/day/{TODAY}/plan", data={"text": "Study"})
+    assert "Finished each week" not in client.get("/insights").text
+    client.post("/plan/1/done")
+    assert "Finished each week" in client.get("/insights").text
+
+
 def test_plan_followed_ignores_today(database):
     yesterday = TODAY - timedelta(days=1)
     database.add(PlanItem(day=yesterday, title="Study", done=True))
