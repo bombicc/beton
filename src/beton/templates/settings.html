@@ -17,11 +17,13 @@
 
 {% block content %}
 <main class="page">
-  <h1>Settings</h1>
+  <h1 class="hidden">Settings</h1>
 
   <section>
-    <h3>Modules</h3>
-    <p>Switch off what you don't use. Anything you saved in it is kept.</p>
+    <header>
+      <h3>Modules</h3>
+      <p>Switch off what you don't use. Anything you saved in it is kept.</p>
+    </header>
     <div class="modules" hx-sync="this:queue all">
       {% for module in modules %}
         <label>
@@ -36,30 +38,36 @@
   </section>
 
   <section>
-    <h3><label for="habits">Habits</label></h3>
-    <p>One per line. They appear under your journal. A renamed habit starts fresh. Saved as you type.</p>
+    <header>
+      <h3><label for="habits">Habits</label></h3>
+      <p>One per line. They appear under your journal. A renamed habit starts fresh. Saved as you type.</p>
+    </header>
     <textarea id="habits" name="habits" hx-put="/settings/habits" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
 {{ preferences.habits | join("\n") }}</textarea>
   </section>
 
   <section>
-    <h3><label for="questions">Evening questions</label></h3>
-    <p>One per line. The evening review asks them, and your answers appear on that day. Saved as you type.</p>
+    <header>
+      <h3><label for="questions">Evening questions</label></h3>
+      <p>One per line. The evening review asks them, and your answers appear on that day. Saved as you type.</p>
+    </header>
     <textarea id="questions" name="questions" hx-put="/settings/questions" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
 {{ preferences.questions | join("\n") }}</textarea>
   </section>
 
   <section>
-    <h3>Appearance</h3>
+    <header><h3>Appearance</h3></header>
     <form id="appearance" hx-post="/settings/appearance" hx-trigger="change" hx-swap="none" hx-sync="this:queue all">
       {{ choices("theme", "Theme", [("system", "Match Mac"), ("light", "Light"), ("dark", "Dark")]) }}
       {{ choices("colour", "Colour", [("cobalt", "Cobalt"), ("rust", "Rust"), ("moss", "Moss")]) }}
-      {{ choices("motion", "Animations", [("system", "Match Mac"), ("full", "Full"), ("subtle", "Subtle"), ("off", "Off")]) }}
     </form>
   </section>
+
   <section>
-    <h3>Your data</h3>
-    <p>Download everything you wrote and saved, with your files, in one zip.</p>
+    <header>
+      <h3>Your data</h3>
+      <p>Download everything you wrote and saved, with your files, in one zip.</p>
+    </header>
     <a class="button export" href="/export" download>Export</a>
   </section>
 </main>

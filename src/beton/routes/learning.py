@@ -108,4 +108,9 @@ def show(request: Request, database: Database, template: str = "topics.html"):
     for resource in database.exec(select(Resource).order_by(Resource.id)):
         resources[resource.topic_id].append(resource)
     topics = database.exec(select(Topic).order_by(Topic.id.desc())).all()
-    return render(request, template, topics=topics, resources=resources)
+    everything = [resource for group in resources.values() for resource in group]
+    finished = sum(resource.finished_on is not None for resource in everything)
+    summary = (
+        (finished, f"of {len(everything)} finished") if finished else (0, "Nothing finished yet")
+    )
+    return render(request, template, summary=summary, topics=topics, resources=resources)

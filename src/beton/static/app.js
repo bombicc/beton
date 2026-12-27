@@ -142,14 +142,6 @@ if (calendar) {
   markOpenDay();
   document.addEventListener("htmx:afterSettle", markOpenDay);
 
-  document.addEventListener("htmx:beforeRequest", ({ detail }) => {
-    if (detail.target.id !== "day") return;
-    const sweep = find("#sweep");
-    sweep.getAnimations().forEach((animation) => animation.cancel());
-    sweep.classList.remove("moving");
-    requestAnimationFrame(() => sweep.classList.add("moving"));
-  });
-
   // In a narrow window the day is below the calendar.
   document.addEventListener("htmx:afterSettle", ({ detail }) => {
     if (detail.target.id === "day" && matchMedia("(max-width: 1050px)").matches) detail.target.scrollIntoView();

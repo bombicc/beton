@@ -12,10 +12,21 @@ router = APIRouter()
 
 @router.get("")
 def habits(request: Request, database: Database):
-    checked = {habit: days_checked(database, habit) for habit in load_preferences().habits}
+    rows = {}
+    for habit in load_preferences().habits:
+        days = days_checked(database, habit)
+        rows[habit] = count_streak(days), habit_row(days)
+    longest = max((streak for streak, _cells in rows.values()), default=0)
     return render(
         request,
         "habits.html",
-        habits={habit: (count_streak(days), habit_row(days)) for habit, days in checked.items()},
+        summary=summarise(longest),
+        habits=rows,
         ratings=rating_rows(database),
     )
+
+
+def summarise(longest: int) -> tuple[int, str]:
+    if not longest:
+        return 0, "No streak right now"
+    return longest, f"{'day' if longest == 1 else 'days'} in a row is your best streak right now"

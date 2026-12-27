@@ -7,7 +7,14 @@ from fastapi import APIRouter, Form, Request, Response
 from pydantic import BaseModel, NaiveDatetime
 
 from beton.database import Database, find
-from beton.jobs import STAGES, all_changes, applications_by_stage, history, move_to_stage
+from beton.jobs import (
+    STAGES,
+    all_changes,
+    applications_by_stage,
+    history,
+    move_to_stage,
+    summarise,
+)
 from beton.links import complete_link
 from beton.tables import Application
 from beton.templating import render
@@ -35,7 +42,7 @@ class Details(BaseModel):
 
 @router.get("")
 def board(request: Request, database: Database):
-    return render(request, "jobs.html", stages=applications_by_stage(database))
+    return show(request, database, "jobs.html")
 
 
 @router.post("")
@@ -49,7 +56,7 @@ def add_application(
     if company.strip():
         new = Application(company=company.strip(), role=role.strip())
         move_to_stage(database, new, stage)
-    return render(request, "job_board.html", stages=applications_by_stage(database))
+    return show(request, database)
 
 
 @router.get("/{application_id}")
@@ -84,7 +91,7 @@ def change_stage(
     application = find(database, Application, application_id)
     if application.stage != stage:
         move_to_stage(database, application, stage)
-    return render(request, "job_board.html", stages=applications_by_stage(database))
+    return show(request, database)
 
 
 @router.delete("/{application_id}")
@@ -95,3 +102,8 @@ def remove_application(database: Database, application_id: int):
     database.delete(application)
     database.commit()
     return Response(headers={"HX-Redirect": "/jobs"})
+
+
+def show(request: Request, database: Database, template: str = "job_board.html"):
+    stages = applications_by_stage(database)
+    return render(request, template, summary=summarise(stages), stages=stages)

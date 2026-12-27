@@ -7,7 +7,7 @@ Beton is a private daily journal that runs on your own computer. You plan the da
 - **Easy.** Common actions take one or two steps.
 - **Private.** Data stays on the computer it was written on. No accounts and no tracking.
 - **Configurable.** Features are modules that can be switched off, and settings never require editing code.
-- **Bold and flat.** Big type, solid squares and one colour. Movement explains what changed and never makes you wait.
+- **Bold and flat.** Big type, solid squares and one colour. The menu names the page, and nothing moves for decoration.
 
 ## Features
 
