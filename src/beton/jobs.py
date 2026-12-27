@@ -19,13 +19,21 @@ class Event:
 
 
 def move_to_stage(database: Session, application: Application, stage: str) -> None:
-    """Change the stage and remember when it happened."""
+    """Change the stage and remember when. Moving back undoes the later stages."""
     application.stage = stage
-    if stage != "Saved" and application.applied_on is None:
+    if stage == "Saved":
+        application.applied_on = None
+    elif application.applied_on is None:
         application.applied_on = date.today()
     database.add(application)
     database.flush()  # gives a new application its id
-    database.add(StageChange(application_id=application.id, stage=stage, day=date.today()))
+
+    reached = {change.stage: change for change in history(database, application)}
+    for later in STAGES[STAGES.index(stage) + 1 :]:
+        if later in reached:
+            database.delete(reached[later])
+    if stage not in reached:
+        database.add(StageChange(application_id=application.id, stage=stage, day=date.today()))
     database.commit()
 
 
