@@ -4,12 +4,11 @@ from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, HTTPException, Request
-from sqlmodel import select
 
 from beton import insights
 from beton.database import Database, find
 from beton.goals import MEASURES, PERIODS, available_measures, goal_progress, period_dates
-from beton.tables import Goal, PlanItem
+from beton.tables import Goal
 from beton.templating import render
 
 router = APIRouter(prefix="/insights")
@@ -25,7 +24,7 @@ def show_insights(request: Request, database: Database):
         goals=goal_progress(database),
         measures=available_measures(),
         periods=PERIODS,
-        has_plans=database.exec(select(PlanItem.id)).first() is not None,
+        has_finished=bool(finished),
         weeks=insights.by_week(finished),
         weekdays=insights.by_weekday(finished),
         followed=insights.plan_followed(database),
