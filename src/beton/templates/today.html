@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}{{ day.day }} {{ month_names[day.month] }}{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/today.css">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/day.css"><link rel="stylesheet" href="/static/css/today.css">{% endblock %}
 
 {% block content %}
 <section id="calendar" aria-label="Calendar" data-today="{{ today() }}">{% include "month.html" %}</section>

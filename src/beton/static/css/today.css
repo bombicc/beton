@@ -53,8 +53,6 @@ body { grid-template-columns: 9.5rem minmax(0, 1.75fr) minmax(21rem, 1fr); heigh
 main { position: relative; min-height: 0; border-left: 1px solid var(--line); overflow: hidden; }
 #day { height: 100%; overflow-y: auto; }
 [data-open] { display: flex; flex-direction: column; gap: 1.6rem; min-height: 100%; padding: var(--gap); }
-.date { display: flex; justify-content: space-between; margin: -.7rem 0 1.6rem; font-weight: 520; }
-
 #sweep { position: absolute; inset: 0; background: var(--colour); clip-path: inset(0 0 0 100%); pointer-events: none; }
 #sweep.moving { animation: sweep var(--sweep) var(--cut); }
 @keyframes sweep {
@@ -63,15 +61,6 @@ main { position: relative; min-height: 0; border-left: 1px solid var(--line); ov
   to { clip-path: inset(0 100% 0 0); }
 }
 
-.events { margin-top: .5rem; }
-.events a { display: block; margin-bottom: 4px; padding: .5rem .75rem; background: var(--level-1); text-decoration: none; }
-.events a:hover { background: var(--level-2); }
-
-.from-tasks { margin-top: .75rem; color: var(--soft); }
-.from-tasks summary { cursor: pointer; }
-.from-tasks button { display: block; padding: .3rem 0; color: var(--ink); }
-.from-tasks button:hover { color: var(--colour); }
-
 .journal { flex: 1; display: flex; flex-direction: column; }
 .journal h3 { display: flex; gap: .75rem; margin-bottom: .35rem; }
 #saved { flex: 1; color: var(--soft); font-weight: 450; }
@@ -79,26 +68,13 @@ main { position: relative; min-height: 0; border-left: 1px solid var(--line); ov
 #focus:hover { color: var(--ink); }
 #text { flex: 1; width: 100%; min-height: 8rem; outline: 0; resize: none; font-size: 1.25rem; line-height: 1.45; letter-spacing: -.012em; field-sizing: content; }
 
-.habits { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 4px; }
-.habit { padding: .7rem .75rem; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat var(--level-0); font-weight: 580; transition: background-size var(--quick) var(--cut), color var(--quick); }
-.habit.done { background-size: 100% 100%; color: #fff; }
-
-.habits:empty { display: none; }
-.ratings { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: -.75rem; color: var(--soft); }
-.ratings fieldset { display: flex; align-items: center; gap: 4px; padding: 0; border: 0; }
-.ratings legend { float: left; padding: 0 .5rem 0 0; }
-.ratings fieldset label { position: relative; width: 1.6rem; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; cursor: pointer; transition: background var(--quick); }
-.ratings fieldset label:hover { background: var(--level-1); }
-.ratings fieldset label:has(:checked) { background: var(--colour); color: #fff; }
-.ratings fieldset label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-.ratings [type="radio"] { position: absolute; appearance: none; }
-.sleep input { width: 2.25rem; border-bottom: 1px solid var(--line); outline: 0; color: var(--ink); text-align: center; appearance: textfield; }
-.sleep input::-webkit-inner-spin-button { appearance: none; }
-.sleep input:focus { border-color: var(--colour); }
+.answers { white-space: pre-line; }
+.answers h3 { margin-top: .75rem; }
+[data-open] .button { text-align: center; text-decoration: none; }
 
 /* Focus: only you and the page */
 body.focused { grid-template-columns: minmax(0, 1fr); }
-.focused :is(#menu, #calendar, #plan, .habits, .ratings) { display: none; }
+.focused :is(#menu, #calendar, #plan, .answers, .habits, .ratings, [data-open] .button) { display: none; }
 .focused main { border: 0; }
 .focused [data-open] { max-width: 46rem; margin: 0 auto; padding-top: 8vh; }
 .focused #text { font-size: 1.625rem; line-height: 1.5; }

@@ -43,6 +43,13 @@
   </section>
 
   <section>
+    <h3><label for="questions">Evening questions</label></h3>
+    <p>One per line. The evening review asks them, and your answers appear on that day.</p>
+    <textarea id="questions" name="questions" hx-post="/settings/questions" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
+{{ preferences.questions | join("\n") }}</textarea>
+  </section>
+
+  <section>
     <h3>Appearance</h3>
     <form id="appearance" hx-post="/settings/appearance" hx-trigger="change" hx-swap="none" hx-sync="this:queue all">
       {{ choices("theme", "Theme", [("system", "Match Mac"), ("light", "Light"), ("dark", "Dark")]) }}

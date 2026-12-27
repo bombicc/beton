@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Evening review{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/day.css"><link rel="stylesheet" href="/static/css/review.css">{% endblock %}
+
+{% block content %}
+<main class="review">
+  <p class="quiet">{{ day_names[reviewed.weekday()] }} {{ reviewed.day }} {{ month_names[reviewed.month] }}, step {{ number }} of {{ count }}</p>
+  <h1>{{ title }}</h1>
+
+  {% if step == "habits" %}
+    {% include "habits_today.html" %}
+  {% elif step == "questions" %}
+    {% for question in preferences.questions %}
+      <form class="question" hx-put="/review/{{ reviewed }}/answers" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
+        <input type="hidden" name="question" value="{{ question }}">
+        <label>{{ question }}<textarea name="text">
+{{ answers[question] }}</textarea></label>
+      </form>
+    {% endfor %}
+  {% else %}
+    {% include "plan.html" %}
+  {% endif %}
+
+  <nav>
+    {% if back %}<a class="quiet" href="/review/{{ reviewed }}/{{ back }}">Back</a>{% endif %}
+    {% if next %}<a class="button" href="/review/{{ reviewed }}/{{ next }}">Next</a>
+    {% else %}<a class="button" href="/day/{{ reviewed }}">Finish</a>{% endif %}
+  </nav>
+</main>
+{% endblock %}
