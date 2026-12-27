@@ -21,13 +21,12 @@ Beton is a private daily journal that runs on your own computer. You plan the da
 
 **Goals.** Targets such as "10 applications a week" that fill in from recorded data. Goals that can't be measured are ticked off by hand.
 
-**Analytics**
+**Insights.** Goals first, then answers to four questions:
 
-1. Where did my time go?
-2. How closely did I follow my plan?
-3. When do I usually do each activity?
-4. How many applications did I send, how many got a reply, and how long did it take?
-5. How do mood, energy and sleep move alongside habits and time use?
+1. How much did I finish, and how closely did I follow my plan?
+2. Which days of the week work best?
+3. How many applications did I send, how many got a reply, and how long did it take?
+4. How do mood and energy move with sleep and habits?
 
 ### Modules
 
@@ -45,7 +44,7 @@ Switching a module off hides it everywhere and keeps its data.
 - [ ] **Journal extras:** attachments, search, categories
 - [x] **3. Tasks and jobs**
 - [x] **4. Habit streaks, mood and sleep ratings, learning, evening review**
-- [ ] **5. Goals and analytics**
+- [x] **5. Goals and insights**
 - [ ] **6. Release:** first-run setup, export, accessibility review, optional app window
 
 Not planned for the first release: phone access, sync, AI features, multiple users.

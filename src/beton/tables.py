@@ -85,3 +85,12 @@ class Resource(SQLModel, table=True):
     link: str = ""
     progress: int = 0  # percent
     finished_on: date | None = None
+
+
+class Goal(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    title: str = ""  # only for goals you tick off yourself
+    measure: str
+    period: str
+    target: int = 1
+    done_on: date | None = None  # only for goals you tick off yourself
