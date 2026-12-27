@@ -1,5 +1,13 @@
 from datetime import date, timedelta
 
+import pytest
+from sqlmodel import Session, select
+
+from beton.database import open_database
+from beton.jobs import history
+from beton.preferences import data_dir
+from beton.tables import Application, StageChange
+
 TODAY = date.today()
 
 
@@ -11,7 +19,7 @@ def test_adding_and_moving_an_application(client):
     assert "Northwind" in add(client).text
     client.post("/jobs/1/stage", data={"stage": "Interview"})
     page = client.get("/jobs/1").text
-    assert 'value="Interview" checked' in page
+    assert 'value="Interview" aria-pressed="true"' in page
     assert page.index("<span>Applied</span>") < page.index("<span>Interview</span>")
 
 
@@ -36,7 +44,7 @@ def test_details_are_saved_and_shown_on_their_day(client):
         "follow_up": str(TODAY),
         "interview": f"{tomorrow}T14:30",
     }
-    assert client.put("/jobs/1", data=details).status_code == 204
+    assert client.put("/jobs/1", data=details).status_code == 200
     assert "Ask about the team" in client.get("/jobs/1").text
     assert "Follow up with Northwind" in client.get("/").text
     assert "14:30 Interview at Northwind" in client.get(f"/day/{tomorrow}").text
@@ -63,3 +71,51 @@ def test_removing_an_application(client):
     add(client)
     assert client.delete("/jobs/1").headers["hx-redirect"] == "/jobs"
     assert client.get("/jobs/1").status_code == 404
+
+
+@pytest.fixture
+def interview_last_week(client):
+    """An application from two weeks ago that got an interview last week."""
+    add(client)
+    client.post("/jobs/1/stage", data={"stage": "Interview"})
+    with Session(open_database(data_dir())) as database:
+        applied, interview = database.exec(select(StageChange).order_by(StageChange.id)).all()
+        job = database.get(Application, 1)
+        applied.day = job.applied_on = TODAY - timedelta(days=14)
+        interview.day = TODAY - timedelta(days=7)
+        database.add_all([applied, interview, job])
+        database.commit()
+
+
+def stage_days(client):
+    with Session(open_database(data_dir())) as database:
+        job = database.get(Application, 1)
+        return job.applied_on, {change.stage: change.day for change in history(database, job)}
+
+
+def test_a_wrong_move_and_back_keeps_the_real_dates(client, interview_last_week):
+    before = stage_days(client)
+    for stage in ("Saved", "Interview"):
+        client.post("/jobs/1/stage", data={"stage": stage})
+    assert stage_days(client) == before
+
+
+def test_a_wrong_move_forward_is_forgotten(client, interview_last_week):
+    for stage in ("Offer", "Interview", "Rejected"):
+        client.post("/jobs/1/stage", data={"stage": stage})
+    assert set(stage_days(client)[1]) == {"Applied", "Interview", "Rejected"}
+
+
+def test_late_follow_ups_stay_on_today_until_the_job_is_closed(client):
+    add(client)
+    yesterday = str(TODAY - timedelta(days=1))
+    client.put("/jobs/1", data={"company": "Northwind", "follow_up": yesterday})
+    assert "Follow up with Northwind, late" in client.get("/").text
+    client.post("/jobs/1/stage", data={"stage": "Rejected"})
+    assert "Follow up" not in client.get("/").text
+
+
+def test_links_without_https_are_completed(client):
+    add(client)
+    saved = client.put("/jobs/1", data={"company": "Northwind", "link": "www.example.com/jobs"})
+    assert 'href="https://www.example.com/jobs"' in saved.text

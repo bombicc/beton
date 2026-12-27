@@ -7,7 +7,8 @@ from fastapi import APIRouter, Form, Request, Response
 from pydantic import BaseModel, NaiveDatetime
 
 from beton.database import Database, find
-from beton.jobs import STAGES, applications_by_stage, history, move_to_stage
+from beton.jobs import STAGES, all_changes, applications_by_stage, history, move_to_stage
+from beton.links import complete_link
 from beton.tables import Application
 from beton.templating import render
 
@@ -64,13 +65,16 @@ def application_page(request: Request, database: Database, application_id: int):
 
 
 @router.put("/{application_id}")
-def change_details(database: Database, application_id: int, details: Annotated[Details, Form()]):
+def change_details(
+    request: Request, database: Database, application_id: int, details: Annotated[Details, Form()]
+):
     application = find(database, Application, application_id)
     details.company = details.company.strip() or application.company
+    details.link = complete_link(details.link)
     application.sqlmodel_update(details.model_dump())
     database.add(application)
     database.commit()
-    return Response(status_code=204)
+    return render(request, "job_link.html", job=application)
 
 
 @router.post("/{application_id}/stage")
@@ -86,7 +90,7 @@ def change_stage(
 @router.delete("/{application_id}")
 def remove_application(database: Database, application_id: int):
     application = find(database, Application, application_id)
-    for change in history(database, application):
+    for change in all_changes(database, application):
         database.delete(change)
     database.delete(application)
     database.commit()

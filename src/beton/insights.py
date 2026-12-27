@@ -6,6 +6,7 @@ from statistics import mean, median
 
 from sqlmodel import Session, func, select
 
+from beton.jobs import is_later
 from beton.preferences import load_preferences
 from beton.tables import Application, DayRating, HabitCheck, PlanItem, StageChange
 
@@ -68,12 +69,15 @@ def plan_followed(database: Session) -> int | None:
 
 def job_results(database: Session) -> tuple[list[Bar], int | None]:
     """How far applications got, and the usual number of days until a reply."""
-    applied = database.exec(select(Application).where(Application.applied_on.is_not(None))).all()
+    sent = select(Application).where(Application.applied_on.is_not(None))
+    applied = database.exec(sent.where(Application.stage != "Saved")).all()
+    stages = {job.id: job.stage for job in applied}
     changes = database.exec(select(StageChange).order_by(StageChange.id)).all()
     reached = {"Interview": set(), "Offer": set(), "Rejected": set()}
     first_reply = {}
     for change in changes:
-        if change.stage in reached:
+        now = stages.get(change.application_id)
+        if change.stage in reached and now and not is_later(change.stage, now):
             reached[change.stage].add(change.application_id)
             first_reply.setdefault(change.application_id, change.day)
 

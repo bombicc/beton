@@ -24,7 +24,9 @@ class Measure:
 
 
 MEASURES = {
-    "applications": Measure("Applications sent", Application.applied_on, module="jobs"),
+    "applications": Measure(
+        "Applications sent", Application.applied_on, Application.stage != "Saved", module="jobs"
+    ),
     "resources": Measure("Courses and books finished", Resource.finished_on, module="learning"),
     "tasks": Measure("Tasks finished", Task.done_on, module="tasks"),
     "habits": Measure("Habits checked", HabitCheck.day, module="habits"),
