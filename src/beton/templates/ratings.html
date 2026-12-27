@@ -1,0 +1,11 @@
+{% macro score(name, label, value) %}
+<fieldset>
+  <legend>{{ label }}</legend>
+  {% for number in range(1, 6) %}<label><input type="radio" name="{{ name }}" value="{{ number }}" {{ "checked" if number == value }}>{{ number }}</label>{% endfor %}
+</fieldset>
+{% endmacro %}
+<form class="ratings" hx-put="/day/{{ day }}/ratings" hx-trigger="change" hx-swap="none" hx-sync="this:replace">
+  {{ score("mood", "Mood", rating.mood) }}
+  {{ score("energy", "Energy", rating.energy) }}
+  <label class="sleep">Sleep <input type="number" name="sleep" min="0" max="24" step="any" value="{{ '%g' % rating.sleep if rating.sleep is not none }}" placeholder="0"> hours</label>
+</form>
