@@ -26,6 +26,42 @@ addEventListener("pagehide", () => {
   fetch(edited.getAttribute("hx-put"), { method: "PUT", body: new URLSearchParams(fields), keepalive: true });
 });
 
+// Going back must not show a page from before your last change.
+addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
+
+// Edit buttons: show a row's form, and put the row back with Escape
+
+document.addEventListener("click", ({ target }) => {
+  if (!target.matches(".edit")) return;
+  const row = target.closest(".editable");
+  row.classList.add("editing");
+  row.querySelector(".change input").focus();
+});
+
+document.addEventListener("keydown", ({ key, target }) => {
+  const row = key === "Escape" && target.closest(".editing");
+  if (!row) return;
+  row.querySelector(".change").reset();
+  row.classList.remove("editing");
+  row.querySelector(".edit").focus();
+});
+
+// Keep your place when part of a page is replaced: open lists stay open,
+// and with the keyboard you never fall back to the top of the page.
+
+let openLists = [];
+let byKeyboard = false;
+
+document.addEventListener("htmx:beforeRequest", () => {
+  openLists = [...document.querySelectorAll("details[open]")].map(({ id }) => id);
+  byKeyboard = document.activeElement.matches(":focus-visible");
+});
+
+document.addEventListener("htmx:afterSettle", () => {
+  for (const id of openLists) document.getElementById(id)?.setAttribute("open", "");
+  if (byKeyboard && document.activeElement === document.body) find(".add")?.focus();
+});
+
 // Settings: apply appearance changes straight away, while htmx saves them.
 
 find("#appearance")?.addEventListener("change", ({ target }) => {
@@ -75,7 +111,9 @@ function moveBy(days) {
 function toggleFocus() {
   const focused = document.body.classList.toggle("focused");
   find("#focus").textContent = focused ? "Done" : "Focus";
-  find("#text").focus();
+  const text = find("#text");
+  text.focus();
+  if (focused) text.setSelectionRange(text.value.length, text.value.length);
 }
 
 if (calendar) {
@@ -88,6 +126,11 @@ if (calendar) {
     sweep.getAnimations().forEach((animation) => animation.cancel());
     sweep.classList.remove("moving");
     requestAnimationFrame(() => sweep.classList.add("moving"));
+  });
+
+  // In a narrow window the day is below the calendar.
+  document.addEventListener("htmx:afterSettle", ({ target }) => {
+    if (target.id === "day" && matchMedia("(max-width: 1050px)").matches) target.scrollIntoView();
   });
 
   document.addEventListener("click", ({ target }) => { if (target.id === "focus") toggleFocus(); });

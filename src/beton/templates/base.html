@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {# Don't let htmx keep copies of journal pages in the browser's storage. #}
-  <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
+  <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true, "reportValidityOfForms": true}'>
   <title>{% block title %}Today{% endblock %} · Beton</title>
   <link rel="icon" href="/static/icon.svg">
   <link rel="stylesheet" href="/static/css/tokens.css">
