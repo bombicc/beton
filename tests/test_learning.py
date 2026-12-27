@@ -41,3 +41,9 @@ def test_finishing_and_reopening(client, topic):
     progress = "/learning/resources/1/progress"
     assert "Finished" in client.put(progress, data={"progress": 100}).text
     assert "Finished" not in client.put(progress, data={"progress": 95}).text
+
+
+def test_the_summary_counts_finished_resources(client, topic):
+    assert "Nothing finished yet</h1>" in client.get("/learning").text
+    page = client.put("/learning/resources/1/progress", data={"progress": 100}).text
+    assert "<b>1</b> of 1 finished</h1>" in page

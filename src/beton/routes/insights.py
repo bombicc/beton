@@ -19,16 +19,18 @@ def show_insights(request: Request, database: Database):
     plans = insights.plan_per_day(database)
     weeks = insights.by_week(plans)
     jobs, reply_days = insights.job_results(database)
+    followed = insights.plan_followed(database)
+    summary = (f"{followed}%", "of your plan done in the last 30 days")
     return render(
         request,
         "insights.html",
+        summary=summary if followed is not None else ("", "Nothing planned in the last 30 days"),
         goals=goal_progress(database),
         measures=available_measures(),
         periods=PERIODS,
         has_finished=any(week.value for week in weeks),
         weeks=weeks,
         weekdays=insights.by_weekday(plans),
-        followed=insights.plan_followed(database),
         jobs=jobs,
         reply_days=reply_days,
         comparisons=insights.what_goes_with_mood(database),

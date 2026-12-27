@@ -12,6 +12,7 @@ from beton.tasks import (
     finished_tasks,
     group_tasks,
     put_into_plan,
+    summarise,
     switch_task,
     take_out_of_plan,
 )
@@ -80,5 +81,11 @@ def remove_task(request: Request, database: Database, task_id: int):
 
 
 def show(request: Request, database: Database, template: str = "task_list.html"):
-    groups, finished = group_tasks(database), finished_tasks(database)
-    return render(request, template, groups=groups, finished=finished)
+    groups = group_tasks(database)
+    return render(
+        request,
+        template,
+        summary=summarise(groups),
+        groups=groups,
+        finished=finished_tasks(database),
+    )

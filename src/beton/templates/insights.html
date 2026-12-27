@@ -13,55 +13,55 @@
 
 {% block content %}
 <main class="page">
-  <h1>Insights</h1>
+  {% include "summary.html" %}
 
   <section>
-    <h3>Goals</h3>
-    {% include "goals.html" %}
-    <form class="new-goal" hx-post="/insights/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.elements.title.value = ''">
-      <select name="measure" aria-label="What to count" autocomplete="off"
-              onchange="const own = this.value === 'own'; this.form.elements.title.disabled = !own; this.form.elements.target.disabled = own">
-        {% for id, measure in measures.items() %}<option value="{{ id }}">{{ measure.name }}</option>{% endfor %}
-        <option value="own">My own goal</option>
-      </select>
-      <input class="add number" type="number" name="target" min="1" max="9999" value="5" required aria-label="How many">
-      <input class="add title" name="title" autocomplete="off" placeholder="What do you want to reach?" required disabled aria-label="Your goal">
-      <select name="period" aria-label="How often">{% for period, label in periods.items() %}<option value="{{ period }}">{{ label }}</option>{% endfor %}</select>
-      <button class="button">Add</button>
-    </form>
+    <header><h3>Goals</h3></header>
+    <div>
+      {% include "goals.html" %}
+      <form class="new-goal" hx-post="/insights/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.elements.title.value = ''">
+        <select name="measure" aria-label="What to count" autocomplete="off"
+                onchange="const own = this.value === 'own'; this.form.elements.title.disabled = !own; this.form.elements.target.disabled = own">
+          {% for id, measure in measures.items() %}<option value="{{ id }}">{{ measure.name }}</option>{% endfor %}
+          <option value="own">My own goal</option>
+        </select>
+        <input class="add number" type="number" name="target" min="1" max="9999" value="5" required aria-label="How many">
+        <input class="add title" name="title" autocomplete="off" placeholder="What do you want to reach?" required disabled aria-label="Your goal">
+        <select name="period" aria-label="How often">{% for period, label in periods.items() %}<option value="{{ period }}">{{ label }}</option>{% endfor %}</select>
+        <button class="button">Add</button>
+      </form>
+    </div>
   </section>
 
   {% if has_finished %}
     <section>
-      <h3>Plan items done each week</h3>
-      {% if followed is not none %}<p>In the last 30 days you did {{ followed }}% of what you planned.</p>{% endif %}
+      <header><h3>Done each week</h3><p>Things ticked off in your plan.</p></header>
       {{ columns(weeks) }}
     </section>
     <section>
-      <h3>How much of your plan you do on each weekday</h3>
-      <p>Over the last 12 weeks.</p>
+      <header><h3>Best weekdays</h3><p>How much of your plan you do, over the last 12 weeks.</p></header>
       {{ columns(weekdays, "%") }}
     </section>
   {% else %}
-    <section><p>Charts appear here once you tick things off in your plan.</p></section>
+    <section><header><h3>Charts</h3></header><p>They appear here once you tick things off in your plan.</p></section>
   {% endif %}
 
   {% if jobs and "jobs" not in preferences.disabled_modules %}
     <section>
-      <h3>Job applications</h3>
-      {% if reply_days %}<p>A reply usually takes {{ reply_days }} {{ "day" if reply_days == 1 else "days" }}.</p>{% endif %}
+      <header><h3>Job applications</h3>{% if reply_days %}<p>A reply usually takes {{ reply_days }} {{ "day" if reply_days == 1 else "days" }}.</p>{% endif %}</header>
       {{ rows(jobs) }}
     </section>
   {% endif %}
 
   {% if comparisons and "habits" not in preferences.disabled_modules %}
     <section>
-      <h3>What goes with a good day</h3>
-      <p>Average rating out of 5 over the last 90 days. It shows what happened together, not what caused it.</p>
-      {% for name, pairs in comparisons.items() %}
-        <h4>{{ name }}</h4>
-        {% for bars in pairs %}{{ rows(bars) }}{% endfor %}
-      {% endfor %}
+      <header><h3>What goes with a good day</h3><p>Average rating out of 5 over the last 90 days. It shows what happened together, not what caused it.</p></header>
+      <div>
+        {% for name, pairs in comparisons.items() %}
+          <h4>{{ name }}</h4>
+          {% for bars in pairs %}{{ rows(bars) }}{% endfor %}
+        {% endfor %}
+      </div>
     </section>
   {% endif %}
 </main>

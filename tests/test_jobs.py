@@ -119,3 +119,9 @@ def test_links_without_https_are_completed(client):
     add(client)
     saved = client.put("/jobs/1", data={"company": "Northwind", "link": "www.example.com/jobs"})
     assert 'href="https://www.example.com/jobs"' in saved.text
+
+
+def test_the_summary_counts_open_applications(client):
+    assert "Nothing in progress</h1>" in client.get("/jobs").text
+    assert "<b>1</b> in progress</h1>" in add(client).text
+    assert "Nothing in progress</h1>" in client.post("/jobs/1/stage", data={"stage": "Offer"}).text
