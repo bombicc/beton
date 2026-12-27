@@ -5,9 +5,14 @@ const find = (selector) => document.querySelector(selector);
 // Saving
 
 document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
-  find("#save-error").hidden = detail.successful;
-  if (target.id === "text" && detail.successful) find("#saved").textContent = "Saved";
+  if (!detail.successful) return;
+  find("#save-error").hidden = true;
+  if (target.id === "text") find("#saved").textContent = "Saved";
 });
+
+for (const failure of ["htmx:sendError", "htmx:responseError"]) {
+  document.addEventListener(failure, () => { find("#save-error").hidden = false; });
+}
 
 document.addEventListener("input", ({ target }) => {
   if (target.id === "text") find("#saved").textContent = "";
@@ -15,9 +20,10 @@ document.addEventListener("input", ({ target }) => {
 
 // Closing the tab right after typing must not lose the last words.
 addEventListener("pagehide", () => {
-  const text = find("#text");
-  if (!text || document.activeElement !== text) return;
-  fetch(text.getAttribute("hx-put"), { method: "PUT", body: new URLSearchParams({ text: text.value }), keepalive: true });
+  const edited = document.activeElement?.closest("[hx-put]");
+  if (!edited) return;
+  const fields = edited.matches("form") ? new FormData(edited) : { [edited.name]: edited.value };
+  fetch(edited.getAttribute("hx-put"), { method: "PUT", body: new URLSearchParams(fields), keepalive: true });
 });
 
 // Settings: apply appearance changes straight away, while htmx saves them.
@@ -25,6 +31,29 @@ addEventListener("pagehide", () => {
 find("#appearance")?.addEventListener("change", ({ target }) => {
   document.documentElement.dataset[target.name] = target.value;
 });
+
+// Jobs: drag an application to another stage
+
+let dragged;
+
+document.addEventListener("dragstart", ({ target }) => { dragged = target.closest?.(".job"); });
+
+for (const name of ["dragover", "drop", "dragend"]) {
+  document.addEventListener(name, (event) => {
+    if (!dragged) return;
+    const stage = event.target.closest?.("[data-stage]");
+    find(".drop-here")?.classList.remove("drop-here");
+    if (name === "dragover" && stage) {
+      event.preventDefault();
+      stage.classList.add("drop-here");
+    }
+    if (name === "drop" && stage) {
+      event.preventDefault();
+      htmx.ajax("POST", `/jobs/${dragged.dataset.job}/stage`, { target: "#board", swap: "outerHTML", values: { stage: stage.dataset.stage } });
+    }
+    if (name !== "dragover") dragged = undefined;
+  });
+}
 
 // Calendar
 
