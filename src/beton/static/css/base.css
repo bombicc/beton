@@ -38,16 +38,14 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 #menu a { padding: .1rem 0; color: #a2a29f; font-size: 1.75rem; font-weight: 620; line-height: 1.12; letter-spacing: -.045em; text-decoration: none; transition: color var(--quick); }
 #menu a:is(:hover, [aria-current]) { color: #fff; }
 #menu a[aria-current] { margin-left: -.04em; padding: 0 0 .1em; font-size: calc((var(--menu) - 2 * var(--gap)) / 3.5); font-weight: 680; line-height: .95; letter-spacing: -.065em; }
-.switches { display: flex; justify-content: space-between; gap: 1.25rem; margin: 1rem 0 .6rem; font-weight: 580; }
+.switches { display: flex; justify-content: space-between; gap: 1.25rem; margin: auto 0 .6rem; font-weight: 580; }
 #sleep { color: #a2a29f; transition: color var(--quick); }
 #sleep:hover { color: #fff; }
 #theme span { color: light-dark(#fff, #a2a29f); transition: color var(--quick); }
 #theme span + span { margin-left: .5rem; color: light-dark(#a2a29f, #fff); }
 #theme:hover span { color: #fff; }
-#more { display: none; }
-#add-anything { margin-top: auto; }
+#more, #add-anything { display: none; }  /* only on small screens; a keyboard has N */
 #add-anything:hover { background: #fff; color: #101010; }
-kbd { float: right; font: inherit; opacity: .7; }
 #menu :focus-visible { outline-color: #fff; }
 
 /* Shades for a day, used by the calendar and the habits page. */
@@ -145,8 +143,7 @@ kbd { float: right; font: inherit; opacity: .7; }
   #menu { z-index: 5; flex-direction: row; align-items: center; gap: 1.25rem; height: auto; padding: .35rem var(--gap); }
   #menu a, #menu a[aria-current], #more { margin: 0; padding: .5rem 0; font-size: 1.25rem; font-weight: 620; line-height: 1.2; letter-spacing: -.04em; }
   #more { display: block; order: 2; color: #a2a29f; }
-  #add-anything { order: 1; margin: 0 0 0 auto; padding: .5rem 1.1rem; }
-  #add-anything kbd { display: none; }
+  #add-anything { display: block; order: 1; margin: 0 0 0 auto; padding: .5rem 1.1rem; }
 
   /* The page you are on is always one of those shown. */
   #menu:not(.open) :is(.switches, a:nth-of-type(n + 6):not([aria-current])),
