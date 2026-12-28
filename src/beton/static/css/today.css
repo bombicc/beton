@@ -71,7 +71,7 @@ main { min-height: 0; }
 #files button { position: absolute; right: 0; bottom: 0; padding: .2rem .5rem; background: var(--ink); color: var(--paper); font-size: .8125rem; opacity: 0; }
 #files li:hover button, #files button:focus-visible { opacity: 1; }
 
-.answers { white-space: pre-line; }
+.answers { white-space: pre-line; overflow-wrap: anywhere; }
 .answers h2 { margin-top: .75rem; }
 [data-open] .button { text-align: center; text-decoration: none; }
 
@@ -106,7 +106,7 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   #calendar h2 { font-size: 2.25rem; }
   #calendar .tools [aria-pressed="true"], #calendar .wall ~ .legend { display: none; }
   .wall { grid-auto-rows: 3rem; }
-  .year { grid-template: none / repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .year { grid-template: none / repeat(3, minmax(0, 1fr)); gap: 1rem; max-height: none; }
   .year span { flex: none; aspect-ratio: 7 / 6; }
   #day { height: auto; }
   #day h1 { scroll-margin: 1.5rem 0 24rem; }

@@ -1,6 +1,7 @@
 /* Goals */
 #goals li { align-items: center; }
 #goals li > span { flex: 1; padding: .6rem 0; }
+#goals .track { flex-shrink: 1; }
 #goals strong { flex: none; width: 6.5rem; font-variant-numeric: tabular-nums; }
 #goals small { flex: none; width: 5.5rem; }
 #goals p { padding-bottom: .6rem; }

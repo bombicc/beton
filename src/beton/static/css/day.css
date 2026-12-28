@@ -11,12 +11,12 @@
 
 .suggestions { margin-top: .75rem; color: var(--soft); }
 .suggestions summary { cursor: pointer; }
-.suggestions button { display: block; padding: .3rem 0; color: var(--ink); }
+.suggestions button { display: block; padding: .3rem 0; color: var(--ink); overflow-wrap: anywhere; }
 .suggestions time { color: var(--soft); }
 .suggestions button:hover { color: var(--colour); }
 
 .habits { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 4px; }
-.habit { padding: .7rem .75rem; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat var(--level-0); font-weight: 580; transition: background-size var(--quick) var(--cut), color var(--quick); }
+.habit { padding: .7rem .75rem; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat var(--level-0); font-weight: 580; overflow-wrap: anywhere; transition: background-size var(--quick) var(--cut), color var(--quick); }
 .habit.done { background-size: 100% 100%; color: #fff; }
 
 .ratings { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: -.75rem; color: var(--soft); }
