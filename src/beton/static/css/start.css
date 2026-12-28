@@ -31,6 +31,5 @@
 
 #start span { align-self: end; font-size: 1.5rem; font-weight: 600; letter-spacing: -.025em; }
 #start time { font-size: min(18vw, 50vh); font-weight: 680; line-height: 1; letter-spacing: -.045em; }
-#start button { align-self: start; font-weight: 600; }
 
 @media (max-width: 1050px) { #start time { font-size: min(30vw, 50vh); } }

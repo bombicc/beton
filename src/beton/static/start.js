@@ -3,10 +3,7 @@
 // This runs before the page is drawn, so the page never flashes first.
 
 {
-  const MINUTES_UNTIL_AWAY = 5;
-
   const page = document.documentElement;
-  const isAutomatic = () => page.dataset.start === "on";
   const isShown = () => page.classList.contains("away");
   const day = () => new Date().toLocaleDateString("sv");
   let lastUsed = Date.now();
@@ -27,7 +24,7 @@
     page.classList.remove("away");
   }
 
-  if (isAutomatic() && localStorage.getItem("started") !== day()) show();
+  if (page.dataset.start === "on" && localStorage.getItem("started") !== day()) show();
   addEventListener("DOMContentLoaded", tellTime);
 
   for (const name of ["pointermove", "pointerdown", "wheel", "keydown"]) {
@@ -49,6 +46,7 @@
 
   setInterval(() => {
     tellTime();
-    if (isAutomatic() && !isShown() && Date.now() - lastUsed > MINUTES_UNTIL_AWAY * 60_000) show();
+    const minutes = Number(page.dataset.idle);  // 0 means never
+    if (minutes && !isShown() && Date.now() - lastUsed > minutes * 60_000) show();
   }, 5_000);
 }
