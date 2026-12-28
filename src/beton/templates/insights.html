@@ -67,5 +67,12 @@
       </table>
     </section>
   {% endif %}
+
+  {% if "habits" not in preferences.disabled_modules %}
+    <section>
+      <header><h2>Over time</h2><p>Every rating you use and every habit you have. The line is the trend, a dot is one day. Click a dot to open its day.</p></header>
+      {% include "trends.html" %}
+    </section>
+  {% endif %}
 </main>
 {% endblock %}

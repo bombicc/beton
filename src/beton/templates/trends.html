@@ -1,0 +1,26 @@
+{% from "macros.html" import short_date %}
+<div id="trends">
+  <div class="tools" role="group" aria-label="How far back">
+    {% for id, name in {"month": "30 days", "quarter": "3 months", "year": "Year"}.items() %}
+      <button id="span-{{ id }}" class="quiet" hx-get="/insights/trends/{{ id }}" hx-target="#trends" hx-swap="outerHTML" aria-pressed="{{ 'true' if id == span else 'false' }}">{{ name }}</button>
+    {% endfor %}
+  </div>
+  {% for trend in trends %}
+    <article class="trend">
+      <h3>{{ trend.name }}</h3>
+      <p>{{ trend.average }}</p>
+      <div class="graph" aria-hidden="true">
+        <small>{{ trend.top }}</small>
+        <small>{{ trend.bottom }}</small>
+        <div class="plot {{ span }}">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">{% for line in trend.lines %}<polyline points="{{ line }}"/>{% endfor %}</svg>
+          {% for dot in trend.dots %}<a href="/day/{{ dot.day }}" tabindex="-1" style="--column: {{ dot.column }}; --height: {{ dot.height }}%"><span>{{ day_names[dot.day.weekday()][:3] }} {{ short_date(dot.day) }}: {{ dot.label }}</span></a>{% endfor %}
+        </div>
+        <small>{{ short_date(first_day) }}</small>
+        <small>Today</small>
+      </div>
+    </article>
+  {% else %}
+    <p class="empty">Rate your days and tick your habits, and their graphs appear here.</p>
+  {% endfor %}
+</div>

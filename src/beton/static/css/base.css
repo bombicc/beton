@@ -60,6 +60,11 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 #add-anything:hover { background: #fff; color: #101010; }
 #menu :focus-visible { outline-color: #fff; }
 
+/* A row of choices, like Week, Month and Year */
+.tools { display: flex; gap: 1.25rem; margin-left: auto; font-weight: 560; }
+.tools button { padding: .25rem 0; border-bottom: 2px solid transparent; }
+.tools [aria-pressed="true"] { border-color: var(--colour); color: var(--ink); }
+
 /* Shades for a day, used by the calendar and the habits page. */
 .level-0 { --fill: var(--level-0); }
 .level-1 { --fill: var(--level-1); }

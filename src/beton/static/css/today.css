@@ -6,9 +6,6 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 #calendar { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--gap) 0 0 var(--gap); }
 #calendar header { display: flex; flex-wrap: wrap; align-items: end; gap: 0 1.5rem; padding: 0 var(--gap) 1rem 0; }
 #calendar h2 { flex: 1 0 auto; }
-.tools { display: flex; gap: 1.25rem; margin-left: auto; font-weight: 560; }
-.tools button { padding: .25rem 0; border-bottom: 2px solid transparent; }
-.tools [aria-pressed="true"] { border-color: var(--colour); color: var(--ink); }
 
 .weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-bottom: .45rem; color: var(--soft); font-size: .8125rem; }
 .wall { flex: 1; display: grid; grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(7, minmax(0, 1fr)); min-height: 0; }

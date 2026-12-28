@@ -27,6 +27,28 @@ td small { font-size: .875rem; }
 .worse { box-shadow: inset 0 0 0 2px var(--ink); }
 td:not([class]) { box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); }
 
+/* A graph for each rating and habit, on the same days */
+#trends { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); gap: 1.75rem 2.5rem; }
+#trends > :is(.tools, .empty) { grid-column: 1 / -1; margin: 0; }
+.trend { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; align-content: start; }
+.trend h3 { font-size: 1rem; font-weight: 640; overflow-wrap: anywhere; }
+.trend p { font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.graph { grid-column: 1 / -1; display: grid; grid-template: 1fr auto auto / 2.75rem 1fr auto; }
+.graph small { color: var(--soft); font-size: .8125rem; line-height: 1; }
+.graph small:nth-of-type(2) { grid-area: 2 / 1; }
+.graph small:nth-of-type(3) { grid-area: 3 / 2; }
+.graph small:nth-of-type(4) { grid-area: 3 / 3; }
+.graph small:nth-of-type(n+3) { padding-top: .45rem; }
+.plot { --dot: 7px; grid-area: 1 / 2 / 3 / 4; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); height: 7.5rem; border-block: 1px solid var(--line); }
+.plot.quarter { --dot: 5px; grid-template-columns: repeat(90, minmax(0, 1fr)); }
+.plot svg { grid-area: 1 / 1 / 2 / -1; width: 100%; height: calc(7.5rem - var(--dot)); margin-top: calc(var(--dot) / 2); overflow: visible; pointer-events: none; z-index: 1; }
+.plot polyline { fill: none; stroke: var(--colour); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.plot a { grid-area: 1 / var(--column); background: linear-gradient(light-dark(var(--level-2), var(--level-3)) 0 0) 50% calc(100% - var(--height)) / var(--dot) var(--dot) no-repeat; }
+.plot a:hover { background-color: var(--level-1); background-image: linear-gradient(var(--colour) 0 0); }
+.plot a:not(:hover) span { display: none; }
+.plot span { position: absolute; top: 0; right: 0; background: var(--paper); font-size: .9375rem; }
+.trend:has(a:hover) p { visibility: hidden; }
+
 @media (max-width: 66em) {
   .columns:has(li:nth-child(8)) li:not(:nth-child(3n)) small { visibility: hidden; }  /* too many dates */
 }
