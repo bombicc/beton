@@ -6,6 +6,14 @@
 </div>
 {% endmacro %}
 
+{# The end of a form that Edit opens. #}
+{% macro save() %}
+<div class="save">
+  <button class="quiet">Save</button>
+  <button type="button" class="quiet cancel">Cancel</button>
+</div>
+{% endmacro %}
+
 {% macro short_date(day) %}{{ day.day }} {{ month_names[day.month][:3] }}{{ "" if day.year == today().year else " " ~ day.year }}{% endmacro %}
 
 {% macro clock(item) %}{{ item.start.strftime("%H:%M") if item.start }}{{ "–" ~ item.end.strftime("%H:%M") if item.end }}{% endmacro %}

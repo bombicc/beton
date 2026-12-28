@@ -22,6 +22,7 @@
 
   {% if day <= today() %}
     {% if "habits" not in preferences.disabled_modules %}{% include "habits_today.html" %}{% endif %}
+    {% if still_up %}<a class="quiet" href="/review/{{ day_before }}/plan">Still up? Review yesterday</a>{% endif %}
     <a class="button" href="/review/{{ day }}/plan">{{ "Evening review" if day == today() else "Review this day" }}</a>
   {% endif %}
 </div>

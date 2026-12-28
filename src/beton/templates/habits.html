@@ -28,15 +28,15 @@
       <h2>Last 30 days</h2>
       <p>You tick habits below your journal and choose them in <a href="/settings#habits">Settings</a>. Every square opens its day.</p>
     </header>
-    <ul class="strips">
+    {% if preferences.examples and habits_are_unused %}{{ examples.strips({"Read": "444044440444404444444044444444", "Exercise": "400400404004004040040040400404"}) }}
+    {% else %}<ul class="strips">
       {% for habit, (streak, cells) in habits.items() %}
         {{ strip(habit, cells, "" if not streak else "1 day" if streak == 1 else streak ~ " days in a row") }}
         {% if loop.last %}{{ dates(cells) }}{% endif %}
       {% else %}
         <li><p>No habits yet. Add some in <a href="/settings#habits">Settings</a>.</p></li>
       {% endfor %}
-    </ul>
-    {% if preferences.examples and habits_are_unused %}{{ examples.strips({"Read": "444044440444404444444044444444", "Exercise": "400400404004004040040040400404"}) }}{% endif %}
+    </ul>{% endif %}
   </section>
 
   <section>
@@ -44,8 +44,8 @@
       <h2>How you felt</h2>
       <p>The stronger the colour, the higher the number.</p>
     </header>
-    <ul class="strips">{% for name, cells in ratings.items() %}{{ strip(name, cells) }}{% if loop.last %}{{ dates(cells) }}{% endif %}{% endfor %}</ul>
-    {% if preferences.examples and ratings_are_unused %}{{ examples.strips({"Mood": "324354233454323445345334544354", "Sleep": "233214432343221344323443213344"}) }}{% endif %}
+    {% if preferences.examples and ratings_are_unused %}{{ examples.strips({"Mood": "324354233454323445345334544354", "Sleep": "233214432343221344323443213344"}) }}
+    {% else %}<ul class="strips">{% for name, cells in ratings.items() %}{{ strip(name, cells) }}{% if loop.last %}{{ dates(cells) }}{% endif %}{% endfor %}</ul>{% endif %}
   </section>
 </main>
 {% endblock %}

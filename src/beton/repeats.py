@@ -133,8 +133,12 @@ def repeats_on(database: Session, day: date) -> dict[int, Repeat]:
     return {plan_id: repeat for plan_id, repeat in found if falls_on(repeat, day)}
 
 
+def made_by_repeats():
+    """Selects the items that were put into the plan by themselves."""
+    return select(RepeatDay.plan_id).where(RepeatDay.plan_id.is_not(None))
+
+
 def came_back_on(day: date):
     """Selects the items that have a newer one on this day, even if you removed that one."""
     repeats = select(RepeatDay.repeat_id).where(RepeatDay.day == day)
-    items = select(RepeatDay.plan_id).where(RepeatDay.repeat_id.in_(repeats))
-    return items.where(RepeatDay.plan_id.is_not(None))
+    return made_by_repeats().where(RepeatDay.repeat_id.in_(repeats))

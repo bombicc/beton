@@ -156,3 +156,23 @@ def test_quick_add_leaves_out_modules_that_are_off(client):
 def test_damaged_settings_do_not_lock_you_out(client, text):
     settings_file().write_text(text)
     assert client.get("/").status_code == 200
+
+
+def test_a_typing_mistake_in_the_settings_file_loses_nothing(client):
+    settings_file().write_text('{"habits": ["Swim"],}')
+    client.post("/settings/appearance", data={"theme": "dark"})
+    assert "Swim" in settings_file().with_suffix(".broken.json").read_text()
+
+
+def test_a_day_is_backed_up_while_beton_keeps_running(client, tmp_path):
+    client.get("/")
+    client.get("/")
+    [copy] = (tmp_path / "backups").iterdir()
+    copy.unlink()
+    client.get("/")
+    assert copy.exists()
+
+
+def test_odd_input_does_not_break(client):
+    assert client.get("/day/9999-12-31").status_code == 422
+    assert client.post("/search", data={"words": "\u0301"}).status_code == 200  # only an accent

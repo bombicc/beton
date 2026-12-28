@@ -25,6 +25,7 @@
     page.classList.remove("away");
   }
 
+  if (location.pathname === "/welcome") localStorage.setItem("started", day());  // no clock on the first day
   if (page.dataset.start === "true" && localStorage.getItem("started") !== day()) show();
   addEventListener("DOMContentLoaded", tellTime);
 

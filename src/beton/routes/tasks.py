@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Form, Request
+from fastapi import APIRouter, Form, Request, Response
 
 from beton.database import Database, find
 from beton.tables import Task
@@ -32,11 +32,13 @@ def add_task(
     database: Database,
     title: Annotated[str, Form()],
     due: Annotated[date | None, Form()] = None,
+    quick: Annotated[bool, Form()] = False,
 ):
+    """Add a task. A quick one comes from another page, which has no list to update."""
     if title.strip():
         database.add(Task(title=title.strip(), due=due))
         database.commit()
-    return show(request, database)
+    return Response(status_code=204) if quick else show(request, database)
 
 
 @router.put("/{task_id}")

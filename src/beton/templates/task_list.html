@@ -1,4 +1,4 @@
-{% from "macros.html" import actions, short_date %}
+{% from "macros.html" import actions, save, short_date %}
 {% import "examples.html" as examples %}
 
 {% macro row(task, done=false) %}
@@ -9,7 +9,7 @@
   <form class="change" hx-put="/tasks/{{ task.id }}">
     <input class="add" name="title" value="{{ task.title }}" required autocomplete="off" aria-label="Task">
     <input type="date" name="due" value="{{ task.due or '' }}" min="2000-01-01" max="2999-12-31" aria-label="Due">
-    <button class="quiet">Save</button>
+    {{ save() }}
   </form>
 </li>
 {% endmacro %}

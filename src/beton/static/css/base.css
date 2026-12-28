@@ -71,27 +71,34 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 
 /* Lists of things to tick off */
 .rows li { display: flex; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--line); }
+.rows li.editing { border-color: transparent; }  /* its field has a line already */
 .tick { flex: 1; display: flex; align-items: baseline; gap: .75rem; min-width: 0; padding: .6rem 0; }
 .tick i { flex: none; align-self: center; width: 1.1rem; height: 1.1rem; border: 1.5px solid; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat border-box; transition: background-size var(--quick) var(--cut), border-color var(--quick); }
 .tick span { overflow-wrap: anywhere; }
 .tick time { flex: none; }
+.tick:hover i { border-color: var(--colour); }
 .done .tick i { border-color: var(--colour); background-size: 100% 100%; }
 .done .tick span { color: var(--soft); text-decoration: line-through; }
 .rows time, .rows small { color: var(--soft); font-size: inherit; font-variant-numeric: tabular-nums; }
 .rows time:empty { display: none; }
 .quiet { position: relative; color: var(--soft); transition: color var(--quick), opacity var(--quick); }
 .quiet::after { content: ""; position: absolute; inset: -.45rem -.375rem; }  /* a click just beside the word counts too */
-.quiet:hover { color: var(--colour); transition-duration: 0s; }
+/* Pointing at words you can click colours them */
+:is(.quiet, summary, select, .rows li > a, .page p a):hover { color: var(--colour-text); transition-duration: 0s; }
 .actions { display: flex; gap: .75rem; opacity: 0; transition: opacity var(--quick); }
 :is(li, header):hover > .actions, .actions:focus-within { opacity: 1; }
 .add { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; }
 .add:focus { border-color: var(--colour); }
+
+/* A list to choose from, with a flat arrow */
+select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradient(45deg, transparent 50%, currentColor 0) right 5px center / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 0) right center / 5px 5px no-repeat; }
 
 .button { padding: .7rem 1.3rem; background: var(--colour); color: #fff; font-weight: 600; transition: background var(--quick); }
 .button:hover { background: var(--ink); color: var(--paper); }
 
 /* Edit: a row makes place for its form */
 .change { display: none; flex: 1; align-items: center; gap: 1rem; }
+.save { display: flex; gap: .75rem; margin-left: auto; }
 .editing > * { display: none; }
 .editing > .change { display: flex; }
 
@@ -101,6 +108,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 /* Writing: a plain page that grows with your text */
 #text { flex: 1; width: 100%; min-height: 8rem; outline: 0; resize: none; font-size: 1.25rem; line-height: 1.45; letter-spacing: -.012em; field-sizing: content; }
 #saved { flex: 1; color: var(--soft); font-weight: 450; }
+.saves { display: flex; align-items: baseline; gap: .75rem; }
 
 /* Choosing a file: the browser's own field, invisible under the words */
 .attach input { position: absolute; inset: 0; z-index: 1; width: 100%; overflow: clip; opacity: 0; }
@@ -123,8 +131,8 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .page p { max-width: 60ch; color: var(--soft); text-wrap: pretty; }
 .page h1 + p { margin-top: .75rem; }
 .page .empty { margin-bottom: 2rem; }
-#summary { margin: 0 0 1.75rem; padding: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; white-space: normal; }
-#summary b { color: var(--colour); font-weight: inherit; }
+#summary { margin: 0 0 1.75rem; padding: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; word-spacing: .08em; white-space: normal; }
+#summary b { color: var(--colour-text); font-weight: inherit; }
 .page > form { margin-bottom: 2rem; }
 .page > form .add { border-bottom: 2px solid var(--ink); }
 .page > form .add:focus { border-color: var(--colour); }
@@ -135,6 +143,9 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .page section .rows { margin-top: -.6rem; }
 
 .hidden { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; clip-path: inset(50%); }
+
+/* Only there for the keyboard */
+.skip:not(:focus) { position: absolute; clip-path: inset(50%); }
 
 /* Quick add */
 #quick { width: min(36rem, 100% - 2 * var(--gap)); margin: 18vh auto auto; padding: var(--gap); border: 0; border-top: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
@@ -201,8 +212,12 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
   .rows .editing { flex-wrap: wrap; row-gap: 0; }
   .rows .editing > .change { display: contents; }
   .rows .editing .add:not(.number) { flex: 1 0 100%; }
-  .editing .change .quiet { margin-left: auto; }
   .rows .editing > .actions { margin-left: 0; }
+}
+
+/* A mouse: Edit and Remove wait in the empty middle of a row, so the rest lines up on the right */
+@media (hover: hover) and (min-width: 44.01em) {
+  .rows li > :is(time, small, strong, .track, .quiet, [type="range"], output) { order: 1; }
 }
 
 /* Fingers: nothing hides until you point at it, and everything is big enough to hit.
@@ -211,7 +226,6 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
   .quiet, summary { min-height: 2.75rem; align-content: center; }
   .switches button, [type="date"] { min-height: 2.75rem; }
   a.quiet { display: inline-block; }
-  select { padding: .6rem 0; }
   .actions { opacity: 1; }
   .actions .quiet:not(.edit), .editing .actions .edit { display: none; }
   .editing > .actions { display: flex; order: 1; }

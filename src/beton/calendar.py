@@ -95,14 +95,22 @@ PLAN_TEXT = re.compile(
     rf"^(?:(?:at\s+)?{CLOCK}(?:\s*(?:[-–]|to)\s*{CLOCK})?,?\s+)?(.+)$",  # noqa: RUF001
     re.IGNORECASE,
 )
+TIME_LAST = re.compile(
+    rf"^(.+?),?\s+(?:at\s+)?({CLOCK}(?:\s*(?:[-–]|to)\s*{CLOCK})?)$",  # noqa: RUF001
+    re.IGNORECASE,
+)
 SHARED_HALF = re.compile(
-    r"^(\d{1,2})(\s*(?:-|to)\s*(\d{1,2})(?:[:.]\d\d)?\s*([ap]m)\b)", re.IGNORECASE
+    r"\b(\d{1,2})([:.]\d\d)?(?=\s*(?:[-–]|to)\s*(\d{1,2})([:.]\d\d)?\s*([ap]m)\b)",  # noqa: RUF001
+    re.IGNORECASE,
 )
 
 
 def read_plan(text: str, day: date) -> PlanItem | None:
-    """Read text such as "Gym", "18:00 Gym", "6pm Gym", "6-7pm Gym" or "18:00-19:30 Gym"."""
-    match = PLAN_TEXT.match(write_both_halves(text.strip()))
+    """Read text such as "Gym", "18:00 Gym", "6-7pm Gym", "18:00-19:30 Gym" or "Gym at 6pm"."""
+    text = write_both_halves(text.strip())
+    match = PLAN_TEXT.match(text)
+    if match and not match[1]:
+        match = PLAN_TEXT.match(TIME_LAST.sub(r"\2 \1", text))
     if not match:
         return None
     start, end, title = match.groups()
@@ -116,10 +124,12 @@ def read_plan(text: str, day: date) -> PlanItem | None:
 
 def write_both_halves(text: str) -> str:
     """Turn "6-7pm" into "6pm-7pm"."""
-    match = SHARED_HALF.match(text)
-    if not match or int(match[1]) >= int(match[3]):
-        return text
-    return SHARED_HALF.sub(r"\1\4\2", text)
+
+    def add_half(match: re.Match) -> str:
+        first, second = (int(match[1]), match[2] or ""), (int(match[3]), match[4] or "")
+        return match[0] + match[5] if first < second else match[0]
+
+    return SHARED_HALF.sub(add_half, text, count=1)
 
 
 def read_clock(text: str) -> time:

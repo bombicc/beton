@@ -107,3 +107,9 @@ def test_renaming_in_the_plan_renames_the_task(client):
     assert "Doctor" in client.get("/tasks").text
     client.put("/tasks/1", data={"title": "Doctor", "due": "2030-01-01"})
     assert 'value="11:15 Doctor"' in client.get("/").text
+
+
+def test_a_task_from_another_page_leaves_that_page_alone(client):
+    response = client.post("/tasks", data={"title": "Call mum", "quick": "true"})
+    assert (response.status_code, response.text) == (204, "")
+    assert "Call mum" in client.get("/tasks").text

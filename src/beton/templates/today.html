@@ -4,7 +4,7 @@
 {% block styles %}<link rel="stylesheet" href="/static/css/day.css"><link rel="stylesheet" href="/static/css/today.css">{% endblock %}
 
 {% block content %}
-<section id="calendar" aria-label="Calendar" data-today="{{ today() }}">{% include "month.html" %}</section>
+<section id="calendar" aria-label="Calendar" data-today="{{ today() }}"><a class="skip" href="#add">Skip the calendar</a>{% include "month.html" %}</section>
 <main>
   <div id="day">{% include "day.html" %}</div>
 </main>

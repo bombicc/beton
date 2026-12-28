@@ -24,7 +24,6 @@ opening = Lock()
 def open_database(folder: Path):
     """Open the database in a folder, creating it the first time."""
     folder.mkdir(parents=True, exist_ok=True)
-    back_up(folder)
     engine = create_engine(f"sqlite:///{folder / 'beton.db'}")
     event.listen(engine, "connect", lambda opened, _: opened.create_function("plain", 1, plain))
     SQLModel.metadata.create_all(engine)
@@ -52,6 +51,7 @@ def back_up(folder: Path) -> None:
 
 def get_session() -> Iterator[Session]:
     with opening:  # only one request may create the database
+        back_up(data_dir())
         engine = open_database(data_dir())
     with Session(engine) as session:
         yield session

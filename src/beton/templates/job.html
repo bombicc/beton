@@ -14,7 +14,7 @@
 
 {% block content %}
 <main class="page">
-  <a class="quiet" href="/jobs">All jobs</a>
+  <header class="saves"><a class="quiet" href="/jobs">All jobs</a> <span id="saved" role="status"></span></header>
   <h1>{{ job.company }}</h1>
 
   <div class="stages" role="group" aria-label="Stage">
@@ -38,7 +38,7 @@
     <label class="notes">Notes<textarea name="notes">
 {{ job.notes }}</textarea></label>
   </form>
-  <p>Changes are saved as you type. Follow-ups and interviews also appear on their day. Done following up? Clear that date.</p>
+  <p>Follow-ups and interviews also appear on their day. Done following up? Clear that date.</p>
   {% include "job_link.html" %}
 
   <section>

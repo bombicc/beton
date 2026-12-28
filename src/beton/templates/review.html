@@ -7,6 +7,7 @@
 <main class="review">
   <header>
     <p>{{ day_names[reviewed.weekday()] }} {{ reviewed.day }} {{ month_names[reviewed.month] }}, step {{ number }} of {{ count }}</p>
+    <span id="saved" role="status"></span>
     <a class="quiet" href="/day/{{ reviewed }}">Close</a>
   </header>
   <h1>{{ title }}</h1>
