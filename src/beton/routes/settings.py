@@ -7,7 +7,9 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Form, Request, Response
 from fastapi import Path as PathParameter
 
+from beton.database import Database
 from beton.export import get_safety_copies
+from beton.habits import rename_habit
 from beton.preferences import Choices, change_preferences, data_dir, load_preferences
 from beton.templating import render
 
@@ -62,8 +64,18 @@ def add_entry(request: Request, name: ListName, entry: Annotated[str, Form()]):
 
 @router.put("/{name}")
 def change_entries(
-    request: Request, name: ListName, entry: Annotated[list[str], Form(default_factory=list)]
+    request: Request,
+    database: Database,
+    name: ListName,
+    entry: Annotated[list[str], Form(default_factory=list)],
 ):
+    """Save the whole list. If one habit has another text, it was renamed."""
+    before, after = load_preferences().habits, [text.strip() for text in entry]
+    changed = [pair for pair in zip(before, after, strict=False) if pair[0] != pair[1]]
+    if name == "habits" and len(before) == len(after) and len(changed) == 1:
+        [(old, new)] = changed
+        if new and new not in before:
+            rename_habit(database, old, new)
     return save_entries(request, name, entry)
 
 

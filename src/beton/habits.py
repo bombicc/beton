@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from sqlalchemy import delete, update
 from sqlmodel import Session, select
 
 from beton.preferences import load_preferences
@@ -27,6 +28,14 @@ def recent_days() -> list[date]:
 
 def days_checked(database: Session, habit: str) -> set[date]:
     return set(database.exec(select(HabitCheck.day).where(HabitCheck.habit == habit)))
+
+
+def rename_habit(database: Session, old: str, new: str) -> None:
+    """Give a habit's days its new name. A day that had both keeps one."""
+    renamed = update(HabitCheck).where(HabitCheck.habit == old).values(habit=new)
+    database.exec(renamed.prefix_with("OR IGNORE"))
+    database.exec(delete(HabitCheck).where(HabitCheck.habit == old))
+    database.commit()
 
 
 def count_streak(days: set[date]) -> int:

@@ -14,7 +14,8 @@
 :is(li, .option):first-child > .up { visibility: hidden; }
 
 /* What belongs to a module that is switched off */
-main:has(#use-habits:not(:checked)) .with-habits { display: none; }
+main:has(#use-habits:not(:checked)) .with-habits,
+main:has(#use-jobs:not(:checked)) .with-jobs { display: none; }
 
 /* The names of the sections stay at the top */
 .jump { position: sticky; top: 0; z-index: 2; display: flex; gap: 1.25rem; margin-bottom: 1rem; padding: .9rem 0; background: var(--paper); font-weight: 560; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }

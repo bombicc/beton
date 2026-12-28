@@ -1,0 +1,18 @@
+{% macro how(question, answer, module="") %}
+<div class="option{{ ' with-' ~ module if module }}"><strong>{{ question }}</strong><small>{{ answer }}</small></div>
+{% endmacro %}
+
+<div class="options">
+  {{ how("Plan my day", "Type “" ~ clock(evening) ~ " Call mum” under Today's plan and press Enter. The time is optional.") }}
+  {{ how("Plan another day", "Click it on the calendar. In the Week view you can also drag an item to another day.") }}
+  {{ how("Correct, move or remove something", "Point at it and choose Edit or Remove. On a phone, Edit is always there, and Remove appears after it.") }}
+  {{ how("Repeat something", "Choose Edit, then every day, weekdays or every week.") }}
+  {{ how("Add something from any page", "Press N. On a small screen, use the Add button.") }}
+  {{ how("Find what I didn't finish", "It waits under the plan of the next day you open Beton. Pick it to plan it again.") }}
+  {{ how("Write in peace", "Choose Focus next to Journal. Only you and the page are left.") }}
+  {{ how("Close my day", "Use the evening review at the bottom of the day. It takes a few short steps.") }}
+  {{ how("Follow a job application", "Drag it to its next stage, or open it and choose one. Interviews and follow-ups also appear on their day.", "jobs") }}
+  {{ how("Set a goal", "Open Insights and pick what to count, like writing on five days every week.") }}
+  {{ how("Find something old", "Search opens the exact place where you wrote it.") }}
+  {{ how("Keep my journal safe", "Use Export now and then, and keep the zip somewhere else.") }}
+</div>

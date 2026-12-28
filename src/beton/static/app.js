@@ -359,14 +359,18 @@ function moveBy(days) {
     return square().click();
   }
 
-  // The day is in another week: bring in both, and drop a day that is still on its way.
+  // The day is in another week: bring in both.
   const hadFocus = document.activeElement.matches(".square");
-  htmx.trigger("#day", "htmx:abort");
   htmx.ajax("GET", `/calendar/week/${target}`, "#calendar").then(() => {
     show();
     if (hadFocus) square()?.focus();
   });
-  htmx.ajax("GET", `/day/${target}`, { source: "#day", push: "true" });
+  loadDay(target);
+}
+
+function loadDay(day) {
+  htmx.trigger("#day", "htmx:abort");  // drop a day that is still on its way
+  htmx.ajax("GET", `/day/${day}`, { source: "#day", push: "true" });
 }
 
 function toggleFocus() {
@@ -381,9 +385,16 @@ if (calendar) {
   markOpenDay();
   document.addEventListener("htmx:afterSettle", markOpenDay);
 
-  // On a phone the day is below the calendar, so make sure you see it.
+  // Another week opens the same weekday, so you never write on a day you don't see.
   document.addEventListener("htmx:afterSettle", ({ detail }) => {
-    if (detail.target.id === "day") find("#day h1").scrollIntoView({ block: "nearest" });
+    if (detail.target !== calendar || !find(".week") || find(".square.open")) return;
+    const weekday = (new Date(openDay()).getUTCDay() + 6) % 7;
+    loadDay(document.querySelectorAll(".week .square")[weekday].dataset.day);
+  });
+
+  // On a phone the day is below the calendar, so make sure you see the one you picked.
+  document.addEventListener("htmx:afterSettle", ({ detail }) => {
+    if (detail.target.id === "day" && detail.requestConfig.elt !== detail.target) find("#day h1").scrollIntoView({ block: "nearest" });
   });
 
   // "Week" and "Month" go to the open day, if the calendar shows it.
