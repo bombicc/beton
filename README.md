@@ -18,9 +18,9 @@ Beton lives on your Mac. No account, no cloud, nobody reading over your shoulder
 
 ## A day with Beton
 
-![The start screen: a greeting and a large clock over blurred blocks of blue](docs/start.png)
+![The start screen: a greeting and a large clock over the blurred calendar](docs/start.png)
 
-**Morning.** A blurred wall of colour says good morning. Press any key and your day comes into focus. Type `18:00 Call mum` or `6pm Gym`, press Enter, and it's in your plan. Whatever you didn't get to yesterday is one click away.
+**Morning.** Beton says good morning over your blurred calendar. Press any key and your day comes into focus. Type `18:00 Call mum` or `6pm Gym`, press Enter, and it's in your plan. Whatever you didn't get to yesterday is one click away.
 
 **During the day.** Tick things off. Write a few lines, add a photo. Press *Focus* and everything except your words disappears. Leaving your desk? Press *Sleep* to cover the page.
 

@@ -1,57 +1,35 @@
-/* Start screen: a blurred wall of days in front of the page. */
+/* Start screen: the page itself, blurred, behind a greeting and a clock. */
 
 #start {
-  --deep: color-mix(in oklab, var(--colour) 45%, #000);
-  --bright: color-mix(in oklab, var(--colour) 45%, #fff);
   position: fixed;
   inset: 0;
   z-index: 10;
-  overflow: hidden;
-  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: var(--gap) var(--gap) 0 calc(var(--menu) + 3.5rem);
+  text-shadow: 0 0 .4rem var(--paper), 0 0 .8rem var(--paper), 0 0 1.5rem var(--paper), 0 0 4rem var(--paper);  /* keeps the words readable on dark days */
   cursor: pointer;
   user-select: none;
   visibility: hidden;
   pointer-events: none;
-  background: #0a0a0a00;
   backdrop-filter: blur(0);
-  transition: background calc(var(--slow) * .45) ease-out, backdrop-filter var(--slow) ease-in-out, visibility 0s var(--slow);
+  transition: backdrop-filter var(--slow) ease-in-out, visibility 0s var(--slow);
 }
-.away #start { visibility: visible; pointer-events: auto; background: #0a0a0a; backdrop-filter: blur(3rem); transition-delay: 0s; }
+.away #start {
+  visibility: visible;
+  pointer-events: auto;
+  backdrop-filter: blur(3rem);
+  transition-delay: 0s;
+}
 
-/* The colours melt away first, then the page comes into focus. */
-#start > * { position: absolute; opacity: 0; transition: opacity calc(var(--slow) * .45) ease-out; }
+/* The words leave first, then the page comes into focus. */
+#start > * { opacity: 0; transition: opacity calc(var(--slow) * .4) ease-out; }
 .away #start > * { opacity: 1; }
 
-/* Two walls of squares drift past each other. They stop after a while to save the battery. */
-#start i { inset: -30%; filter: blur(4.5rem); will-change: transform; animation: drift 14s ease-in-out 20 alternate paused; }
-.away #start i { animation-play-state: running; }
-#start i:first-child {
-  background:
-    linear-gradient(var(--deep) 0 0) 22% 82% / 34% 36%,
-    linear-gradient(var(--colour) 0 0) 82% 30% / 36% 44%,
-    linear-gradient(var(--colour) 0 0) 40% 26% / 20% 22%;
-  background-repeat: no-repeat;
-}
-#start i + i {
-  background:
-    linear-gradient(var(--bright) 0 0) 72% 40% / 13% 20%,
-    linear-gradient(var(--deep) 0 0) 60% 76% / 22% 24%,
-    linear-gradient(var(--colour) 0 0) 34% 60% / 12% 16%;
-  background-repeat: no-repeat;
-  animation-name: drift-back;
-}
-@keyframes drift {
-  from { transform: rotate(-8deg) scale(1.05); }
-  to { transform: translate(6%, -5%) rotate(14deg) scale(1.25); }
-}
-@keyframes drift-back {
-  from { transform: translate(4%, 6%) rotate(10deg) scale(1.2); }
-  to { transform: translate(-9%, -6%) rotate(-16deg) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) { #start i { animation: none; } }
+#start strong { font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 680; line-height: .95; letter-spacing: -.055em; }
+#start span { margin-top: .6rem; font-size: 1.375rem; font-weight: 600; letter-spacing: -.025em; }
+#start time { margin-left: -.035em; font-size: min(26vw, 60vh); font-weight: 680; line-height: 1; letter-spacing: -.045em; }
+#start button { position: absolute; top: var(--gap); right: var(--gap); font-weight: 600; }
 
-#start p { top: var(--gap); left: var(--gap); }
-#start strong { display: block; font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 680; line-height: .95; letter-spacing: -.055em; }
-#start span { display: block; margin-top: .6rem; font-size: 1.375rem; font-weight: 560; letter-spacing: -.025em; }
-#start time { bottom: -.02em; left: calc(var(--gap) - .035em); font-size: min(30vw, 60vh); font-weight: 680; line-height: .95; letter-spacing: -.045em; }
-#start button { right: var(--gap); top: calc(var(--gap) + .6rem); font-size: 1rem; font-weight: 560; }
+@media (max-width: 1050px) { #start { padding-left: var(--gap); } }
