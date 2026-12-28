@@ -65,7 +65,7 @@
 
   {% if comparisons and "habits" not in preferences.disabled_modules %}
     <section>
-      <header><h2>What goes with a good day</h2><p>Average rating out of 5 over the last 90 days. It shows what happened together, not what caused it.</p></header>
+      <header><h2>What goes with a good day</h2><p>Average rating out of 5 over the last 90 days. It shows what happened together, not what caused it. Habits without a clear difference are left out.</p></header>
       <div>
         {% for name, pairs in comparisons.items() %}
           <h3>{{ name }}</h3>

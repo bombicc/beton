@@ -12,7 +12,7 @@
       <ul class="pictures">
         {% for picture in pictures %}
           <li><a href="/day/{{ picture.day }}">
-            <img src="/files/{{ picture.id }}" alt="{{ picture.name }}" loading="lazy">
+            <img src="/files/{{ picture.id }}/preview" alt="{{ picture.name }}" loading="lazy">
             <small>{{ day_names[picture.day.weekday()][:3] }} {{ picture.day.day }} <span class="hidden">{{ month_names[month.month] }} {{ month.year }}</span></small>
           </a></li>
         {% endfor %}

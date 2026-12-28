@@ -1,20 +1,29 @@
 {% from "macros.html" import short_date %}
 {% import "examples.html" as examples %}
+{% macro card(job, is_open) %}
+<a class="job" href="/jobs/{{ job.id }}" data-move="/jobs/{{ job.id }}/stage" draggable="true">
+  <strong>{{ job.company }}</strong>
+  <span>{{ job.role }}</span>
+  {% if is_open %}
+    {% if job.interview and job.interview.date() >= today() %}<small>Interview {{ short_date(job.interview) }}, {{ job.interview.strftime("%H:%M") }}</small>
+    {% elif job.follow_up %}<small class="{{ 'late' if job.follow_up < today() }}">Follow up {{ short_date(job.follow_up) }}</small>{% endif %}
+  {% endif %}
+</a>
+{% endmacro %}
 {% set is_empty = not stages.values() | sum(start=[]) %}
 <div id="board">
   {% for stage, jobs in stages.items() %}
     <div class="stage" data-stage="{{ stage }}">
       <h2>{{ stage }} <span>{{ jobs | length }}</span></h2>
-      {% for job in jobs %}
-        <a class="job" href="/jobs/{{ job.id }}" data-move="/jobs/{{ job.id }}/stage" draggable="true">
-          <strong>{{ job.company }}</strong>
-          <span>{{ job.role }}</span>
-          {% if stage not in ("Offer", "Rejected") %}
-            {% if job.interview and job.interview.date() >= today() %}<small>Interview {{ short_date(job.interview) }}, {{ job.interview.strftime("%H:%M") }}</small>
-            {% elif job.follow_up %}<small class="{{ 'late' if job.follow_up < today() }}">Follow up {{ short_date(job.follow_up) }}</small>{% endif %}
-          {% endif %}
-        </a>
-      {% endfor %}
+      {% set is_open = stage not in ("Offer", "Rejected") %}
+      {% set shown = jobs if is_open else jobs[:8] %}
+      {% for job in shown %}{{ card(job, is_open) }}{% endfor %}
+      {% if jobs | length > shown | length %}
+        <details id="older-{{ stage | lower }}">
+          <summary class="quiet">{{ jobs | length - shown | length }} older</summary>
+          {% for job in jobs[8:] %}{{ card(job, is_open) }}{% endfor %}
+        </details>
+      {% endif %}
       {% if preferences.examples and is_empty %}{{ examples.job(stage) }}{% endif %}
     </div>
   {% endfor %}

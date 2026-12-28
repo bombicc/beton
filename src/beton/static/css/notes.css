@@ -1,8 +1,9 @@
 .new-note { display: flex; align-items: center; gap: 1.5rem; }
 
 /* The list: title, first words, date */
-.notes a { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; gap: 1.5rem; padding: .7rem 0; text-decoration: none; transition: color var(--quick); }
+.notes a { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 5.5rem; gap: 1.5rem; padding: .7rem 0; text-decoration: none; transition: color var(--quick); }
 .notes a:hover { color: var(--colour); }
+.notes time { text-align: right; }
 .notes strong { font-weight: 580; overflow-wrap: anywhere; }
 .notes span { overflow: hidden; color: var(--soft); text-overflow: ellipsis; white-space: nowrap; }
 

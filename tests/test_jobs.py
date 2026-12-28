@@ -131,3 +131,11 @@ def test_the_history_follows_the_application_date(client):
     add(client, company="Contoso")
     client.put("/jobs/1", data={"company": "Contoso", "applied_on": "2020-03-05"})
     assert "<span>Applied</span> <time>5 Mar 2020</time>" in client.get("/jobs/1").text
+
+
+def test_older_rejections_are_folded_away(client):
+    for _ in range(10):
+        add(client, company="Contoso", stage="Rejected")
+    page = client.get("/jobs").text
+    assert "2 older" in page
+    assert page.count("<strong>Contoso</strong>") == 10

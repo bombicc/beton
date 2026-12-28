@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 from sqlmodel import Session, SQLModel
 
-from beton.files import files_dir, new_name, path_of
+from beton.files import delete_file, files_dir, new_name, path_of
 from beton.preferences import (
     Preferences,
     data_dir,
@@ -171,9 +171,12 @@ def replace_journal(
             path.unlink(missing_ok=True)
         raise
     settings.replace(settings_file())
-    old_files = [path_of(Attachment(**row)) for row in old["attachment"]]
-    for path in (*old_files, *get_safety_copies()[:-SAFETY_COPIES_KEPT]):
-        with suppress(OSError):  # the import is done, so a file that stays behind is no problem
+    # The import is done, so a file that stays behind is no problem.
+    for row in old["attachment"]:
+        with suppress(OSError):
+            delete_file(Attachment(**row))
+    for path in get_safety_copies()[:-SAFETY_COPIES_KEPT]:
+        with suppress(OSError):
             path.unlink()
 
 

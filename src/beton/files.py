@@ -53,24 +53,45 @@ def keep_file(database: Session, day: date, upload: UploadFile) -> None:
     files_dir().mkdir(exist_ok=True)
     with path.open("wb") as file:
         shutil.copyfileobj(upload.file, file)
-    if path.suffix in IPHONE_PHOTOS and (photo := make_jpeg(path)):
-        attachment.name, attachment.stored_as = f"{Path(name).stem}.jpg", photo.name
+    if path.suffix in IPHONE_PHOTOS and make_jpeg(path, path.with_suffix(".jpg")):
+        path.unlink()
+        attachment.name, attachment.stored_as = f"{Path(name).stem}.jpg", f"{path.stem}.jpg"
     database.add(attachment)
     database.commit()
 
 
-def make_jpeg(path: Path) -> Path | None:
-    """Replace a photo by a JPEG, with the converter that every Mac has."""
-    photo = path.with_suffix(".jpg")
-    command = ["sips", "-s", "format", "jpeg", path, "--out", photo]
-    if not shutil.which("sips") or subprocess.run(command, capture_output=True).returncode:
-        return None
-    path.unlink()
-    return photo
-
-
 def remove_file(database: Session, attachment: Attachment) -> None:
-    path = path_of(attachment)
     database.delete(attachment)
     database.commit()
-    path.unlink(missing_ok=True)
+    delete_file(attachment)
+
+
+def delete_file(attachment: Attachment) -> None:
+    path_of(attachment).unlink(missing_ok=True)
+    preview_of(attachment).unlink(missing_ok=True)
+
+
+def preview_of(attachment: Attachment) -> Path:
+    return data_dir() / "previews" / f"{Path(attachment.stored_as).stem}.jpg"
+
+
+def get_preview(attachment: Attachment) -> Path:
+    """A small copy, because a page full of large photos is slow. Made when it is first shown."""
+    photo, preview = path_of(attachment), preview_of(attachment)
+    if preview.exists():
+        return preview
+    preview.parent.mkdir(exist_ok=True)
+    return preview if make_jpeg(photo, preview, "-Z", "640") else photo
+
+
+def make_jpeg(photo: Path, jpeg: Path, *options: str) -> bool:
+    """Convert a photo with the tool that every Mac has. Says whether that worked."""
+    if not shutil.which("sips"):
+        return False
+    unfinished = jpeg.with_name(new_name(jpeg.name))
+    command = ["sips", "-s", "format", "jpeg", *options, photo, "--out", unfinished]
+    subprocess.run(command, capture_output=True)
+    if not unfinished.exists():
+        return False
+    unfinished.replace(jpeg)  # in one go, so nobody gets half a picture
+    return True

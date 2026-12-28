@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 
 from beton.database import Database, find
-from beton.files import get_attachments, is_picture, keep_file, path_of, remove_file
+from beton.files import get_attachments, get_preview, is_picture, keep_file, path_of, remove_file
 from beton.tables import Attachment
 from beton.templating import render
 
@@ -32,6 +32,14 @@ def open_file(database: Database, attachment_id: int):
         content_disposition_type="inline" if is_picture(attachment) else "attachment",
         headers={"X-Content-Type-Options": "nosniff"},
     )
+
+
+@router.get("/files/{attachment_id}/preview")
+def show_preview(database: Database, attachment_id: int):
+    attachment = find(database, Attachment, attachment_id)
+    if not is_picture(attachment) or not path_of(attachment).exists():
+        raise HTTPException(status_code=404)
+    return FileResponse(get_preview(attachment), headers={"X-Content-Type-Options": "nosniff"})
 
 
 @router.delete("/files/{attachment_id}")

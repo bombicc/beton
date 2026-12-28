@@ -18,7 +18,7 @@ def upload(client, name, content=b"content"):
 
 
 def test_pictures_are_shown_and_other_files_are_downloaded(client):
-    assert '<img src="/files/1"' in upload(client, "beach.JPG").text
+    assert '<img src="/files/1/preview"' in upload(client, "beach.JPG").text
     upload(client, "page.html", b"<script>alert(1)</script>")
     assert client.get("/files/1").headers["content-disposition"].startswith("inline")
     assert client.get("/files/2").headers["content-disposition"].startswith("attachment")
@@ -123,3 +123,16 @@ def test_iphone_photos_become_pictures(client, tmp_path):
     subprocess.run(["sips", "-s", "format", "heic", icon, "--out", photo], capture_output=True)
     assert 'alt="beach.jpg"' in upload(client, "beach.HEIC", photo.read_bytes()).text
     assert client.get("/files/1").headers["content-type"] == "image/jpeg"
+
+    small, large = client.get("/files/1/preview").content, client.get("/files/1").content
+    assert len(small) < len(large)
+    client.delete("/files/1")
+    assert client.get("/files/1/preview").status_code == 404
+    assert not any((data_dir() / "previews").iterdir())
+
+
+def test_previews_fall_back_to_the_photo(client):
+    upload(client, "broken.jpg", b"not a picture")
+    assert client.get("/files/1/preview").content == b"not a picture"
+    upload(client, "letter.pdf")
+    assert client.get("/files/2/preview").status_code == 404

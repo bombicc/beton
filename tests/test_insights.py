@@ -142,3 +142,9 @@ def test_days_before_a_habit_began_are_not_compared(database):
         database.add(HabitCheck(day=TODAY - timedelta(days=ago), habit="Read"))
     database.commit()
     assert insights.what_goes_with_mood(database) == {}
+
+
+def test_what_makes_no_difference_is_left_out(database):
+    for ago in range(40):
+        rate(database, ago, 8 if ago % 2 else 5, 3)
+    assert insights.what_goes_with_mood(database) == {}
