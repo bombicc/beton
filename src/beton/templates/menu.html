@@ -8,9 +8,11 @@
 {% endfor %}
 {{ item("/insights", "Insights", path == "/insights") }}
 {{ item("/search", "Search", path == "/search") }}
+<button id="add-anything" class="button">Add</button>
 <div class="switches">
   <button id="theme" aria-label="Light Dark, switch the theme"><span>Light</span> <span>Dark</span></button>
   <button id="sleep" aria-label="Sleep, show the start screen">Sleep</button>
 </div>
 {{ item("/settings", "Settings", path.startswith("/settings")) }}
 <button id="more" aria-expanded="false" aria-controls="menu">More</button>
+{% include "quick_add.html" %}

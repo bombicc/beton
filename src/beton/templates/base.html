@@ -19,6 +19,7 @@
   {% include "start.html" %}
   <nav id="menu" aria-label="Main">{% include "menu.html" %}</nav>
   {% block content %}{% endblock %}
-  <p id="save-error" role="alert" hidden>Not saved. Check that Beton is still running, then try again.</p>
+  <p id="added" class="notice" role="status"></p>
+  <p id="save-error" class="notice" role="alert" hidden>Not saved. Check that Beton is still running, then try again.</p>
 </body>
 </html>
