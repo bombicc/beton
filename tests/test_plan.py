@@ -62,4 +62,4 @@ def test_saves_that_overlap_do_not_fail(client):
 
 def test_the_browser_never_shows_an_old_copy(client):
     assert client.get("/").headers["cache-control"] == "no-store"
-    assert "cache-control" not in client.get("/static/app.js").headers
+    assert client.get("/static/app.js").headers["cache-control"] == "no-cache"
