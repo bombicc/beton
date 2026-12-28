@@ -15,6 +15,7 @@ from beton.tables import Application, DayRating, HabitCheck, PlanItem, StageChan
 WEEKS = 12
 GOOD_SLEEP = 7  # hours
 ENOUGH_DAYS = 10  # fewer than this on either side says nothing
+CLEAR_DIFFERENCE = 0.3  # between two averages out of 5
 
 
 @dataclass(frozen=True)
@@ -105,7 +106,10 @@ def job_results(database: Session) -> tuple[list[Bar], int | None]:
 
 
 def what_goes_with_mood(database: Session) -> dict[str, list[list[Bar]]]:
-    """Average mood and energy with and without good sleep and each habit, over 90 days."""
+    """Average mood and energy with and without good sleep and each habit, over 90 days.
+
+    What makes no clear difference is left out, and the biggest difference comes first.
+    """
     start = date.today() - timedelta(days=90)
     ratings = database.exec(select(DayRating).where(DayRating.day >= start)).all()
     checks = database.exec(
@@ -127,14 +131,21 @@ def what_goes_with_mood(database: Session) -> dict[str, list[list[Bar]]]:
 
     comparisons = {}
     for name in ("mood", "energy"):
+        found = []
         scores = {rating.day: getattr(rating, name) for rating in ratings if getattr(rating, name)}
         for (yes, no), days in groups.items():
             with_it = [score for day, score in scores.items() if days.get(day) is True]
             without = [score for day, score in scores.items() if days.get(day) is False]
-            if min(len(with_it), len(without)) >= ENOUGH_DAYS:
+            if min(len(with_it), len(without)) < ENOUGH_DAYS:
+                continue
+            difference = abs(mean(with_it) - mean(without))
+            if difference >= CLEAR_DIFFERENCE:
                 averages = {
                     f"{label}, {len(group)} days": round(float(mean(group)), 1)
                     for label, group in ((yes, with_it), (no, without))
                 }
-                comparisons.setdefault(name.capitalize(), []).append(make_bars(averages, longest=5))
+                found.append((difference, make_bars(averages, longest=5)))
+        if found:
+            found.sort(key=lambda pair: pair[0], reverse=True)
+            comparisons[name.capitalize()] = [bars for _difference, bars in found]
     return comparisons

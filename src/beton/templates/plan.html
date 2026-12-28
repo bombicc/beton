@@ -1,11 +1,11 @@
-{% from "macros.html" import actions, calendar_square, clock, short_date, week_items %}
+{% from "macros.html" import actions, calendar_square, clock, event_links, short_date, week_items %}
 {% import "examples.html" as examples %}
 
 <section id="plan" hx-target="#plan" hx-swap="outerHTML">
   <p class="date"><span>{{ day.day }} {{ month_names[day.month] }}{{ "" if day.year == today().year else " " ~ day.year }}</span> <span>{{ square.label }}</span></p>
   <h2>{{ "Today's plan" if day == today() else "Plan" if day > today() else "What you did" }}</h2>
   {% if events and "jobs" not in preferences.disabled_modules %}
-    <ul class="events">{% for event in events %}<li><a href="/jobs/{{ event.application.id }}">{{ event.text }}</a></li>{% endfor %}</ul>
+    {{ event_links(events) }}
   {% endif %}
   <ul class="rows">
     {% for item in items %}
@@ -14,7 +14,7 @@
         <button id="tick-{{ item.id }}" class="tick" hx-post="/plan/{{ item.id }}/done" aria-pressed="{{ 'true' if item.done else 'false' }}">
           <i id="box-{{ item.id }}"></i>
           <time>{{ clock(item) }}</time>
-          <span>{{ item.title }} {% if rhythm %}<small>{{ rhythm }}</small>{% endif %}</span>
+          <span>{{ item.title }}{% if rhythm %}<small> {{ rhythm }}</small>{% endif %}</span>
         </button>
         {{ actions(item.title, "/plan/%d" % item.id, "Remove “%s” from this day only? To stop it, edit it and choose “Doesn't repeat”." % item.title if rhythm) }}
         <form class="change" hx-put="/plan/{{ item.id }}">
@@ -25,19 +25,21 @@
               {% for value, name in {"never": "Doesn't repeat", "daily": "Every day", "weekdays": "Weekdays", "weekly": "Every " ~ day_names[day.weekday()]}.items() %}<option value="{{ value }}" {{ "selected" if value == rhythm }}>{{ name }}</option>{% endfor %}
             </select>
           {% endif %}
+          {% if rhythm %}<p>A new text or time also changes the days after. A new day moves only this one.</p>{% endif %}
           <button class="quiet">Save</button>
         </form>
       </li>
     {% endfor %}
   </ul>
   {% if preferences.examples and plan_is_unused and day >= today() %}{{ examples.plan() }}{% endif %}
+  {% set looks_back = day < today() or request.headers.get("HX-Current-URL", request.url.path).endswith("/plan") %}{# in the evening review #}
   <form hx-post="/day/{{ day }}/plan">
     <input id="add" class="add" name="text" required autocomplete="off" aria-label="Add to this day"
-           placeholder="{{ 'Add something you did' if day < today() else 'Add something, like 18:00 Call mum' }}">
+           placeholder="{{ 'Add something you did' if looks_back else 'Add something, like 18:00 Call mum' }}">
   </form>
   {% if unfinished %}
     <details id="unfinished" class="suggestions" {{ "open" if step == "tomorrow" }}>
-      <summary>{{ unfinished | length }} unfinished {{ {0: "yesterday", 1: "today"}.get((day - today()).days, "the day before") }}</summary>
+      <summary>{{ unfinished | length }} unfinished {{ "yesterday" if day == today() else "today" }}, pick one to plan it again</summary>
       {% for item in unfinished %}<button hx-post="/day/{{ day }}/plan/again/{{ item.id }}">{{ item.title }}</button>{% endfor %}
     </details>
   {% endif %}

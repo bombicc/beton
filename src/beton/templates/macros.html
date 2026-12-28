@@ -21,6 +21,11 @@
 </button>
 {% endmacro %}
 
+{# Interviews and follow-ups #}
+{% macro event_links(events) %}
+<ul class="events">{% for event in events %}<li><a href="/jobs/{{ event.application.id }}">{{ event.text }}</a></li>{% endfor %}</ul>
+{% endmacro %}
+
 {# What is planned on a day of the week. Drag it to another day to move it. #}
 {% macro week_items(day, items, update=false) %}
 <ul id="items-{{ day }}" {% if update %}hx-swap-oob="true"{% endif %}>

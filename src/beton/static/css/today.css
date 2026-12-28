@@ -46,6 +46,9 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 .week .ahead { border-width: 0 1px; }
 .week .weekday { display: block; font-size: .9375rem; font-weight: 560; }
 .week .square small { position: absolute; clip-path: inset(50%); }
+.week .events { margin: 0; padding-bottom: 0; }
+.week .events li { display: block; }
+.week .events a { margin: 0; }
 .week ul { padding: .55rem var(--gap) .55rem .9rem; font-size: .9375rem; }
 .week ul li { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); padding: .1rem 0; transition: color var(--quick); }
 .week ul li:hover { color: var(--colour); }
@@ -76,6 +79,7 @@ main { min-height: 0; }
 .attach, #focus { color: var(--soft); font-weight: 560; transition: color var(--quick); }
 .attach:hover, #focus:hover { color: var(--ink); }
 
+#files:has(li) { margin-top: .75rem; }
 #files li { position: relative; aspect-ratio: 1; background: var(--level-0); overflow: hidden; }
 #files span { display: block; padding: .6rem .7rem; font-size: .875rem; overflow-wrap: anywhere; }
 #files button { position: absolute; right: 0; bottom: 0; padding: .2rem .5rem; background: var(--ink); color: var(--paper); font-size: .8125rem; opacity: 0; }
@@ -89,6 +93,7 @@ main { min-height: 0; }
 body.focused { grid-template-columns: minmax(0, 1fr); }
 .focused :is(#menu, #calendar, #plan, .attach, .answers, .habits, .ratings, [data-open] .button) { display: none; }
 .focused [data-open] { max-width: 46rem; margin: 0 auto; padding-top: 8vh; }
+.focused .journal h2 { position: sticky; top: 0; z-index: 1; padding: .5rem 0; background: var(--paper); }
 .focused #text { font-size: 1.625rem; line-height: 1.5; }
 
 /* Small squares show their number, the open day says the rest. */
@@ -105,24 +110,26 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Tablets: the calendar and the open day stay side by side */
-@media (max-width: 1050px) {
+@media (max-width: 66em) {
   body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); }
   #menu { grid-column: 1 / -1; }
   .focused main { grid-row: 1 / -1; }
   #calendar { overflow: hidden auto; }
   .week { flex: 1 0 auto; grid-auto-rows: auto; }
   .wall { flex: none; grid-auto-rows: clamp(2.75rem, 11dvh, 7.5rem); }
-  .year { min-height: 22rem; max-height: 36rem; }
+  .year { min-height: 22rem; max-height: 36rem; gap: 1.5rem 1rem; }
+  .year button { font-size: .875rem; }
 }
 
 /* Phones: a small calendar with the open day right below it */
-@media (max-width: 700px) {
+@media (max-width: 44em) {
   body { display: block; height: auto; overflow: auto; }
-  #calendar { padding: 1rem var(--gap) 0; }
+  #calendar { padding: 1rem var(--gap) 1px; }
   #calendar header { gap: 0 1rem; padding: 0 0 .5rem; }
   #calendar h2 { flex-basis: 100%; font-size: 2.25rem; }
   #calendar .tools [aria-pressed="true"], #calendar :is(.wall, .week) ~ .legend { display: none; }
   .wall { grid-auto-rows: 3rem; }
+  .square small { position: absolute; clip-path: inset(50%); }
   .week > li { min-height: 3.5rem; }
   .year { grid-template: none / repeat(3, minmax(0, 1fr)); gap: 1rem; max-height: none; }
   .year span { flex: none; aspect-ratio: 7 / 6; }
@@ -136,6 +143,6 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
 @media (hover: none) {
   .journal h2 { align-items: center; }
   #focus { min-height: 2.75rem; }
-  #files button { padding: .5rem .7rem; opacity: 1; }
+  #files button { min-height: 2.75rem; padding: .5rem .7rem; opacity: 1; }
   .square:not(.today):hover { background: var(--fill); }
 }

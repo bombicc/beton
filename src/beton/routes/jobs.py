@@ -80,6 +80,9 @@ def change_details(
     details.link = complete_link(details.link)
     application.sqlmodel_update(details.model_dump())
     database.add(application)
+    for change in all_changes(database, application):
+        if change.stage == "Applied" and details.applied_on:
+            change.day = details.applied_on
     database.commit()
     return render(request, "job_link.html", job=application)
 

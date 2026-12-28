@@ -31,9 +31,10 @@ def put_into_plan(database: Session, task: Task, day: date) -> None:
 
 def change_task(database: Session, task: Task, title: str, due: date | None) -> None:
     """Correct a task, and the plan item that was made from it."""
+    is_renamed = title != task.title
     task.title, task.due = title, due
     database.add(task)
-    if item := plan_item_of(database, task):
+    if is_renamed and (item := plan_item_of(database, task)):
         corrected = read_plan(title, item.day)
         item.title = corrected.title
         item.start = corrected.start or item.start

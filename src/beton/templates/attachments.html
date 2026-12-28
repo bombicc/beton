@@ -2,7 +2,7 @@
   {% for attachment in attachments %}
     <li>
       <a href="/files/{{ attachment.id }}" {% if is_picture(attachment) %}target="_blank"{% endif %}>
-        {% if is_picture(attachment) %}<img src="/files/{{ attachment.id }}" alt="{{ attachment.name }}" loading="lazy">{% else %}<span>{{ attachment.name }}</span>{% endif %}
+        {% if is_picture(attachment) %}<img src="/files/{{ attachment.id }}/preview" alt="{{ attachment.name }}" loading="lazy">{% else %}<span>{{ attachment.name }}</span>{% endif %}
       </a>
       <button hx-delete="/files/{{ attachment.id }}" hx-target="#files" hx-swap="outerHTML" hx-confirm="Remove {{ attachment.name }}? This can't be undone." aria-label="Remove {{ attachment.name }}">Remove</button>
     </li>

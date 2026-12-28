@@ -92,14 +92,17 @@ def today_or_first(days: list[date]) -> date:
 
 CLOCK = r"((?:[01]?\d|2[0-3])[:.][0-5]\d(?:\s*[ap]m)?|(?:1[0-2]|0?[1-9])\s*[ap]m)"
 PLAN_TEXT = re.compile(
-    rf"^(?:{CLOCK}(?:\s*(?:[-–]|to)\s*{CLOCK})?,?\s+)?(.+)$",  # noqa: RUF001
+    rf"^(?:(?:at\s+)?{CLOCK}(?:\s*(?:[-–]|to)\s*{CLOCK})?,?\s+)?(.+)$",  # noqa: RUF001
     re.IGNORECASE,
+)
+SHARED_HALF = re.compile(
+    r"^(\d{1,2})(\s*(?:-|to)\s*(\d{1,2})(?:[:.]\d\d)?\s*([ap]m)\b)", re.IGNORECASE
 )
 
 
 def read_plan(text: str, day: date) -> PlanItem | None:
-    """Read text such as "Gym", "18:00 Gym", "6pm Gym" or "18:00-19:30 Gym"."""
-    match = PLAN_TEXT.match(text.strip())
+    """Read text such as "Gym", "18:00 Gym", "6pm Gym", "6-7pm Gym" or "18:00-19:30 Gym"."""
+    match = PLAN_TEXT.match(write_both_halves(text.strip()))
     if not match:
         return None
     start, end, title = match.groups()
@@ -109,6 +112,14 @@ def read_plan(text: str, day: date) -> PlanItem | None:
         start=read_clock(start) if start else None,
         end=read_clock(end) if end else None,
     )
+
+
+def write_both_halves(text: str) -> str:
+    """Turn "6-7pm" into "6pm-7pm"."""
+    match = SHARED_HALF.match(text)
+    if not match or int(match[1]) >= int(match[3]):
+        return text
+    return SHARED_HALF.sub(r"\1\4\2", text)
 
 
 def read_clock(text: str) -> time:

@@ -44,7 +44,7 @@ class Progress:
 
     @property
     def percent(self) -> int:
-        return min(100, round(100 * self.count / self.goal.target))
+        return min(100, 100 * self.count // self.goal.target)
 
 
 def available_measures() -> dict[str, Measure]:

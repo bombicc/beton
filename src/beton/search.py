@@ -3,8 +3,9 @@
 from dataclasses import dataclass
 from datetime import date
 
-from sqlmodel import Session, or_, select
+from sqlmodel import Session, func, or_, select
 
+from beton.database import plain
 from beton.preferences import load_preferences
 from beton.tables import (
     Application,
@@ -30,14 +31,14 @@ class Result:
 
 
 def search(database: Session, words: str) -> list[Result]:
-    """The newest matches first, then the ones without a date."""
+    """The newest matches first, then those of coming days and without a date."""
     disabled = load_preferences().disabled_modules
 
     def matches(table, *columns):
         """Rows that contain every word, in any order and in any of the columns."""
         for_each_word = (
-            or_(*(column.icontains(word, autoescape=True) for column in columns))
-            for word in words.split()
+            or_(*(func.plain(column).contains(word, autoescape=True) for column in columns))
+            for word in plain(words).split()
         )
         return database.exec(select(table).where(*for_each_word))
 
@@ -83,7 +84,11 @@ def search(database: Session, words: str) -> list[Result]:
             Result("Note", describe(note, words), f"/notes/{note.id}", note.changed.date())
             for note in matches(Note, Note.title, Note.text)
         ]
-    results.sort(key=lambda result: result.day or date.min, reverse=True)
+    today = date.today()
+    results.sort(
+        key=lambda result: (result.day is not None and result.day <= today, result.day or date.min),
+        reverse=True,
+    )
     return results[:MOST_RESULTS]
 
 
@@ -93,6 +98,6 @@ def describe(note: Note, words: str) -> str:
 
 def snippet(text: str, words: str) -> str:
     """The first match with a little text around it."""
-    position = min(max(text.lower().find(word.lower()), 0) for word in words.split())
+    position = min(max(plain(text).find(word), 0) for word in plain(words).split())
     start, end = max(position - CONTEXT, 0), position + len(words) + CONTEXT
     return ("…" if start else "") + text[start:end].strip() + ("…" if end < len(text) else "")

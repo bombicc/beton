@@ -3,9 +3,9 @@
 #results a { flex: 1; display: grid; grid-template-columns: 6rem 1fr auto; gap: 1rem; padding: .7rem 0; text-decoration: none; transition: color var(--quick); }
 #results a:hover { color: var(--colour); }
 #results span { overflow-wrap: anywhere; }
-#results p { padding: .7rem 0; }
+#results p { padding: .7rem 0; overflow-wrap: anywhere; }
 
-@media (max-width: 700px) {
+@media (max-width: 44em) {
   #results a { grid-template-columns: 1fr auto; gap: 0 1rem; }
   #results span { grid-area: 2 / 1 / auto / -1; }
 }

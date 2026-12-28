@@ -21,13 +21,13 @@
       {% include "goals.html" %}
       <form class="new-goal" hx-post="/insights/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.elements.title.value = ''">
         <select name="measure" aria-label="What to count" autocomplete="off"
-                onchange="const own = this.value === 'own'; this.form.elements.title.disabled = !own; this.form.elements.target.disabled = own">
+                onchange="const own = this.value === 'own', { title, target, period } = this.form.elements; title.disabled = !own; target.disabled = own; period.lastElementChild.disabled = !own; if (!own &amp;&amp; period.value === 'once') period.value = 'week'">
           {% for id, measure in measures.items() %}<option value="{{ id }}">{{ measure.name }}</option>{% endfor %}
           <option value="own">My own goal</option>
         </select>
         <input class="add number" type="number" name="target" min="1" max="9999" value="5" required aria-label="How many">
         <input class="add title" name="title" autocomplete="off" placeholder="What do you want to reach?" required disabled aria-label="Your goal">
-        <select name="period" aria-label="How often">{% for period, label in periods.items() %}<option value="{{ period }}">{{ label }}</option>{% endfor %}</select>
+        <select name="period" aria-label="How often">{% for period, label in periods.items() %}<option value="{{ period }}" {{ "disabled" if period == "once" }}>{{ label }}</option>{% endfor %}</select>
         <button class="button">Add</button>
       </form>
     </div>
@@ -65,7 +65,7 @@
 
   {% if comparisons and "habits" not in preferences.disabled_modules %}
     <section>
-      <header><h2>What goes with a good day</h2><p>Average rating out of 5 over the last 90 days. It shows what happened together, not what caused it.</p></header>
+      <header><h2>What goes with a good day</h2><p>Average rating out of 5 over the last 90 days. It shows what happened together, not what caused it. Habits without a clear difference are left out.</p></header>
       <div>
         {% for name, pairs in comparisons.items() %}
           <h3>{{ name }}</h3>

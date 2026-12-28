@@ -1,4 +1,4 @@
-{% from "macros.html" import calendar_header, calendar_square, short_date, week_items %}
+{% from "macros.html" import calendar_header, calendar_square, event_links, short_date, week_items %}
 {% set first, last = week[0][0].day, week[6][0].day %}
 {% if first.month == last.month %}
   {% set title = "%d to %d %s" % (first.day, last.day, month_names[last.month]) ~ ("" if last.year == today().year else " %d" % last.year) %}
@@ -10,7 +10,12 @@
 {{ calendar_header(title, "Week", "week/%s" % back, "week/%s" % next, near) }}
 <ol class="week">
   {% for square, items in week %}
-    <li data-day="{{ square.day }}">{{ calendar_square(square) }}{{ week_items(square.day, items) }}</li>
+    <li data-day="{{ square.day }}">{{ calendar_square(square) }}
+      <div>
+        {% if events[square.day] and "jobs" not in preferences.disabled_modules %}{{ event_links(events[square.day]) }}{% endif %}
+        {{ week_items(square.day, items) }}
+      </div>
+    </li>
   {% endfor %}
 </ol>
 {% include "legend.html" %}

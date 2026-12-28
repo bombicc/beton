@@ -10,11 +10,16 @@ from pathlib import Path
 from typing import IO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
-from pydantic import ValidationError
 from sqlmodel import Session, SQLModel
 
-from beton.files import files_dir, new_name, path_of
-from beton.preferences import Preferences, data_dir, load_preferences, settings_file
+from beton.files import delete_file, files_dir, new_name, path_of
+from beton.preferences import (
+    Preferences,
+    data_dir,
+    load_preferences,
+    read_preferences,
+    settings_file,
+)
 from beton.tables import Attachment
 
 SAFETY_COPIES_KEPT = 5
@@ -62,7 +67,11 @@ def import_export(database: Session, upload: IO[bytes], skip_missing: bool = Fal
             folder = journal.removesuffix("journal.json")
             tables = read_rows(read_text(archive, journal))
             files = match_files(archive, folder, tables, skip_missing)
-            preferences = read_preferences(archive, f"{folder}settings.json")
+            settings = f"{folder}settings.json"
+            if settings in archive.namelist():
+                preferences = read_preferences(read_text(archive, settings))
+            else:  # the first exports had none
+                preferences = load_preferences()
             replace_journal(database, archive, tables, files, preferences)
     except CannotImport:
         raise
@@ -126,19 +135,6 @@ def match_files(
     return files
 
 
-def read_preferences(archive: ZipFile, name: str) -> Preferences:
-    """The exported settings, with the default for any that are not valid."""
-    if name not in archive.namelist():  # the first exports had none
-        return load_preferences()
-    try:
-        values = json.loads(read_text(archive, name))
-        return Preferences.model_validate(values)
-    except ValidationError as error:
-        wrong = {problem["loc"][0] for problem in error.errors() if problem["loc"]}
-        valid = {key: value for key, value in dict(values).items() if key not in wrong}
-        return Preferences.model_validate(valid)
-
-
 def replace_journal(
     database: Session,
     archive: ZipFile,
@@ -175,9 +171,12 @@ def replace_journal(
             path.unlink(missing_ok=True)
         raise
     settings.replace(settings_file())
-    old_files = [path_of(Attachment(**row)) for row in old["attachment"]]
-    for path in (*old_files, *get_safety_copies()[:-SAFETY_COPIES_KEPT]):
-        with suppress(OSError):  # the import is done, so a file that stays behind is no problem
+    # The import is done, so a file that stays behind is no problem.
+    for row in old["attachment"]:
+        with suppress(OSError):
+            delete_file(Attachment(**row))
+    for path in get_safety_copies()[:-SAFETY_COPIES_KEPT]:
+        with suppress(OSError):
             path.unlink()
 
 

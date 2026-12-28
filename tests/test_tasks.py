@@ -98,3 +98,12 @@ def test_the_summary_follows_the_list(client):
     assert "<b>1</b> open, 1 overdue</h1>" in client.post("/tasks", data=late).text
     assert "<b>2</b> open, 1 overdue</h1>" in client.post("/tasks", data={"title": "Someday"}).text
     assert "<b>1</b> open</h1>" in client.post("/tasks/1/done").text
+
+
+def test_renaming_in_the_plan_renames_the_task(client):
+    client.post("/tasks", data={"title": "9:00 Dentist"})
+    client.post("/tasks/1/today")
+    client.put("/plan/1", data={"text": "11:15 Doctor"})
+    assert "Doctor" in client.get("/tasks").text
+    client.put("/tasks/1", data={"title": "Doctor", "due": "2030-01-01"})
+    assert 'value="11:15 Doctor"' in client.get("/").text

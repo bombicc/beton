@@ -10,7 +10,7 @@ output { width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
 [type="range"]::-webkit-slider-thumb { appearance: none; width: 4px; height: 1.1rem; background: var(--ink); }
 [type="range"]::-moz-range-thumb { width: 4px; height: 1.1rem; border: 0; border-radius: 0; background: var(--ink); }
 
-@media (max-width: 700px) {
+@media (max-width: 44em) {
   .new-resource { flex-wrap: wrap; gap: 0 1rem; }
   .new-resource [name="link"] { flex: 1; }
   #topics header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }

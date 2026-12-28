@@ -11,4 +11,4 @@ def complete_link(link: str) -> str:
 
 def is_web_link(link: str) -> bool:
     """Only these may be opened. Others, such as "javascript:", could run code."""
-    return link.startswith(("https://", "http://"))
+    return link.lower().startswith(("https://", "http://"))
