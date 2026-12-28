@@ -92,6 +92,19 @@ document.addEventListener("click", ({ target }) => {
   htmx.ajax("POST", "/settings/appearance", { swap: "none", values: { theme } });
 });
 
+// Menu on a phone: "More" opens all of it
+
+function toggleMenu() {
+  const isOpen = find("#menu").classList.toggle("open");
+  find("#more").textContent = isOpen ? "Close" : "More";
+  find("#more").ariaExpanded = isOpen;
+}
+
+document.addEventListener("click", ({ target }) => {
+  if (target.id === "more" || target.closest(".open :is(a, #sleep)")) toggleMenu();
+});
+document.addEventListener("keydown", ({ key }) => { if (key === "Escape" && find("#menu.open")) toggleMenu(); });
+
 // Evening review: "Next" also adds what is still in the text field.
 
 document.addEventListener("click", (event) => {
@@ -171,9 +184,9 @@ if (calendar) {
   markOpenDay();
   document.addEventListener("htmx:afterSettle", markOpenDay);
 
-  // In a narrow window the day is below the calendar.
+  // On a phone the day is below the calendar, so make sure you see it.
   document.addEventListener("htmx:afterSettle", ({ detail }) => {
-    if (detail.target.id === "day" && matchMedia("(max-width: 1050px)").matches) detail.target.scrollIntoView();
+    if (detail.target.id === "day") find("#day h1").scrollIntoView({ block: "nearest" });
   });
 
   document.addEventListener("click", ({ target }) => { if (target.id === "focus") toggleFocus(); });

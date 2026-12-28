@@ -4,4 +4,12 @@ details { padding-top: .9rem; border-top: 2px solid var(--ink); }
 summary { font-size: 1.125rem; font-weight: 640; letter-spacing: -.02em; cursor: pointer; }
 details .rows { margin-left: calc(var(--label) + 2rem); }
 
-@media (max-width: 700px) { details .rows { margin-left: 0; } }
+@media (max-width: 700px) {
+  .new-task { flex-wrap: wrap; justify-content: space-between; gap: .75rem 1rem; }
+  details .rows { margin-left: 0; }
+  .rows li { flex-wrap: wrap; row-gap: 0; }
+  .rows li > .actions { margin-left: auto; }
+  .rows .tick { flex-basis: 100%; padding-bottom: 0; }
+  .rows li:not(.editing) { padding-left: 1.85rem; }
+  .rows li:not(.editing) .tick { margin-left: -1.85rem; }
+}

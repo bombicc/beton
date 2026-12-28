@@ -2,7 +2,7 @@
 <html lang="en" data-theme="{{ preferences.theme }}" data-colour="{{ preferences.colour }}" data-start="{{ preferences.start | lower }}" data-idle="{{ preferences.idle }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   {# Don't let htmx keep copies of journal pages in the browser's storage. #}
   <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true, "reportValidityOfForms": true}'>
   <title>{% block title %}Today{% endblock %} · Beton</title>

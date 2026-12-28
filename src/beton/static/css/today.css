@@ -3,9 +3,9 @@
 body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); height: 100dvh; overflow: hidden; }
 
 /* Calendar */
-#calendar { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--gap) 0 0 var(--gap); }
-#calendar header { display: flex; align-items: end; gap: 1.5rem; padding: 0 var(--gap) 1rem 0; }
-#calendar h2 { flex: 1; }
+#calendar { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--gap) 0 0 var(--gap); }
+#calendar header { display: flex; flex-wrap: wrap; align-items: end; gap: 0 1.5rem; padding: 0 var(--gap) 1rem 0; }
+#calendar h2 { flex: 1 0 auto; }
 .tools { display: flex; gap: 1.25rem; font-weight: 560; }
 .tools button { padding: .25rem 0; border-bottom: 2px solid transparent; color: var(--soft); transition: color var(--quick); }
 .tools button:is(:hover, [aria-pressed="true"]) { color: var(--ink); }
@@ -81,13 +81,43 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
 .focused [data-open] { max-width: 46rem; margin: 0 auto; padding-top: 8vh; }
 .focused #text { font-size: 1.625rem; line-height: 1.5; }
 
-@media (max-width: 1050px) {
-  body { height: auto; overflow: auto; }
-  #calendar { height: 80vh; padding-right: var(--gap); }
-}
-@media (max-width: 700px) { #calendar header { flex-wrap: wrap; } }
-@media (max-width: 480px) {
+/* Small squares show their number, the open day says the rest. */
+@container (max-width: 30rem) {
   .square { padding: .4rem; }
   .square b { font-size: 1.125rem; }
   .square small { position: absolute; clip-path: inset(50%); }
+}
+
+/* Tablets: the calendar and the open day stay side by side */
+@media (max-width: 1050px) {
+  body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); }
+  #menu { grid-column: 1 / -1; }
+  .focused main { grid-row: 1 / -1; }
+  #calendar { overflow: hidden auto; }
+  .wall { flex: none; grid-auto-rows: clamp(2.75rem, 11dvh, 7.5rem); }
+  .year { min-height: 22rem; max-height: 36rem; }
+}
+
+/* Phones: a small calendar with the open day right below it */
+@media (max-width: 700px) {
+  body { display: block; height: auto; overflow: auto; }
+  #calendar { padding: 1rem var(--gap) 0; }
+  #calendar header { gap: 0 1rem; padding: 0 0 .5rem; }
+  #calendar h2 { font-size: 2.25rem; }
+  #calendar .tools [aria-pressed="true"], #calendar .wall ~ .legend { display: none; }
+  .wall { grid-auto-rows: 3rem; }
+  .year { grid-template: none / repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .year span { flex: none; aspect-ratio: 7 / 6; }
+  #day { height: auto; }
+  #day h1 { scroll-margin: 1.5rem 0 24rem; }
+  .focused { padding-bottom: 0; }
+  .focused [data-open] { min-height: 100dvh; padding-top: var(--gap); }
+  .focused #text { font-size: 1.375rem; }
+}
+
+@media (hover: none) {
+  .journal h2 { align-items: center; }
+  #focus { min-height: 2.75rem; }
+  #files button { padding: .5rem .7rem; opacity: 1; }
+  .square:not(.today):hover { background: var(--fill); }
 }

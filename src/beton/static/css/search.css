@@ -4,3 +4,8 @@
 #results a:hover { color: var(--colour); }
 #results span { overflow-wrap: anywhere; }
 #results p { padding: .7rem 0; }
+
+@media (max-width: 700px) {
+  #results a { grid-template-columns: 1fr auto; gap: 0 1rem; }
+  #results span { grid-area: 2 / 1 / auto / -1; }
+}

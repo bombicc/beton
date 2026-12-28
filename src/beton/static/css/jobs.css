@@ -32,3 +32,15 @@ select { padding: .6rem 0; cursor: pointer; }
 .page:not(.wide) section { margin-top: 2rem; }
 
 @media (max-width: 1050px) { #board { overflow-x: auto; } }
+
+/* Phones: the stages go below each other, so nothing is off the screen */
+@media (max-width: 700px) {
+  .new-job { grid-template-columns: 1fr auto; gap: .75rem 1rem; }
+  .new-job .add { grid-column: 1 / -1; }
+  #board { display: block; border: 0; }
+  .stage { min-height: 0; padding: .9rem 0 1.25rem; border: 0; border-top: 2px solid var(--ink); }
+  .stage:first-child { border-top: 2px solid var(--ink); }
+  .stage h2 { font-size: 1.125rem; }
+  .stage h2:last-child { padding: 0; }
+}
+@media (hover: none) { .details :is(input, textarea) { padding: .6rem 0; } }
