@@ -60,7 +60,7 @@ label.option:hover [role="switch"]:not(:checked) { background: var(--level-1); }
 .import:not(.htmx-request) span, .import.htmx-request div { display: none; }
 .import div button { margin-top: .4rem; font-weight: 560; }
 
-@media (max-width: 66em) { .jump { position: static; } }
+@media (max-width: 66em) { .jump { position: static; flex-wrap: wrap; row-gap: .25rem; } }
 @media (min-width: 66.01em) { .page:not(.welcome) section > header { position: sticky; top: 3.75rem; align-self: start; } }
 @media (max-width: 44em) {
   .options { margin-top: 0; }

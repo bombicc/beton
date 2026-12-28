@@ -178,7 +178,7 @@ document.addEventListener("click", ({ target }) => {
   page.dataset.theme = theme;
   const choice = find(`main [name="theme"][value="${theme}"]`);
   if (choice) choice.checked = true;
-  htmx.ajax("POST", "/settings/appearance", { swap: "none", values: { theme } });
+  htmx.ajax("POST", "/settings/choices", { swap: "none", values: { theme } });
 });
 
 // Menu on a phone: "More" opens all of it
