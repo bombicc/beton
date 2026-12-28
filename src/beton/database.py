@@ -3,6 +3,7 @@
 import sqlite3
 import unicodedata
 from collections.abc import Iterator
+from contextlib import closing
 from datetime import date
 from functools import cache
 from pathlib import Path
@@ -43,7 +44,7 @@ def back_up(folder: Path) -> None:
     if not database.exists() or copy.exists():
         return
     copy.parent.mkdir(exist_ok=True)
-    with sqlite3.connect(database) as source, sqlite3.connect(copy) as target:
+    with closing(sqlite3.connect(database)) as source, closing(sqlite3.connect(copy)) as target:
         source.backup(target)
     for old in sorted(copy.parent.glob("*.db"))[:-BACKUPS_KEPT]:
         old.unlink()
