@@ -30,6 +30,9 @@
 #start strong { font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 680; line-height: .95; letter-spacing: -.055em; }
 #start span { margin-top: .6rem; font-size: 1.375rem; font-weight: 600; letter-spacing: -.025em; }
 #start time { margin-left: -.035em; font-size: min(26vw, 60vh); font-weight: 680; line-height: 1; letter-spacing: -.045em; }
-#start button { position: absolute; top: var(--gap); right: var(--gap); font-weight: 600; }
+#start button { position: absolute; top: var(--gap); right: var(--gap); font-weight: 600; text-shadow: inherit; }
 
-@media (max-width: 1050px) { #start { padding-left: var(--gap); } }
+@media (max-width: 1050px) {
+  #start { padding-left: var(--gap); }
+  #start button { position: static; order: -1; align-self: start; margin-bottom: 1rem; }  /* the menu is up there */
+}
