@@ -37,6 +37,7 @@
 
   --cut: cubic-bezier(.76, 0, .18, 1);
   --quick: .15s;
+  --slow: .9s;
 }
 
 [data-theme="light"] { color-scheme: light; }
@@ -45,4 +46,4 @@
 [data-colour="rust"] { --colour: light-dark(#b93613, #cf4720); }
 [data-colour="moss"] { --colour: light-dark(#3a6630, #4c813f); }
 
-@media (prefers-reduced-motion: reduce) { :root { --quick: 0s; } }
+@media (prefers-reduced-motion: reduce) { :root { --quick: 0s; --slow: 0s; } }
