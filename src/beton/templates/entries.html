@@ -1,13 +1,14 @@
 {# A list of short texts from the preferences. `name` is "habits" or "questions". #}
 {% set kind = name | trim("s") %}
-<div id="{{ name }}" hx-target="this" hx-swap="outerHTML" hx-sync="this:queue all">
-  <form hx-put="/settings/{{ name }}" hx-trigger="change, submit" hx-swap="none">
+<div id="{{ name }}" hx-target="this" hx-swap="outerHTML" hx-sync="closest main:queue all">
+  <form hx-put="/settings/{{ name }}" hx-trigger="change, submit, moved" hx-swap="none">
     <ul class="rows">
       {% for entry in preferences[name] %}
         <li>
           <input class="add" name="entry" value="{{ entry }}" autocomplete="off" aria-label="{{ kind | capitalize }} {{ loop.index }}">
+          <button type="button" class="quiet up" aria-label="Move {{ entry }} up">Up</button>
           <button type="button" class="quiet" hx-put="/settings/{{ name }}" hx-target="#{{ name }}" hx-swap="outerHTML"
-                  onclick="this.previousElementSibling.value = ''" aria-label="Remove {{ entry }}">Remove</button>
+                  onclick="this.closest('li').querySelector('input').value = ''" aria-label="Remove {{ entry }}">Remove</button>
         </li>
       {% endfor %}
     </ul>

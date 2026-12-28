@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from beton.app import app
+from beton.modules import MODULES
 from beton.preferences import Preferences, save_preferences
 
 ORIGIN = "http://localhost"
@@ -18,3 +19,11 @@ def new_client(tmp_path, monkeypatch):
 def client(new_client):
     save_preferences(Preferences())
     return new_client
+
+
+def use_modules(client, without="", **options):
+    """Switch every module on, except one."""
+    order = [module.id for module in MODULES]
+    enabled = [each for each in order if each != without]
+    data = {"order": order, "enabled": enabled}
+    return client.post("/settings/modules", data=data, **options)

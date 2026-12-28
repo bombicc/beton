@@ -13,7 +13,6 @@ from beton.preferences import load_preferences
 from beton.tables import Application, DayRating, HabitCheck, PlanItem, StageChange
 
 WEEKS = 12
-GOOD_SLEEP = 7  # hours
 ENOUGH_DAYS = 10  # fewer than this on either side says nothing
 CLEAR_DIFFERENCE = 0.3  # between two averages out of 5
 
@@ -116,12 +115,13 @@ def what_goes_with_mood(database: Session) -> dict[str, list[list[Bar]]]:
         select(HabitCheck.day, HabitCheck.habit).where(HabitCheck.day >= start)
     ).all()
 
-    groups = {
-        ("7 hours of sleep or more", "Less than 7 hours"): {
-            rating.day: rating.sleep >= GOOD_SLEEP for rating in ratings if rating.sleep is not None
+    preferences = load_preferences()
+    enough, groups = preferences.good_sleep, {}
+    if preferences.sleep:
+        groups[f"{enough} hours of sleep or more", f"Less than {enough} hours"] = {
+            rating.day: rating.sleep >= enough for rating in ratings if rating.sleep is not None
         }
-    }
-    for habit in load_preferences().habits:
+    for habit in preferences.habits:
         done_on = {day for day, name in checks if name == habit}
         groups[f"With “{habit}”", f"Without “{habit}”"] = {
             rating.day: rating.day in done_on
@@ -130,7 +130,7 @@ def what_goes_with_mood(database: Session) -> dict[str, list[list[Bar]]]:
         }
 
     comparisons = {}
-    for name in ("mood", "energy"):
+    for name in [name for name in preferences.ratings if name != "sleep"]:
         found = []
         scores = {rating.day: getattr(rating, name) for rating in ratings if getattr(rating, name)}
         for (yes, no), days in groups.items():

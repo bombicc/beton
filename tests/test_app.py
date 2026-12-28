@@ -1,6 +1,7 @@
 from datetime import date, time, timedelta
 
 import pytest
+from conftest import use_modules
 
 from beton.calendar import Square, read_plan
 from beton.database import back_up
@@ -57,19 +58,19 @@ def test_habits_can_be_changed_and_ticked(client):
 
 
 def test_module_can_be_switched_off_and_on(client):
-    assert "/habits" not in client.post("/settings/modules/habits").text
+    assert "/habits" not in use_modules(client, without="habits").text
     assert client.get("/habits").status_code == 404
     assert 'name="habit"' not in client.get("/").text
 
-    menu = client.post("/settings/modules/habits", data={"enabled": "true"}).text
+    menu = use_modules(client).text
     assert "/habits" in menu
     assert client.get("/habits").status_code == 200
 
 
 def test_appearance_is_saved_without_touching_modules(client):
-    client.post("/settings/modules/jobs")
+    use_modules(client, without="jobs")
     choice = {"theme": "dark", "colour": "rust"}
-    assert client.post("/settings/appearance", data=choice).status_code == 204
+    assert client.post("/settings/choices", data=choice).status_code == 204
 
     page = client.get("/settings").text
     assert 'data-theme="dark" data-colour="rust"' in page
@@ -77,33 +78,33 @@ def test_appearance_is_saved_without_touching_modules(client):
 
 
 def test_switching_the_theme_keeps_the_colour(client):
-    client.post("/settings/appearance", data={"theme": "light", "colour": "moss"})
-    client.post("/settings/appearance", data={"theme": "dark"})
+    client.post("/settings/choices", data={"theme": "light", "colour": "moss"})
+    client.post("/settings/choices", data={"theme": "dark"})
     assert 'data-theme="dark" data-colour="moss"' in client.get("/").text
 
 
 def test_the_start_screen_can_be_switched_off(client):
     assert 'data-start="true"' in client.get("/").text
-    client.post("/settings/appearance", data={"start": ["false", "true"]})
+    client.post("/settings/choices", data={"start": ["false", "true"]})
     assert 'data-start="true"' in client.get("/").text
-    client.post("/settings/appearance", data={"start": "false"})
+    client.post("/settings/choices", data={"start": "false"})
     assert 'data-start="false"' in client.get("/").text
 
 
 def test_the_time_until_sleep_can_be_changed(client):
     assert 'data-idle="5"' in client.get("/").text
-    client.post("/settings/appearance", data={"idle": "15"})
+    client.post("/settings/choices", data={"idle": "15"})
     assert 'data-idle="15"' in client.get("/").text
-    assert client.post("/settings/appearance", data={"idle": "-1"}).status_code == 422
+    assert client.post("/settings/choices", data={"idle": "-1"}).status_code == 422
 
 
 def test_invalid_appearance_is_rejected(client):
-    assert client.post("/settings/appearance", data={"theme": "pink"}).status_code == 422
+    assert client.post("/settings/choices", data={"theme": "pink"}).status_code == 422
 
 
 @pytest.mark.parametrize("headers", [{"origin": "https://evil.example"}, {"host": "evil.example"}])
 def test_other_websites_cannot_change_anything(client, headers):
-    response = client.post("/settings/modules/jobs", headers=headers)
+    response = use_modules(client, without="jobs", headers=headers)
     assert response.status_code in (400, 403)
     assert client.get("/jobs").status_code == 200
 
@@ -148,7 +149,7 @@ def test_backups_are_made_once_a_day_and_old_ones_removed(tmp_path):
 
 def test_quick_add_leaves_out_modules_that_are_off(client):
     assert 'value="task"' in client.get("/insights").text
-    client.post("/settings/modules/tasks")
+    use_modules(client, without="tasks")
     assert 'value="task"' not in client.get("/insights").text
 
 
@@ -160,7 +161,7 @@ def test_damaged_settings_do_not_lock_you_out(client, text):
 
 def test_a_typing_mistake_in_the_settings_file_loses_nothing(client):
     settings_file().write_text('{"habits": ["Swim"],}')
-    client.post("/settings/appearance", data={"theme": "dark"})
+    client.post("/settings/choices", data={"theme": "dark"})
     assert "Swim" in settings_file().with_suffix(".broken.json").read_text()
 
 

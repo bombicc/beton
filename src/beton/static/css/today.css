@@ -50,6 +50,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 .week .events a { margin: 0; }
 .week ul { padding: .55rem var(--gap) .55rem .9rem; font-size: .9375rem; }
 .week ul li { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); padding: .1rem 0; transition: color var(--quick); }
+[data-clock="12"] .week ul li { grid-template-columns: 7.5rem minmax(0, 1fr); }
 .week ul li:hover { color: var(--colour-text); }
 .week time { color: var(--soft); font-variant-numeric: tabular-nums; }
 .week ul span { overflow-wrap: anywhere; }
@@ -103,7 +104,7 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   .week .square { flex-direction: column-reverse; justify-content: flex-end; align-items: start; gap: .15rem; padding: .5rem; }
   .week .weekday { font-size: .8125rem; }
   .week ul { padding: .4rem 0 .4rem .75rem; }
-  .week ul li { display: block; }
+  .week ul li, [data-clock="12"] .week ul li { display: block; }
   .week time:not(:empty) { margin-right: .35rem; }
 }
 

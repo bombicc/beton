@@ -4,6 +4,7 @@ from io import BytesIO
 from urllib.parse import quote
 from zipfile import ZipFile
 
+from conftest import use_modules
 from PIL import ExifTags, Image
 
 from beton.preferences import data_dir
@@ -67,7 +68,7 @@ def test_photos_skip_missing_files(client):
 
 
 def test_days_keep_their_photos_without_the_photos_page(client):
-    client.post("/settings/modules/photos")
+    use_modules(client, without="photos")
     assert client.get("/photos").status_code == 404
     assert "beach.jpg" in upload(client, "beach.jpg").text
 
@@ -95,7 +96,7 @@ def test_search_says_when_there_is_more(client):
 
 def test_search_skips_hidden_modules(client):
     client.post("/tasks", data={"title": "River"})
-    client.post("/settings/modules/tasks", data={})
+    use_modules(client, without="tasks")
     assert "Nothing found" in client.post("/search", data={"words": "river"}).text
 
 

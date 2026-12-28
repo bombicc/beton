@@ -4,22 +4,16 @@ from datetime import date, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, Request, Response
+from fastapi.responses import RedirectResponse
 from sqlmodel import select
 
 from beton.database import Database, save_row
-from beton.preferences import load_preferences
+from beton.review import TITLES, available_steps
 from beton.routes.today import get_habits, get_plan
 from beton.tables import ReviewAnswer
 from beton.templating import render
 
 router = APIRouter(prefix="/review")
-
-TITLES = {
-    "plan": "What did you do?",
-    "habits": "How was it?",
-    "questions": "Look back",
-    "tomorrow": "What's next?",
-}
 
 
 @router.get("/{day}/{step}")
@@ -30,8 +24,9 @@ def review(
     step: Literal["plan", "habits", "questions", "tomorrow"],
 ):
     steps = available_steps(day)
-    position = steps.index(step) if step in steps else 0
-    step = steps[position]
+    if step not in steps:
+        return RedirectResponse(f"/review/{day}/{steps[0]}" if steps else f"/day/{day}")
+    position = steps.index(step)
     if step == "habits":
         context = {"day": day} | get_habits(database, day)
     elif step == "questions":
@@ -61,19 +56,6 @@ def write_answer(
 ):
     save_row(database, ReviewAnswer(day=day, question=question, text=text))
     return Response(status_code=204)
-
-
-def available_steps(day: date) -> list[str]:
-    """Leave out steps that would be empty, or that plan a day in the past."""
-    preferences = load_preferences()
-    skipped = set()
-    if "habits" in preferences.disabled_modules:
-        skipped.add("habits")
-    if day + timedelta(days=1) < date.today():
-        skipped.add("tomorrow")
-    if not preferences.questions:
-        skipped.add("questions")
-    return [step for step in TITLES if step not in skipped]
 
 
 def get_answers(database: Database, day: date) -> dict[str, str]:

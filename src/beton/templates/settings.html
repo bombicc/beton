@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "controls.html" import choice, options, switch with context %}
 
 {% block title %}Settings{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/settings.css">{% endblock %}
@@ -6,46 +7,111 @@
 {% block content %}
 <main class="page">
   <h1 id="summary">Every change is saved right away</h1>
+  <nav class="jump" aria-label="On this page">
+    <a href="#modules">Modules</a>
+    <a href="#look">Look</a>
+    <a href="#your-day">Your day</a>
+    <a href="#your-habits" class="with-habits">Habits</a>
+    <a href="#review">Evening review</a>
+    <a href="#start-screen">Start screen</a>
+    <a href="#data">Your data</a>
+    <a href="#keyboard" class="keyboard">Keyboard</a>
+  </nav>
 
-  <section>
+  <section id="modules">
     <header>
       <h2>Modules</h2>
-      <p>Switch off what you don't use. Anything you saved in it is kept.</p>
+      <p>Switch off what you don't use. Anything you saved in it is kept. On a phone, the first two are always in reach.</p>
     </header>
     {% include "choose_modules.html" %}
   </section>
 
-  <section>
-    <header><h2>Look and feel</h2></header>
-    {% include "choose_appearance.html" %}
+  <section id="look">
+    <header><h2>Look</h2></header>
+    {% include "choose_look.html" %}
   </section>
 
-  <section>
+  <section id="your-day">
+    <header>
+      <h2>Your day</h2>
+      <p>What you fill in, and what counts as a lot.</p>
+    </header>
+    {% call options() %}
+      <div class="with-habits">
+        {{ switch("mood", "Mood", "A number from 1 to 5.") }}
+        {{ switch("energy", "Energy", "A number from 1 to 5.") }}
+        {{ switch("sleep", "Sleep", "How many hours you slept.") }}
+        {{ choice("good_sleep", "Enough sleep, in hours", [(6, "6"), (7, "7"), (8, "8"), (9, "9")], "Insights compares your days with this.") }}
+      </div>
+      {{ choice("full_day", "A full day", [(3, "3"), (5, "5"), (8, "8"), (12, "12")], "How many finished things give a day the darkest colour.") }}
+    {% endcall %}
+  </section>
+
+  <section id="your-habits" class="with-habits">
     <header>
       <h2>Habits</h2>
-      <p>They appear under your journal. Type over one to rename it. A renamed habit starts fresh.</p>
+      <p>They appear under your journal. Type over one to rename it. It then starts fresh, and its old name brings the old days back.</p>
     </header>
     {% with name = "habits" %}{% include "entries.html" %}{% endwith %}
   </section>
 
-  <section>
+  <section id="review">
     <header>
-      <h2>Evening questions</h2>
-      <p>The evening review asks them, and your answers appear on that day.</p>
+      <h2>Evening review</h2>
+      <p>The steps that close your day, and the questions it asks. Without any step, its button is gone.</p>
     </header>
-    {% with name = "questions" %}{% include "entries.html" %}{% endwith %}
-  </section>
-
-  <section>
-    <header>
-      <h2>Your data</h2>
-      <p>Export downloads everything you wrote and saved, with your files, in one zip. Import puts such a zip back, in place of what is here now.</p>
-    </header>
-    <div class="data">
-      <a class="button" href="/export" download>Export</a>
-      {% with label = "Import" %}{% include "import.html" %}{% endwith %}
-      {% if safety_copies %}<p>Your journal from before the last import is kept in {{ safety_copies[-1] }}</p>{% endif %}
+    <div>
+      {% call options() %}
+        {{ switch("review_plan", "What did you do?", "Tick off your plan and add what else you did.") }}
+        <div class="with-habits">{{ switch("review_habits", "How was it?", "Habits, mood, energy and sleep.") }}</div>
+        {{ switch("review_questions", "Look back", "Your answers to the questions below.") }}
+        {{ switch("review_tomorrow", "What's next?", "Plan the next day.") }}
+      {% endcall %}
+      <h3>Questions</h3>
+      {% with name = "questions" %}{% include "entries.html" %}{% endwith %}
     </div>
   </section>
+
+  <section id="start-screen">
+    <header>
+      <h2>Start screen</h2>
+      <p>The big clock over your blurred page.</p>
+    </header>
+    {% call options() %}
+      {{ switch("start", "Once a day", "The first time you open Beton.") }}
+      {{ choice("idle", "When you're away", [(1, "1 min"), (5, "5 min"), (15, "15 min"), (30, "30 min"), (0, "Never")], "It also hides what you wrote.") }}
+    {% endcall %}
+  </section>
+
+  <section id="data">
+    <header><h2>Your data</h2></header>
+    <div class="options">
+      <div class="option">
+        <strong>Export</strong>
+        <small>Everything you wrote and saved, with your files and settings, in one zip.</small>
+        <a class="button" href="/export" download>Export</a>
+      </div>
+      <div class="option">
+        <strong>Import</strong>
+        <small>Puts an export back, in place of what is here now.{% if safety_copies %} Your journal from before the last import is in {{ safety_copies[-1].name }}, in the backups folder.{% endif %}</small>
+        {% with label = "Choose a zip" %}{% include "import.html" %}{% endwith %}
+      </div>
+      <div class="option">
+        <strong>On this computer</strong>
+        <small>Your journal is in {{ data_dir }}. The backups folder in it has a copy of your texts from each of the last 14 days you used Beton. Photos are only in an export.</small>
+      </div>
+    </div>
+  </section>
+
+  <section id="keyboard" class="keyboard">
+    <header><h2>Keyboard</h2></header>
+    <div class="options">
+      {% for key, what in {"N": "Add something, from any page", "Arrows": "Go to another day", "Enter": "Save what you typed", "Esc": "Cancel, or leave Focus"}.items() %}
+        <div class="option"><strong>{{ what }}</strong><span>{{ key }}</span></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <button class="quiet" hx-post="/settings/defaults" hx-confirm="Go back to the defaults? This changes the look, the ratings, the steps of the review and the start screen. Your modules, habits, questions and everything you wrote stay.">Back to the defaults</button>
 </main>
 {% endblock %}

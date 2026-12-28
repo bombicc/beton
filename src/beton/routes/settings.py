@@ -1,41 +1,56 @@
 """The settings screen. Every change is saved immediately."""
 
+from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Form, Request, Response
+from fastapi import Path as PathParameter
 
 from beton.export import get_safety_copies
-from beton.preferences import Appearance, load_preferences, save_preferences
+from beton.preferences import Choices, change_preferences, data_dir, load_preferences
 from beton.templating import render
 
 router = APIRouter(prefix="/settings")
 
 ListName = Literal["habits", "questions"]
+ARROW = Path(__file__).parent.parent / "static" / "cursors" / "cobalt.svg"
 
 
 @router.get("")
 def settings(request: Request):
-    return render(request, "settings.html", safety_copies=get_safety_copies())
+    return render(request, "settings.html", safety_copies=get_safety_copies(), data_dir=data_dir())
 
 
-@router.post("/appearance")
-def change_appearance(appearance: Annotated[Appearance, Form()]):
-    save_preferences(
-        load_preferences().model_copy(update=appearance.model_dump(exclude_unset=True))
-    )
+@router.get("/arrow/{colour}.svg")
+def draw_arrow(colour: Annotated[str, PathParameter(pattern="^[0-9a-f]{6}$")]):
+    """The cursor in your own colour."""
+    readable = f"oklch(from #{colour} clamp(.4, l, .51) c h)"  # as in tokens.css
+    arrow = ARROW.read_text().replace("#2438f0", readable)
+    return Response(arrow, media_type="image/svg+xml")
+
+
+@router.post("/choices")
+def change_choices(choices: Annotated[Choices, Form()]):
+    change_preferences(**choices.model_dump(exclude_unset=True))
     return Response(status_code=204)
 
 
-@router.post("/modules/{module_id}")
-def switch_module(request: Request, module_id: str, enabled: Annotated[bool, Form()] = False):
-    """Switch a module on or off and return the updated menu links."""
-    preferences = load_preferences()
-    if enabled:
-        preferences.disabled_modules.discard(module_id)
-    else:
-        preferences.disabled_modules.add(module_id)
-    save_preferences(preferences)
+@router.post("/defaults")
+def restore_defaults():
+    """The choices go back to how Beton started. Modules, habits and questions stay."""
+    change_preferences(**Choices().model_dump())
+    return Response(headers={"HX-Refresh": "true"})
+
+
+@router.post("/modules")
+def change_modules(
+    request: Request,
+    order: Annotated[list[str], Form()],
+    enabled: Annotated[list[str], Form(default_factory=list)],
+):
+    """Save which modules are on and their order, and return the updated menu."""
+    change_preferences(order=order, disabled_modules=set(order) - set(enabled))
     page = urlsplit(request.headers.get("hx-current-url", "/settings"))
     return render(request, "menu.html", path=page.path)
 
@@ -55,7 +70,7 @@ def change_entries(
 def save_entries(request: Request, name: ListName, entries: list[str]):
     """Save a list without blanks or repeats, and show it again if there were any."""
     kept = list(dict.fromkeys(entry.strip() for entry in entries if entry.strip()))
-    save_preferences(load_preferences().model_copy(update={name: kept}))
+    change_preferences(**{name: kept})
     page = render(request, "entries.html", name=name)
     if len(kept) < len(entries):
         page.headers.update({"HX-Retarget": f"#{name}", "HX-Reswap": "outerHTML"})

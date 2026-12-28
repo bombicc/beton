@@ -2,7 +2,7 @@
 <dialog id="quick" aria-label="Add something">
   <form id="quick-form" hx-sync="this:drop">
     <input class="add" name="title" required pattern=".*\S.*" title="A few words" autocomplete="off" placeholder="What's on your mind?" aria-label="What do you want to add?">
-    <p>Start with a time if you like: 18:00 Call mum.</p>
+    <p>Start with a time if you like: {{ clock(evening) }} Call mum.</p>
     <button class="button" value="plan">Today</button>
     {% if "tasks" not in preferences.disabled_modules %}<button class="button" value="task">Task</button>{% endif %}
     {% if "notes" not in preferences.disabled_modules %}<button class="button" value="note">Note</button>{% endif %}

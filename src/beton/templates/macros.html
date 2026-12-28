@@ -16,7 +16,7 @@
 
 {% macro short_date(day) %}{{ day.day }} {{ month_names[day.month][:3] }}{{ "" if day.year == today().year else " " ~ day.year }}{% endmacro %}
 
-{% macro clock(item) %}{{ item.start.strftime("%H:%M") if item.start }}{{ "–" ~ item.end.strftime("%H:%M") if item.end }}{% endmacro %}
+{% macro times(item) %}{{ clock(item.start) if item.start }}{{ "–" ~ clock(item.end) if item.end }}{% endmacro %}
 
 {# One day on the calendar. `update` replaces a square that is already on the page. #}
 {% macro calendar_square(square, update=false) %}
@@ -37,7 +37,7 @@
 {# What is planned on a day of the week. Drag it to another day to move it. #}
 {% macro week_items(day, items, update=false) %}
 <ul id="items-{{ day }}" {% if update %}hx-swap-oob="true"{% endif %}>
-  {% for item in items %}<li class="{{ 'done' if item.done }}" data-move="/plan/{{ item.id }}/move" draggable="true"><time>{{ clock(item) }}</time> <span>{{ item.title }}</span></li>{% endfor %}
+  {% for item in items %}<li class="{{ 'done' if item.done }}" data-move="/plan/{{ item.id }}/move" draggable="true"><time>{{ times(item) }}</time> <span>{{ item.title }}</span></li>{% endfor %}
 </ul>
 {% endmacro %}
 

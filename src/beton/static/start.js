@@ -12,7 +12,8 @@
     const screen = document.getElementById("start");
     const now = new Date();
     screen.querySelector("span").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-    screen.querySelector("time").textContent = now.toTimeString().slice(0, 5);
+    const hours = page.dataset.clock === "12" ? now.getHours() % 12 || 12 : String(now.getHours()).padStart(2, "0");
+    screen.querySelector("time").textContent = `${hours}:${String(now.getMinutes()).padStart(2, "0")}`;
   }
 
   function show() {

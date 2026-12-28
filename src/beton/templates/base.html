@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="{{ preferences.theme }}" data-colour="{{ preferences.colour }}" data-start="{{ preferences.start | lower }}" data-idle="{{ preferences.idle }}">
+<html lang="en" data-theme="{{ preferences.theme }}" data-colour="{{ preferences.colour }}" data-size="{{ preferences.size }}" data-clock="{{ preferences.clock }}"
+      data-start="{{ preferences.start | lower }}" data-idle="{{ preferences.idle }}"
+      style="--own: {{ preferences.own_colour }}; --own-hand: url(/settings/arrow/{{ preferences.own_colour[1:] }}.svg) 3 3, pointer">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

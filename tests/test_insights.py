@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 import pytest
+from conftest import use_modules
 from sqlmodel import Session
 
 from beton import insights
@@ -42,7 +43,7 @@ def test_goals_without_a_name_or_measure_are_rejected(client):
 
 def test_goals_of_a_hidden_module_are_hidden(client):
     client.post("/insights/goals", data={"measure": "applications", "period": "week"})
-    client.post("/settings/modules/jobs", data={})
+    use_modules(client, without="jobs")
     assert "Applications sent" not in client.get("/insights").text
 
 

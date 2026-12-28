@@ -12,7 +12,7 @@
   {% for square, items in week %}
     <li data-day="{{ square.day }}">{{ calendar_square(square) }}
       <div>
-        {% if events[square.day] and "jobs" not in preferences.disabled_modules %}{{ event_links(events[square.day]) }}{% endif %}
+        {% if week_events[square.day] and "jobs" not in preferences.disabled_modules %}{{ event_links(week_events[square.day]) }}{% endif %}
         {{ week_items(square.day, items) }}
       </div>
     </li>
