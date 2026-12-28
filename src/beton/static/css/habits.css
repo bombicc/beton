@@ -10,6 +10,9 @@
 .dates span { display: flex; justify-content: space-between; }
 
 @media (max-width: 700px) {
+  .page .strips.example { grid-column: 1; }
   .strips li { grid-template-columns: 1fr auto; gap: .25rem 1rem; padding: .5rem 0; }
   .strip, .dates span:last-child { grid-column: 1 / -1; order: 1; }
+  .strip { grid-template-columns: repeat(10, 1fr); }  /* wide enough to hit */
+  .strip a { height: 2rem; }
 }

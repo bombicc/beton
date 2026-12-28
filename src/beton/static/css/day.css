@@ -11,12 +11,12 @@
 
 .suggestions { margin-top: .75rem; color: var(--soft); }
 .suggestions summary { cursor: pointer; }
-.suggestions button { display: block; padding: .3rem 0; color: var(--ink); }
+.suggestions button { display: block; padding: .3rem 0; color: var(--ink); overflow-wrap: anywhere; }
 .suggestions time { color: var(--soft); }
 .suggestions button:hover { color: var(--colour); }
 
 .habits { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 4px; }
-.habit { padding: .7rem .75rem; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat var(--level-0); font-weight: 580; transition: background-size var(--quick) var(--cut), color var(--quick); }
+.habit { padding: .7rem .75rem; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat var(--level-0); font-weight: 580; overflow-wrap: anywhere; transition: background-size var(--quick) var(--cut), color var(--quick); }
 .habit.done { background-size: 100% 100%; color: #fff; }
 
 .ratings { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: -.75rem; color: var(--soft); }
@@ -30,3 +30,18 @@
 .sleep input { width: 2.25rem; border-bottom: 1px solid var(--line); outline: 0; color: var(--ink); text-align: center; appearance: textfield; }
 .sleep input::-webkit-inner-spin-button { appearance: none; }
 .sleep input:focus { border-color: var(--colour); }
+
+@media (max-width: 700px), (hover: none) {
+  .habits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .habit { padding: .85rem .75rem; }
+  .ratings { display: grid; gap: .75rem; margin-top: -.5rem; }
+  .ratings div { display: grid; grid-template-columns: 4rem repeat(5, minmax(0, 1fr)); }
+  .ratings div label { width: auto; padding: .7rem 0; }
+  .sleep { display: flex; align-items: center; }
+  .sleep input { width: 4rem; margin: 0 .5rem 0 1.6rem; padding: .6rem 0; }
+}
+@media (hover: none) {
+  #plan .actions { position: static; padding: 0; }
+  .events a { padding: .7rem .75rem; }
+  .suggestions button { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+}
