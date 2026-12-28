@@ -107,13 +107,14 @@ def test_mood_is_compared_only_with_enough_days(database):
     assert (found.with_it, found.without, found.change) == (5, 2, 3)
 
 
-def test_the_best_weekday_is_named(client):
+def test_the_best_weekday_stands_out(client):
     monday = TODAY - timedelta(days=TODAY.weekday(), weeks=1)
     for day in (monday, monday + timedelta(days=1)):  # what you add to the past is done
         client.post(f"/day/{day}/plan", data={"text": "Study"})
-    assert "You do the most" not in client.get("/insights").text
+    best = '<li class="best"><b>100%</b>'
+    assert best not in client.get("/insights").text
     client.post("/plan/2/done")
-    assert "You do the most of your plan on Monday" in client.get("/insights").text
+    assert client.get("/insights").text.count(best) == 1
 
 
 @pytest.mark.parametrize(

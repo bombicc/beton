@@ -23,7 +23,7 @@
       {% set best = weekdays | selectattr("value", "eq", weekdays | map(attribute="value") | max) | map(attribute="label") | list %}
       {% set stands_out = best | length < [weekdays | length, 3] | min %}
       <section>
-        <header><h2>Best weekdays</h2><p>{% if stands_out %}You do the most of your plan on {{ best | join(" and ") }}.{% else %}How much of your plan you do.{% endif %} Over the last 12 weeks.</p></header>
+        <header><h2>Best weekdays</h2><p>How much of your plan gets done, over the last 12 weeks.</p></header>
         <ol class="columns weekdays">
           {% for day in weekdays %}<li {% if stands_out and day.label in best %}class="best"{% endif %}><b>{{ day.value }}%</b><i style="--size: {{ day.size / 100 }}"></i><small>{{ day.label[:3] }}</small></li>{% endfor %}
         </ol>
@@ -43,7 +43,7 @@
 
   {% if jobs and "jobs" not in preferences.disabled_modules %}
     <section>
-      <header><h2>Job applications</h2>{% if reply_days %}<p>A reply usually takes {{ reply_days }} {{ "day" if reply_days == 1 else "days" }}.</p>{% endif %}</header>
+      <header><h2>Job applications</h2>{% if reply_days %}<p>Days until a reply: {{ reply_days }}</p>{% endif %}</header>
       <ol class="bars">{% for bar in jobs %}<li><span>{{ bar.label }}</span><i class="track"><b style="width: {{ bar.size }}%"></b></i><strong>{{ bar.value }}</strong></li>{% endfor %}</ol>
     </section>
   {% endif %}
