@@ -5,6 +5,7 @@ from datetime import date
 from sqlmodel import Session, select
 
 from beton.calendar import read_plan
+from beton.repeats import skip_day
 from beton.tables import PlanItem, Task
 
 
@@ -45,6 +46,7 @@ def take_out_of_plan(database: Session, task: Task) -> None:
     """Remove a task from the day it is planned for, but leave past days as they were."""
     item = plan_item_of(database, task)
     if item and not item.done and item.day >= date.today():
+        skip_day(database, item)
         database.delete(item)
     task.plan_id = None
     database.add(task)
