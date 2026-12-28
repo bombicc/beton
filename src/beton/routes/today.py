@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Path, Request, Response
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlmodel import select
 
@@ -11,6 +12,7 @@ from beton.calendar import days_in_month, get_squares, read_plan
 from beton.database import Database, find, save_row
 from beton.files import get_attachments
 from beton.jobs import events_on
+from beton.preferences import is_first_start
 from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, ReviewAnswer, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan, task_of
 from beton.templating import render
@@ -29,6 +31,8 @@ class Ratings(BaseModel):
 
 @router.get("/")
 def today(request: Request, database: Database):
+    if is_first_start():
+        return RedirectResponse("/welcome")
     return open_day(request, database, date.today())
 
 

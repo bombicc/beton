@@ -20,6 +20,7 @@ from beton.routes import (
     settings,
     tasks,
     today,
+    welcome,
 )
 from beton.templating import render
 
@@ -32,6 +33,7 @@ app.include_router(export.router)
 app.include_router(insights.router)
 app.include_router(review.router)
 app.include_router(settings.router)
+app.include_router(welcome.router)
 app.include_router(habits.router, prefix="/habits", dependencies=[only_if_enabled("habits")])
 app.include_router(jobs.router, prefix="/jobs", dependencies=[only_if_enabled("jobs")])
 app.include_router(learning.router, prefix="/learning", dependencies=[only_if_enabled("learning")])

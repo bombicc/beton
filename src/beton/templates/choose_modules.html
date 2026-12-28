@@ -1,0 +1,11 @@
+<div class="modules" hx-sync="this:queue all">
+  {% for module in modules %}
+    <label>
+      <input type="checkbox" role="switch" name="enabled" value="true"
+             {% if module.id not in preferences.disabled_modules %}checked{% endif %}
+             hx-post="/settings/modules/{{ module.id }}" hx-target="#menu">
+      <strong>{{ module.name }}</strong>
+      <span>{{ module.summary }}</span>
+    </label>
+  {% endfor %}
+</div>

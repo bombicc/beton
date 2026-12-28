@@ -2,11 +2,19 @@ import pytest
 from fastapi.testclient import TestClient
 
 from beton.app import app
+from beton.preferences import Preferences, save_preferences
 
 ORIGIN = "http://localhost"
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
+def new_client(tmp_path, monkeypatch):
+    """Someone who opens Beton for the first time."""
     monkeypatch.setenv("BETON_DATA_DIR", str(tmp_path))
     return TestClient(app, base_url=ORIGIN, headers={"origin": ORIGIN})
+
+
+@pytest.fixture
+def client(new_client):
+    save_preferences(Preferences())
+    return new_client
