@@ -54,4 +54,4 @@
 #start strong { display: block; font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 680; line-height: .95; letter-spacing: -.055em; }
 #start span { display: block; margin-top: .6rem; font-size: 1.375rem; font-weight: 560; letter-spacing: -.025em; }
 #start time { bottom: -.02em; left: calc(var(--gap) - .035em); font-size: min(30vw, 60vh); font-weight: 680; line-height: .95; letter-spacing: -.045em; }
-#start small { right: var(--gap); top: calc(var(--gap) + .6rem); font-size: 1rem; font-weight: 560; }
+#start button { right: var(--gap); top: calc(var(--gap) + .6rem); font-size: 1rem; font-weight: 560; }

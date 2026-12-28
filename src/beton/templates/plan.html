@@ -4,7 +4,7 @@
 
 <section id="plan" hx-target="#plan" hx-swap="outerHTML">
   <p class="date"><span>{{ day.day }} {{ month_names[day.month] }}{{ "" if day.year == today().year else " " ~ day.year }}</span> <span>{{ square.label }}</span></p>
-  <h3>{{ "Today's plan" if day == today() else "Plan" if day > today() else "What you did" }}</h3>
+  <h2>{{ "Today's plan" if day == today() else "Plan" if day > today() else "What you did" }}</h2>
   {% if events and "jobs" not in preferences.disabled_modules %}
     <ul class="events">{% for event in events %}<li><a href="/jobs/{{ event.application.id }}">{{ event.text }}</a></li>{% endfor %}</ul>
   {% endif %}

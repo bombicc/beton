@@ -2,7 +2,7 @@
 <div id="board">
   {% for stage, jobs in stages.items() %}
     <div class="stage" data-stage="{{ stage }}">
-      <h3>{{ stage }} <span>{{ jobs | length }}</span></h3>
+      <h2>{{ stage }} <span>{{ jobs | length }}</span></h2>
       {% for job in jobs %}
         <a class="job" href="/jobs/{{ job.id }}" data-job="{{ job.id }}" draggable="true">
           <strong>{{ job.company }}</strong>
