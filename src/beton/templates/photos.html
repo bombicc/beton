@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Photos{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/photos.css">{% endblock %}
+
+{% block content %}
+<main class="page">
+  {% include "summary.html" %}
+  {% for month, pictures in months %}
+    <section>
+      <header><h2>{{ month_names[month.month] }}{% if month.year != today().year %} {{ month.year }}{% endif %}</h2></header>
+      <ul class="pictures">
+        {% for picture in pictures %}
+          <li><a href="/day/{{ picture.day }}">
+            <img src="/files/{{ picture.id }}" alt="{{ picture.name }}" loading="lazy">
+            <small>{{ day_names[picture.day.weekday()][:3] }} {{ picture.day.day }} <span class="hidden">{{ month_names[month.month] }} {{ month.year }}</span></small>
+          </a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% else %}
+    <p class="empty">Add a photo under your journal, on <a href="/">today</a> or any other day, and it shows up here.</p>
+  {% endfor %}
+</main>
+{% endblock %}

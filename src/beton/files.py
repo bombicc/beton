@@ -28,6 +28,13 @@ def get_attachments(database: Session, day: date) -> list[Attachment]:
     return database.exec(on_day.order_by(Attachment.id)).all()
 
 
+def get_pictures(database: Session) -> list[Attachment]:
+    """Every picture, newest day first. Leaves out those whose file has gone missing."""
+    newest_first = select(Attachment).order_by(Attachment.day.desc(), Attachment.id)
+    attachments = database.exec(newest_first)
+    return [each for each in attachments if is_picture(each) and path_of(each).exists()]
+
+
 def keep_file(database: Session, day: date, upload: UploadFile) -> None:
     """Store a file under a name of our own, so its original name can't cause trouble."""
     name = Path(upload.filename).name

@@ -1,4 +1,4 @@
-<ul id="files">
+<ul id="files" class="pictures">
   {% for attachment in attachments %}
     <li>
       <a href="/files/{{ attachment.id }}" {% if is_picture(attachment) %}target="_blank"{% endif %}>
