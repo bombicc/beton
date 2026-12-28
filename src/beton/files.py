@@ -1,12 +1,13 @@
 """Photos and files that belong to a journal page."""
 
 import shutil
-import subprocess
 from datetime import date
 from pathlib import Path
 from uuid import uuid4
 
 from fastapi import UploadFile
+from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
 from sqlmodel import Session, select
 
 from beton.preferences import data_dir
@@ -15,6 +16,7 @@ from beton.tables import Attachment
 # Only these are shown in the page. Anything else could contain scripts, so it is downloaded.
 PICTURES = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
 IPHONE_PHOTOS = {".heic", ".heif"}  # most browsers can't show these
+register_heif_opener()
 
 
 def files_dir() -> Path:
@@ -53,7 +55,7 @@ def keep_file(database: Session, day: date, upload: UploadFile) -> None:
     files_dir().mkdir(exist_ok=True)
     with path.open("wb") as file:
         shutil.copyfileobj(upload.file, file)
-    if path.suffix in IPHONE_PHOTOS and make_jpeg(path, path.with_suffix(".jpg")):
+    if path.suffix in IPHONE_PHOTOS and convert(path, path.with_suffix(".jpg")):
         path.unlink()
         attachment.name, attachment.stored_as = f"{Path(name).stem}.jpg", f"{path.stem}.jpg"
     database.add(attachment)
@@ -72,7 +74,7 @@ def delete_file(attachment: Attachment) -> None:
 
 
 def preview_of(attachment: Attachment) -> Path:
-    return data_dir() / "previews" / f"{Path(attachment.stored_as).stem}.jpg"
+    return data_dir() / "previews" / f"{Path(attachment.stored_as).stem}.webp"
 
 
 def get_preview(attachment: Attachment) -> Path:
@@ -81,17 +83,22 @@ def get_preview(attachment: Attachment) -> Path:
     if preview.exists():
         return preview
     preview.parent.mkdir(exist_ok=True)
-    return preview if make_jpeg(photo, preview, "-Z", "640") else photo
+    return preview if convert(photo, preview, size=640) else photo
 
 
-def make_jpeg(photo: Path, jpeg: Path, *options: str) -> bool:
-    """Convert a photo with the tool that every Mac has. Says whether that worked."""
-    if not shutil.which("sips"):
+def convert(photo: Path, to: Path, size: int | None = None) -> bool:
+    """Save a photo in another format, and smaller if asked. Says whether that worked."""
+    unfinished = to.with_name(new_name(to.name))
+    try:
+        with Image.open(photo) as image:
+            if size:
+                image.thumbnail((size, size))
+            upright = ImageOps.exif_transpose(image)
+            if to.suffix == ".jpg":
+                upright = upright.convert("RGB")
+            colours = image.info.get("icc_profile")
+            upright.save(unfinished, quality=90, exif=upright.getexif(), icc_profile=colours)
+    except Exception:  # a damaged or unusual photo can fail in many ways
         return False
-    unfinished = jpeg.with_name(new_name(jpeg.name))
-    command = ["sips", "-s", "format", "jpeg", *options, photo, "--out", unfinished]
-    subprocess.run(command, capture_output=True)
-    if not unfinished.exists():
-        return False
-    unfinished.replace(jpeg)  # in one go, so nobody gets half a picture
+    unfinished.replace(to)  # in one go, so nobody gets half a picture
     return True
