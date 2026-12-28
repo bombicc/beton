@@ -12,8 +12,8 @@
       {% endfor %}
     </ul>
   </form>
-  <form class="new-entry" hx-post="/settings/{{ name }}">
+  <form class="new-entry" hx-post="/settings/{{ name }}" hx-trigger="change, submit">
     <input id="new-{{ kind }}" class="add" name="entry" required autocomplete="off" placeholder="Add a {{ kind }}" aria-label="New {{ kind }}">
-    <button class="quiet">Add</button>
+    <button id="add-{{ kind }}" class="quiet">Add</button>
   </form>
 </div>

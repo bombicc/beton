@@ -1,12 +1,12 @@
 {% macro choice(name, label, options) %}
-<fieldset class="option">
-  <legend>{{ label }}</legend>
+<div class="option" role="radiogroup" aria-label="{{ label }}">
+  <strong>{{ label }}</strong>
   <div class="choices">
     {% for value, text in options %}
       <label {% if name == "colour" %}data-colour="{{ value }}"{% endif %}><input type="radio" name="{{ name }}" value="{{ value }}" {% if preferences[name] == value %}checked{% endif %}>{{ text }}</label>
     {% endfor %}
   </div>
-</fieldset>
+</div>
 {% endmacro %}
 
 {# An unticked checkbox sends nothing, so the hidden field says "false" for it. #}
