@@ -35,7 +35,11 @@ Beton lives on your Mac. No account, no cloud, nobody reading over your shoulder
 - **Insights:** which weekday do you actually stick to your plan? Are the days after a good night better? Your own days have the answer.
 - **Search and export:** find that thing you wrote in March, or take everything with you in one zip.
 
-Don't need something? Switch it off. The colour, the habits and the evening questions are yours to choose too.
+## Make it yours
+
+Don't need something? Flip its switch and it's gone from the menu. Pick a colour, write your own habits and evening questions, choose when Beton goes to sleep. New here? Empty pages show faint examples of what could be there, until you add something of your own.
+
+![Settings: switches for every module, and buttons to pick the theme and colour](docs/settings.png)
 
 ## Set it up
 
