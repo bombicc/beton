@@ -24,7 +24,7 @@
     page.classList.remove("away");
   }
 
-  if (page.dataset.start === "on" && localStorage.getItem("started") !== day()) show();
+  if (page.dataset.start === "true" && localStorage.getItem("started") !== day()) show();
   addEventListener("DOMContentLoaded", tellTime);
 
   for (const name of ["pointermove", "pointerdown", "wheel", "keydown"]) {

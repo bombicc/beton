@@ -18,10 +18,10 @@
 
   <section>
     <header>
-      <h2><label for="habits">Your habits</label></h2>
-      <p>One per line. You tick them off once a day.</p>
+      <h2>Your habits</h2>
+      <p>You tick them off once a day.</p>
     </header>
-    {% include "choose_habits.html" %}
+    {% with name = "habits" %}{% include "entries.html" %}{% endwith %}
   </section>
 
   <section>

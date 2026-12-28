@@ -1,6 +1,6 @@
 """The settings screen. Every change is saved immediately."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, Request, Response
 
@@ -8,6 +8,8 @@ from beton.preferences import Appearance, load_preferences, save_preferences
 from beton.templating import render
 
 router = APIRouter(prefix="/settings")
+
+ListName = Literal["habits", "questions"]
 
 
 @router.get("")
@@ -35,18 +37,20 @@ def switch_module(request: Request, module_id: str, enabled: Annotated[bool, For
     return render(request, "menu.html")
 
 
-@router.put("/habits")
-def change_habits(habits: Annotated[str, Form()] = ""):
-    save_preferences(load_preferences().model_copy(update={"habits": read_lines(habits)}))
-    return Response(status_code=204)
+@router.post("/{name}")
+def add_entry(request: Request, name: ListName, entry: Annotated[str, Form()]):
+    return save_entries(request, name, [*getattr(load_preferences(), name), entry])
 
 
-@router.put("/questions")
-def change_questions(questions: Annotated[str, Form()] = ""):
-    save_preferences(load_preferences().model_copy(update={"questions": read_lines(questions)}))
-    return Response(status_code=204)
+@router.put("/{name}")
+def change_entries(
+    request: Request, name: ListName, entry: Annotated[list[str], Form(default_factory=list)]
+):
+    return save_entries(request, name, entry)
 
 
-def read_lines(text: str) -> list[str]:
-    """One entry per line, without blanks or repeats."""
-    return list(dict.fromkeys(line.strip() for line in text.splitlines() if line.strip()))
+def save_entries(request: Request, name: ListName, entries: list[str]):
+    """Save a list without blanks or repeats, and return it."""
+    entries = list(dict.fromkeys(entry.strip() for entry in entries if entry.strip()))
+    save_preferences(load_preferences().model_copy(update={name: entries}))
+    return render(request, "entries.html", name=name)

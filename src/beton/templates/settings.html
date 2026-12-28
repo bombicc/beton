@@ -5,7 +5,7 @@
 
 {% block content %}
 <main class="page">
-  <h1 class="hidden">Settings</h1>
+  <h1 id="summary">Every change is saved right away</h1>
 
   <section>
     <header>
@@ -16,25 +16,24 @@
   </section>
 
   <section>
-    <header>
-      <h2><label for="habits">Habits</label></h2>
-      <p>One per line. They appear under your journal. A renamed habit starts fresh. Saved as you type.</p>
-    </header>
-    {% include "choose_habits.html" %}
-  </section>
-
-  <section>
-    <header>
-      <h2><label for="questions">Evening questions</label></h2>
-      <p>One per line. The evening review asks them, and your answers appear on that day. Saved as you type.</p>
-    </header>
-    <textarea id="questions" name="questions" hx-put="/settings/questions" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
-{{ preferences.questions | join("\n") }}</textarea>
-  </section>
-
-  <section>
-    <header><h2>Appearance</h2></header>
+    <header><h2>Look and feel</h2></header>
     {% include "choose_appearance.html" %}
+  </section>
+
+  <section>
+    <header>
+      <h2>Habits</h2>
+      <p>They appear under your journal. Click one to rename it. A renamed habit starts fresh.</p>
+    </header>
+    {% with name = "habits" %}{% include "entries.html" %}{% endwith %}
+  </section>
+
+  <section>
+    <header>
+      <h2>Evening questions</h2>
+      <p>The evening review asks them, and your answers appear on that day.</p>
+    </header>
+    {% with name = "questions" %}{% include "entries.html" %}{% endwith %}
   </section>
 
   <section>

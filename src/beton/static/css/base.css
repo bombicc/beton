@@ -78,11 +78,19 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .editing > * { display: none; }
 .editing > .change { display: flex; }
 
+/* Examples: faint, and only to look at */
+.example { opacity: .3; user-select: none; }
+
+/* A flat bar that fills up */
+.track { flex: none; width: min(16rem, 14vw); height: .5rem; background: var(--level-0); }
+.track b { display: block; height: 100%; background: var(--colour); }
+
 /* Pages: a line that sums it up, then sections with their name on the left */
 .page { max-width: 76rem; padding: 2rem 2.5rem 5rem; }
 .page.wide { max-width: none; }
 .page p { max-width: 60ch; color: var(--soft); text-wrap: pretty; }
 .page h1 + p { margin-top: .75rem; }
+.page .empty { margin-bottom: 2rem; }
 #summary { margin: 0 0 1.75rem; padding: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; white-space: normal; }
 #summary b { color: var(--colour); font-weight: inherit; }
 .page > form { margin-bottom: 2rem; }

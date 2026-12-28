@@ -1,4 +1,5 @@
 {% from "macros.html" import actions, short_date %}
+{% import "examples.html" as examples %}
 
 {% macro row(task, done=false) %}
 <li id="task-{{ task.id }}" class="editable {{ 'done' if done }}">
@@ -28,7 +29,8 @@
       </ul>
     </section>
   {% else %}
-    <p>Add a task above, then plan it for today with one click.</p>
+    <p class="empty">Add a task above, then plan it for today with one click.</p>
+    {% if preferences.examples and not finished %}{{ examples.tasks() }}{% endif %}
   {% endfor %}
 
   {% if finished %}

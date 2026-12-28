@@ -1,4 +1,5 @@
 {% from "macros.html" import actions, short_date %}
+{% import "examples.html" as examples %}
 <div id="topics" hx-target="#topics" hx-swap="outerHTML">
   {% for topic in topics %}
     <section>
@@ -43,7 +44,8 @@
       </div>
     </section>
   {% else %}
-    <p>Add a topic above, then the courses, books and links you use to learn it.</p>
+    <p class="empty">Add a topic above, then the courses, books and links you use to learn it.</p>
+    {% if preferences.examples %}{{ examples.topics() }}{% endif %}
   {% endfor %}
 </div>
 {% if request.method != "GET" %}{% include "summary.html" %}{% endif %}

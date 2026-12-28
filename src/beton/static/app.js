@@ -65,7 +65,7 @@ document.addEventListener("htmx:afterSettle", () => {
 // Settings: apply appearance changes straight away, while htmx saves them.
 
 find("#appearance")?.addEventListener("change", ({ target }) => {
-  document.documentElement.dataset[target.name] = target.value;
+  document.documentElement.dataset[target.name] = target.type === "checkbox" ? target.checked : target.value;
 });
 
 // Menu: switch between light and dark

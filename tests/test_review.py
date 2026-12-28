@@ -17,7 +17,7 @@ def test_answers_appear_on_the_day(client):
 
 
 def test_empty_steps_are_left_out(client):
-    client.put("/settings/questions", data={"questions": ""})
+    client.put("/settings/questions", data={})
     client.post("/settings/modules/habits", data={})
     page = client.get(f"/review/{TODAY}/plan").text
     assert "step 1 of 2" in page
@@ -25,7 +25,7 @@ def test_empty_steps_are_left_out(client):
 
 
 def test_own_questions(client):
-    client.put("/settings/questions", data={"questions": "Who did you help?\n\n"})
+    client.put("/settings/questions", data={"entry": "Who did you help?"})
     assert "Who did you help?" in client.get(f"/review/{TODAY}/questions").text
 
 
