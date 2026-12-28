@@ -6,7 +6,7 @@
 
 Every day is a square. Do nothing and it stays grey. Do a lot and it turns deep blue.
 
-Beton is a planner and journal that lives on your Mac. No account, no cloud, nobody reading over your shoulder.
+Beton is a planner and journal that lives on your own computer. No account, no cloud, nobody reading over your shoulder.
 
 ## Look around
 
@@ -24,7 +24,7 @@ There are also tasks, notes, courses and books, a short evening review, and a se
 
 ## Get it
 
-You need a Mac with [Homebrew](https://brew.sh). Paste this into Terminal:
+**Mac:** with [Homebrew](https://brew.sh), paste this into Terminal:
 
 ```sh
 brew install uv just
@@ -33,7 +33,17 @@ cd beton
 just run
 ```
 
-Your browser opens and your first day is waiting. Keep Terminal open while you use Beton.
+**Linux or Windows:** install [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/), then paste this:
+
+```sh
+git clone https://github.com/Flacarel/beton.git
+cd beton
+uv run beton
+```
+
+Your browser opens and your first day is waiting. Keep the terminal open while you use Beton.
+
+With [just](https://just.systems) you get a few short commands:
 
 | Command | What it does |
 |---|---|
@@ -47,7 +57,11 @@ Your browser opens and your first day is waiting. Keep Terminal open while you u
 
 - Type `18:00 Call mum` or `6pm Gym` and it lands in your plan at the right time.
 - Press `N` on any page to save a thought before it runs away.
-- Everything stays in `~/Library/Application Support/Beton`. *Export* in Settings puts it all in one zip, and *Import* brings it back.
+- *Export* in Settings puts your whole journal in one zip, and *Import* brings it back.
+- Everything stays in one folder:
+  - Mac: `~/Library/Application Support/Beton`
+  - Linux: `~/.local/share/Beton`
+  - Windows: `%LOCALAPPDATA%\Beton\Beton`
 
 ## Licence
 
