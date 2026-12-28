@@ -8,7 +8,7 @@ from beton import insights
 from beton.database import Database, is_unused
 from beton.tables import PlanItem
 from beton.templating import render
-from beton.trends import first_day, get_trends
+from beton.trends import get_trends, some_dates
 
 router = APIRouter(prefix="/insights")
 
@@ -36,9 +36,17 @@ def show_insights(request: Request, database: Database):
 
 
 @router.get("/trends/{span}")
-def show_trends(request: Request, database: Database, span: Literal["month", "quarter", "year"]):
-    return render(request, "trends.html", **trends_of(database, span))
+def show_trends(
+    request: Request,
+    database: Database,
+    span: Literal["month", "quarter", "year"],
+    picked: str = "",
+):
+    return render(request, "trends.html", **trends_of(database, span, picked))
 
 
-def trends_of(database: Database, span: str) -> dict:
-    return {"span": span, "first_day": first_day(span), "trends": get_trends(database, span)}
+def trends_of(database: Database, span: str, picked: str = "") -> dict:
+    """The small graphs, and the one that is shown large. That is the first until you pick one."""
+    trends = get_trends(database, span)
+    large = [trend for trend in trends if trend.id == picked] or trends or [None]
+    return {"span": span, "trends": trends, "large": large[0], "dates": some_dates(span)}
