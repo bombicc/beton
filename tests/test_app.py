@@ -81,6 +81,12 @@ def test_switching_the_theme_keeps_the_colour(client):
     assert 'data-theme="dark" data-colour="moss"' in client.get("/").text
 
 
+def test_the_start_screen_can_be_switched_off(client):
+    assert 'data-start="on"' in client.get("/").text
+    client.post("/settings/appearance", data={"start": "off"})
+    assert 'data-start="off"' in client.get("/").text
+
+
 def test_invalid_appearance_is_rejected(client):
     assert client.post("/settings/appearance", data={"theme": "pink"}).status_code == 422
 

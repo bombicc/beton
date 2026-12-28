@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="{{ preferences.theme }}" data-colour="{{ preferences.colour }}">
+<html lang="en" data-theme="{{ preferences.theme }}" data-colour="{{ preferences.colour }}" data-start="{{ preferences.start }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,11 +9,13 @@
   <link rel="icon" href="/static/icon.svg">
   <link rel="stylesheet" href="/static/css/tokens.css">
   <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/start.css">
   {% block styles %}{% endblock %}
   <script src="/static/vendor/htmx.min.js" defer></script>
   <script src="/static/app.js" type="module"></script>
 </head>
 <body>
+  {% include "start.html" %}
   <nav id="menu" aria-label="Main">{% include "menu.html" %}</nav>
   {% block content %}{% endblock %}
   <p id="save-error" role="alert" hidden>Not saved. Check that Beton is still running, then try again.</p>
