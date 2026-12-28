@@ -15,8 +15,17 @@ from beton.tables import Attachment
 PICTURES = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
 
 
+def files_dir() -> Path:
+    return data_dir() / "files"
+
+
 def path_of(attachment: Attachment) -> Path:
-    return data_dir() / "files" / attachment.stored_as
+    return files_dir() / attachment.stored_as
+
+
+def new_name(name: str) -> str:
+    """A name of our own to store a file under, so its original name can't cause trouble."""
+    return uuid4().hex + Path(name).suffix.lower()
 
 
 def is_picture(attachment: Attachment) -> bool:
@@ -36,11 +45,10 @@ def get_pictures(database: Session) -> list[Attachment]:
 
 
 def keep_file(database: Session, day: date, upload: UploadFile) -> None:
-    """Store a file under a name of our own, so its original name can't cause trouble."""
     name = Path(upload.filename).name
-    attachment = Attachment(day=day, name=name, stored_as=uuid4().hex + Path(name).suffix.lower())
+    attachment = Attachment(day=day, name=name, stored_as=new_name(name))
     path = path_of(attachment)
-    path.parent.mkdir(exist_ok=True)
+    files_dir().mkdir(exist_ok=True)
     with path.open("wb") as file:
         shutil.copyfileobj(upload.file, file)
     database.add(attachment)

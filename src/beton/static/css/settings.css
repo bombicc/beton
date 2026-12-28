@@ -26,7 +26,16 @@ label.option:hover [role="switch"]:not(:checked) { background: var(--level-1); }
 .new-entry { display: flex; align-items: center; gap: 1rem; }
 .rows .add { border: 0; }
 .rows li:focus-within { border-color: var(--colour); }
-.export { place-self: start; text-decoration: none; }
+
+/* Export and import */
+.data { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: .75rem 1.5rem; }
+.data > a { text-decoration: none; }
+.data > p { grid-column: 1 / -1; }
+.data p { overflow-wrap: anywhere; }
+.import label { display: inline-block; font-weight: 560; }
+.import :is(span, div p) { display: block; margin-top: .4rem; }
+.import:not(.htmx-request) span, .import.htmx-request div { display: none; }
+.import div button { margin-top: .4rem; font-weight: 560; }
 
 @media (max-width: 700px) {
   .option { grid-template-columns: 1fr auto; }
@@ -36,6 +45,7 @@ label.option:hover [role="switch"]:not(:checked) { background: var(--level-1); }
 }
 
 /* Welcome */
+.welcome > .import { margin: .75rem 0 0; }
 .welcome section:first-of-type { margin-top: 2rem; }
 .steps { margin-bottom: 1.75rem; }
 .steps li { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding-bottom: .6rem; }

@@ -59,9 +59,6 @@ main { min-height: 0; }
 .attach, #focus { color: var(--soft); font-weight: 560; transition: color var(--quick); }
 .attach:hover, #focus:hover { color: var(--ink); }
 
-.attach { position: relative; overflow: clip; cursor: pointer; }
-.attach input { position: absolute; inset: 0; opacity: 0; }
-.attach:has(:focus-visible) { outline: 2px solid var(--colour); outline-offset: 3px; }
 #files li { position: relative; aspect-ratio: 1; background: var(--level-0); overflow: hidden; }
 #files span { display: block; padding: .6rem .7rem; font-size: .875rem; overflow-wrap: anywhere; }
 #files button { position: absolute; right: 0; bottom: 0; padding: .2rem .5rem; background: var(--ink); color: var(--paper); font-size: .8125rem; opacity: 0; }
