@@ -1,5 +1,5 @@
 {% macro item(path, name, current) %}
-  <a href="{{ path }}" {% if current %}aria-current="page"{% endif %}>{{ name }}</a>
+  <a href="{{ path }}" {% if current %}aria-current="page"{% endif %}><span style="view-transition-name: menu-{{ name | lower }}">{{ name }}</span></a>
 {% endmacro %}
 {% set path = path or request.url.path %}
 {{ item("/", "Today", path == "/" or path.startswith("/day")) }}

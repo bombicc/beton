@@ -38,10 +38,10 @@
 <header>
   <h2>{{ title }}</h2>
   <div class="tools" hx-target="#calendar">
-    <button id="back" hx-get="/calendar/{{ back }}">Back</button>
-    <button id="next" hx-get="/calendar/{{ next }}">Next</button>
+    <button class="quiet" id="back" hx-get="/calendar/{{ back }}">Back</button>
+    <button class="quiet" id="next" hx-get="/calendar/{{ next }}">Next</button>
     {% for name, address in {"Week": "week/%s" % near, "Month": "%d/%d" % (near.year, near.month), "Year": near.year}.items() %}
-      <button id="show-{{ name | lower }}" hx-get="/calendar/{{ address }}" aria-pressed="{{ 'true' if name == view else 'false' }}">{{ name }}</button>
+      <button class="quiet" id="show-{{ name | lower }}" hx-get="/calendar/{{ address }}" aria-pressed="{{ 'true' if name == view else 'false' }}">{{ name }}</button>
     {% endfor %}
   </div>
 </header>

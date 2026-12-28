@@ -43,8 +43,8 @@
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
 
-[data-colour="cobalt"] { --colour: light-dark(#2438f0, #4d5fff); }
-[data-colour="rust"] { --colour: light-dark(#b93613, #cf4720); }
-[data-colour="moss"] { --colour: light-dark(#3a6630, #4c813f); }
+[data-colour="cobalt"] { --colour: light-dark(#2438f0, #4d5fff); --hand: url("/static/cursors/cobalt.svg") 3 3, pointer; }
+[data-colour="rust"] { --colour: light-dark(#b93613, #cf4720); --hand: url("/static/cursors/rust.svg") 3 3, pointer; }
+[data-colour="moss"] { --colour: light-dark(#3a6630, #4c813f); --hand: url("/static/cursors/moss.svg") 3 3, pointer; }
 
 @media (prefers-reduced-motion: reduce) { :root { --quick: 0s; --slow: 0s; } }

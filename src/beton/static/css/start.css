@@ -7,7 +7,7 @@
   display: grid;
   grid-template-rows: 1fr auto 1fr;  /* the clock sits exactly in the middle */
   justify-items: center;
-  cursor: pointer;
+  cursor: var(--hand);
   user-select: none;
   visibility: hidden;
   pointer-events: none;

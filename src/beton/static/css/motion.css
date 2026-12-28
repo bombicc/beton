@@ -1,0 +1,17 @@
+/* From page to page: the menu's words glide to their new place, and the page follows. */
+
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+:root { --shift: 0 calc(var(--way, 0) * 5rem); }
+@media (max-width: 66em) { :root { --shift: calc(var(--way, 0) * 3rem) 0; } }  /* where the menu is a line */
+
+#menu { view-transition-name: menu; }
+::view-transition { background: var(--paper); pointer-events: none; }  /* never in the way of a click */
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .3s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(menu) { display: none; }
+::view-transition-new(menu) { animation: none; }
+::view-transition-old(root) { animation: leave .07s linear both; }
+::view-transition-new(root) { animation: arrive .26s .05s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; translate: var(--shift); } }
