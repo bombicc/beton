@@ -1,4 +1,4 @@
-// The start screen: shown the first time each day, and when you have been away.
+// The start screen: shown the first time each day, when you have been away, and with Sleep.
 // Any key or click brings the page back exactly as you left it.
 // This runs before the page is drawn, so the page never flashes first.
 
@@ -6,6 +6,7 @@
   const MINUTES_UNTIL_AWAY = 5;
 
   const page = document.documentElement;
+  const isAutomatic = () => page.dataset.start === "on";
   const isShown = () => page.classList.contains("away");
   const day = () => new Date().toLocaleDateString("sv");
   let lastUsed = Date.now();
@@ -21,7 +22,7 @@
   }
 
   function show() {
-    if (page.dataset.start === "on") page.classList.add("away");
+    page.classList.add("away");
   }
 
   function hide() {
@@ -29,25 +30,28 @@
     page.classList.remove("away");
   }
 
-  if (localStorage.getItem("started") !== day()) show();
+  if (isAutomatic() && localStorage.getItem("started") !== day()) show();
   addEventListener("DOMContentLoaded", greet);
 
   for (const name of ["pointermove", "pointerdown", "wheel", "keydown"]) {
     addEventListener(name, () => { lastUsed = Date.now(); }, { capture: true, passive: true });
   }
 
-  addEventListener("click", ({ target }) => { if (target.closest("#start")) hide(); });
+  addEventListener("click", ({ target }) => {
+    if (target.closest("#sleep")) show();
+    if (target.closest("#start")) hide();
+  });
 
   // The key only opens the page. It must not also type or press something there.
   addEventListener("keydown", (event) => {
     if (!isShown() || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     event.stopPropagation();
-    hide();
+    if (!event.repeat) hide();  // holding the key on Sleep must not open the page again
   }, { capture: true });
 
   setInterval(() => {
     greet();
-    if (!isShown() && Date.now() - lastUsed > MINUTES_UNTIL_AWAY * 60_000) show();
+    if (isAutomatic() && !isShown() && Date.now() - lastUsed > MINUTES_UNTIL_AWAY * 60_000) show();
   }, 5_000);
 }
