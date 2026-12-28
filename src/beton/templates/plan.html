@@ -9,16 +9,22 @@
   {% endif %}
   <ul class="rows">
     {% for item in items %}
+      {% set rhythm = repeats[item.id].every if item.id in repeats %}
       <li id="item-{{ item.id }}" class="editable {{ 'done' if item.done }}">
         <button id="tick-{{ item.id }}" class="tick" hx-post="/plan/{{ item.id }}/done" aria-pressed="{{ 'true' if item.done else 'false' }}">
           <i id="box-{{ item.id }}"></i>
           <time>{{ clock(item) }}</time>
-          <span>{{ item.title }}</span>
+          <span>{{ item.title }} {% if rhythm %}<small>{{ rhythm }}</small>{% endif %}</span>
         </button>
-        {{ actions(item.title, "/plan/%d" % item.id) }}
+        {{ actions(item.title, "/plan/%d" % item.id, "Remove “%s” from this day only? To stop it, edit it and choose “Doesn't repeat”." % item.title if rhythm) }}
         <form class="change" hx-put="/plan/{{ item.id }}">
           <input class="add" name="text" value="{{ (clock(item) ~ ' ' ~ item.title) | trim }}" required autocomplete="off" aria-label="Time and title">
           <label>Day <input type="date" name="day" value="{{ day }}" min="2000-01-01" max="2999-12-31"></label>
+          {% if item.id not in from_tasks %}
+            <select name="every" aria-label="How often">
+              {% for value, name in {"never": "Doesn't repeat", "daily": "Every day", "weekdays": "Weekdays", "weekly": "Every " ~ day_names[day.weekday()]}.items() %}<option value="{{ value }}" {{ "selected" if value == rhythm }}>{{ name }}</option>{% endfor %}
+            </select>
+          {% endif %}
           <button class="quiet">Save</button>
         </form>
       </li>

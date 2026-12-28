@@ -4,11 +4,15 @@
 
 #plan li { position: relative; }
 #plan .actions { position: absolute; top: .6rem; right: 0; padding-left: .75rem; background: var(--paper); }
+#plan small { display: inline-block; color: var(--soft); }  /* a ticked item's line leaves it alone */
 
+/* Editing: the text, then its day and how often */
 #plan .change { flex-wrap: wrap; gap: 0 1rem; }
 #plan .change .add { flex: 1 0 100%; }
-#plan .change label { flex: 1; color: var(--soft); }
-#plan .change [type="date"] { padding: .6rem 0; color: var(--ink); }
+#plan .change label { color: var(--soft); }
+#plan .change :is([type="date"], select) { padding: .6rem 0; color: var(--ink); }
+#plan .change select { cursor: pointer; }
+#plan .change .quiet { margin-left: auto; }
 
 .events { margin-top: .5rem; }
 .events a { display: block; margin-bottom: 4px; padding: .5rem .75rem; background: var(--level-1); text-decoration: none; }
@@ -38,6 +42,8 @@
 
 @media (max-width: 700px), (hover: none) {
   #plan .editing { column-gap: .6rem; }
+  #plan .change label { flex: 1 0 44%; }  /* Save and Remove go below the day and how often */
+  #plan .change select { flex: 1 0 48%; }
   .habits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .habit { padding: .85rem .75rem; }
   .ratings { display: grid; gap: .75rem; margin-top: -.5rem; }
@@ -48,6 +54,9 @@
 }
 @media (hover: none) {
   #plan .actions { position: static; padding: 0; }
+  #plan .editing { flex-wrap: wrap; row-gap: 0; }
+  #plan .editing > .change { display: contents; }
+  #plan select { min-height: 2.75rem; }
   .events a { padding: .7rem .75rem; }
   .suggestions button { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); }
 }

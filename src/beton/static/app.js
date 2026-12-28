@@ -288,7 +288,7 @@ if (calendar) {
     if (event.key === "Escape" && document.body.classList.contains("focused")) return toggleFocus();
     const row = find(".week") ? 1 : 7;
     const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row }[event.key];
-    if (!days || event.metaKey || event.altKey || event.target.matches("input, textarea")) return;
+    if (!days || event.metaKey || event.altKey || event.target.matches("input, select, textarea")) return;
     event.preventDefault();
     moveBy(days);
   });
@@ -296,6 +296,6 @@ if (calendar) {
   // Start a new page at midnight, unless you are still writing.
   setInterval(() => {
     const changed = thisDay() !== calendar.dataset.today;
-    if (changed && !document.activeElement.matches("input, textarea")) location.assign("/");
+    if (changed && !document.activeElement.matches("input, select, textarea")) location.assign("/");
   }, 30_000);
 }

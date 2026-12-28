@@ -29,6 +29,25 @@ class PlanItem(SQLModel, table=True):
     done: bool = False
 
 
+class Repeat(SQLModel, table=True):
+    """What to put into the plan again and again, and how often."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    title: str
+    start: time | None = None
+    end: time | None = None
+    every: str  # daily, weekdays or weekly
+    since: date
+
+
+class RepeatDay(SQLModel, table=True):
+    """A day that got its plan item from a repeat. Stays when that item is removed."""
+
+    repeat_id: int = Field(primary_key=True)
+    day: date = Field(primary_key=True)
+    plan_id: int | None = Field(default=None, index=True)
+
+
 class HabitCheck(SQLModel, table=True):
     day: date = Field(primary_key=True)
     habit: str = Field(primary_key=True)

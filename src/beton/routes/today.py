@@ -2,7 +2,7 @@
 
 from collections.abc import Collection
 from datetime import date, timedelta
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, Path, Request, Response
 from fastapi.responses import RedirectResponse
@@ -22,6 +22,7 @@ from beton.database import Database, find, is_unused, save_row
 from beton.files import get_attachments
 from beton.jobs import events_on
 from beton.preferences import is_first_start, load_preferences
+from beton.repeats import came_back_on, change_item, fill_days, repeats_on, skip_day
 from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, ReviewAnswer, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan, task_of
 from beton.templating import render
@@ -49,6 +50,8 @@ def today(request: Request, database: Database):
 @router.get("/day/{day}")
 def open_day(request: Request, database: Database, day: date):
     """Show a day. Clicking a square only needs the day itself, not the whole page."""
+    is_part = "HX-Request" in request.headers
+    month = {} if is_part else get_month(database, day.year, day.month)
     page = database.get(JournalPage, day)
     context = (
         get_plan(database, day)
@@ -59,9 +62,7 @@ def open_day(request: Request, database: Database, day: date):
             "answers": given_answers(database, day),
         }
     )
-    if "HX-Request" in request.headers:
-        return render(request, "day.html", **context)
-    return render(request, "today.html", **context, **get_month(database, day.year, day.month))
+    return render(request, "day.html" if is_part else "today.html", **context, **month)
 
 
 @router.get("/calendar/week/{day}")
@@ -123,17 +124,24 @@ def edit_plan(
     database: Database,
     item_id: int,
     text: Annotated[str, Form()],
+    every: Annotated[Literal["never", "daily", "weekdays", "weekly"] | None, Form()] = None,
     day: Annotated[date | None, Form()] = None,
 ):
-    """Correct an item, and move it if another day was picked."""
+    """Correct an item, how often it repeats, and move it if another day was picked."""
     item = find(database, PlanItem, item_id)
     old_day = item.day
-    if corrected := read_plan(text, day or old_day):
-        item.title, item.start, item.end = corrected.title, corrected.start, corrected.end
-        item.day = corrected.day
+    changed = {old_day, day or old_day}
+    if task_of(database, item):
+        every = None  # a task is done once
+    if corrected := read_plan(text, old_day):
+        if change_item(database, item, corrected, every):
+            around = {*days_in_month(old_day.year, old_day.month), *days_in_week(old_day)}
+            fill_days(database, min(around), max(around))
+            changed |= around
+        item.day = day or old_day  # only this one moves, the days after it stay
         database.add(item)
         database.commit()
-    return show_plan(request, database, old_day, changed={old_day, item.day})
+    return show_plan(request, database, old_day, changed)
 
 
 @router.post("/plan/{item_id}/move")
@@ -169,6 +177,7 @@ def remove_from_plan(request: Request, database: Database, item_id: int):
     if task := task_of(database, item):
         task.plan_id = None
         database.add(task)
+    skip_day(database, item)
     database.delete(item)
     database.commit()
     return show_plan(request, database, day)
@@ -199,12 +208,16 @@ def rate_day(database: Database, day: date, ratings: Annotated[Ratings, Form()])
 
 
 def get_plan(database: Database, day: date) -> dict:
-    unfinished = get_unfinished(database, day) if day >= date.today() else []
+    is_over = day < date.today()
+    fill_days(database, day if is_over else day - timedelta(days=1), day)
+    unfinished = [] if is_over else get_unfinished(database, day)
     offered = {item.id for item in unfinished}
-    tasks = open_tasks(database) if day >= date.today() else []
+    tasks = [] if is_over else open_tasks(database)
     return {
         "day": day,
         "items": planned_items(database, day),
+        "repeats": repeats_on(database, day),
+        "from_tasks": set(database.exec(select(Task.plan_id))),
         "plan_is_unused": is_unused(database, PlanItem),
         "square": get_squares(database, [day])[0],
         "events": events_on(database, day),
@@ -219,7 +232,7 @@ def get_unfinished(database: Database, day: date) -> list[PlanItem]:
     return database.exec(
         select(PlanItem)
         .where(PlanItem.day == day - timedelta(days=1), ~PlanItem.done)
-        .where(PlanItem.title.not_in(planned))
+        .where(PlanItem.title.not_in(planned), PlanItem.id.not_in(came_back_on(day)))
         .order_by(PlanItem.id)
     ).all()
 
@@ -244,6 +257,7 @@ def get_habits(database: Database, day: date) -> dict:
 
 def get_month(database: Database, year: int, month: int) -> dict:
     days = days_in_month(year, month)
+    fill_days(database, days[0], days[-1])
     return {
         "year": year,
         "month": month,
@@ -254,6 +268,7 @@ def get_month(database: Database, year: int, month: int) -> dict:
 
 def get_week(database: Database, day: date) -> dict:
     days = days_in_week(day)
+    fill_days(database, days[0], days[-1])
     return {
         "week": get_days(database, days),
         "back": days[0] - timedelta(days=7),
