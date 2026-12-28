@@ -6,9 +6,7 @@
 
 Every day is a square. Do nothing and it stays grey. Do a lot and it turns deep blue.
 
-Beton is a planner and journal that lives on your Mac. No account, no cloud, nobody reading over your shoulder.
-
-## Look around
+It all lives on your own computer. No account, no cloud, nobody reading over your shoulder.
 
 | **Your year**, all at once | **Dark mode**, for night owls |
 |---|---|
@@ -20,35 +18,18 @@ Beton is a planner and journal that lives on your Mac. No account, no cloud, nob
 | **Photos**, month by month | **A start screen** for a calm morning |
 | ![Pictures sorted by month](docs/photos.png) | ![A large clock over the blurred calendar](docs/start.png) |
 
-There are also tasks, notes, courses and books, a short evening review, and a search that takes you to the exact word. Don't need something? Switch it off in Settings.
+Also inside: tasks, notes, courses, an evening review, and a search that jumps to the exact word. Switch off what you don't need.
 
 ## Get it
 
-You need a Mac with [Homebrew](https://brew.sh). Paste this into Terminal:
+Install [git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/getting-started/installation/) and [just](https://just.systems/man/en/packages.html). On a Mac with [Homebrew](https://brew.sh), that's `brew install uv just`. Then:
 
 ```sh
-brew install uv just
 git clone https://github.com/Flacarel/beton.git
 cd beton
 just run
 ```
 
-Your browser opens and your first day is waiting. Keep Terminal open while you use Beton.
+Works on Mac, Linux and Windows. `Ctrl+C` stops it, `git pull` updates it, and `just` lists the other commands.
 
-| Command | What it does |
-|---|---|
-| `just run` | Starts Beton. `Ctrl+C` stops it |
-| `git pull` | Gets the newest version |
-| `just test` | Runs the tests |
-| `just check` | Looks for mistakes and untidy code |
-| `just format` | Tidies the code |
-
-## Good to know
-
-- Type `18:00 Call mum` or `6pm Gym` and it lands in your plan at the right time.
-- Press `N` on any page to save a thought before it runs away.
-- Everything stays in `~/Library/Application Support/Beton`. *Export* in Settings puts it all in one zip, and *Import* brings it back.
-
-## Licence
-
-[MIT](LICENSE). The font is Inter Tight, under the SIL Open Font License.
+[MIT](LICENSE) licence. The font is Inter Tight, under the SIL Open Font License.

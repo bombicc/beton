@@ -132,8 +132,8 @@ find("#appearance")?.addEventListener("change", ({ target }) => {
 document.addEventListener("click", ({ target }) => {
   if (!target.closest("#theme")) return;
   const page = document.documentElement;
-  const macIsDark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const isDark = page.dataset.theme === "system" ? macIsDark : page.dataset.theme === "dark";
+  const systemIsDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const isDark = page.dataset.theme === "system" ? systemIsDark : page.dataset.theme === "dark";
   const theme = isDark ? "light" : "dark";
   page.dataset.theme = theme;
   const choice = find(`#appearance [value="${theme}"]`);

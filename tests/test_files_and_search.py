@@ -1,13 +1,10 @@
 import json
-import shutil
-import subprocess
 from datetime import date
 from io import BytesIO
-from pathlib import Path
 from urllib.parse import quote
 from zipfile import ZipFile
 
-import pytest
+from PIL import ExifTags, Image
 
 from beton.preferences import data_dir
 
@@ -117,12 +114,10 @@ def test_search_ignores_accents_and_capitals(client):
         assert "Întâlnire cu Ștefan" in client.post("/search", data={"words": words}).text
 
 
-@pytest.mark.skipif(not shutil.which("sips"), reason="only Macs convert photos")
-def test_iphone_photos_become_pictures(client, tmp_path):
-    icon = Path(__file__).parents[1] / "docs" / "notes.png"
-    photo = tmp_path / "beach.heic"
-    subprocess.run(["sips", "-s", "format", "heic", icon, "--out", photo], capture_output=True)
-    assert 'alt="beach.jpg"' in upload(client, "beach.HEIC", photo.read_bytes()).text
+def test_iphone_photos_become_pictures(client):
+    photo = BytesIO()
+    Image.effect_noise((1200, 900), 50).convert("RGB").save(photo, "HEIF")
+    assert 'alt="beach.jpg"' in upload(client, "beach.HEIC", photo.getvalue()).text
     assert client.get("/files/1").headers["content-type"] == "image/jpeg"
 
     small, large = client.get("/files/1/preview").content, client.get("/files/1").content
@@ -163,3 +158,13 @@ def test_every_finished_task_can_be_found(client):
         client.post(f"/tasks/{number}/done")
     page = client.get("/tasks").text
     assert all(f'id="task-{number}"' in page for number in range(1, 41))
+
+
+def test_previews_stand_upright(client):
+    photo, sideways = BytesIO(), Image.Exif()
+    sideways[ExifTags.Base.Orientation] = 6  # how a phone marks a photo taken upright
+    Image.new("RGB", (1200, 900)).save(photo, "JPEG", exif=sideways)
+    upload(client, "tower.jpg", photo.getvalue())
+    with Image.open(BytesIO(client.get("/files/1/preview").content)) as preview:
+        assert preview.size == (480, 640)
+        assert ExifTags.Base.Orientation not in preview.getexif()
