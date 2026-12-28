@@ -262,6 +262,7 @@ if (location.hash) {
 
 document.addEventListener("click", ({ target: score }) => {
   if (!score.matches(".ratings [type=radio]")) return;
+  if (!score.matches(":focus-visible")) score.blur();  // after a mouse click, the arrow keys go to other days again
   const clear = score.defaultChecked;
   for (const each of score.form.elements[score.name]) each.defaultChecked = each === score && !clear;
   if (!clear) return;
@@ -364,7 +365,8 @@ if (calendar) {
     if (document.body.classList.contains("focused")) return event.key === "Escape" && toggleFocus();
     const row = find(".week") ? 1 : 7;
     const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row }[event.key];
-    if (!days || event.metaKey || event.altKey || event.target.matches("input, select, textarea")) return;
+    const isTyping = event.target.matches("input, select, textarea") && !event.target.matches("#add:placeholder-shown");
+    if (!days || event.metaKey || event.altKey || isTyping) return;
     event.preventDefault();
     moveBy(days);
   });
