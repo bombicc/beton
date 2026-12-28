@@ -38,10 +38,12 @@
       <header><h2>Done each week</h2><p>Things ticked off in your plan.</p></header>
       {{ columns(weeks) }}
     </section>
-    <section>
-      <header><h2>Best weekdays</h2><p>How much of your plan you do, over the last 12 weeks.</p></header>
-      {{ columns(weekdays, "%") }}
-    </section>
+    {% if weekdays %}
+      <section>
+        <header><h2>Best weekdays</h2><p>How much of your plan you do, over the last 12 weeks.</p></header>
+        {{ columns(weekdays, "%") }}
+      </section>
+    {% endif %}
   {% else %}
     <section>
       <header><h2>Charts</h2></header>

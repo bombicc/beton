@@ -62,6 +62,14 @@ def test_charts_wait_until_something_is_finished(client):
     assert "Done each week" in client.get("/insights").text
 
 
+def test_weekdays_wait_for_a_day_that_is_over(client):
+    for day in (TODAY, TODAY - timedelta(days=1)):
+        assert "Best weekdays" not in client.get("/insights").text
+        client.post(f"/day/{day}/plan", data={"text": "Study"})
+        client.post(f"/plan/{1 if day == TODAY else 2}/done")
+    assert "Best weekdays" in client.get("/insights").text
+
+
 def test_weekdays_show_how_much_of_the_plan_got_done(database):
     monday = TODAY - timedelta(days=TODAY.weekday(), weeks=1)
     for done in (True, True, True, False):

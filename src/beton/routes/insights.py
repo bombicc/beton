@@ -24,7 +24,7 @@ def show_insights(request: Request, database: Database):
     return render(
         request,
         "insights.html",
-        summary=summary if followed is not None else ("", "Nothing planned in the last 30 days"),
+        summary=summary if followed is not None else ("", "No planned days to look back on"),
         goals=goal_progress(database),
         measures=available_measures(),
         periods=PERIODS,
