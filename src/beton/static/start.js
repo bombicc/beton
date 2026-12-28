@@ -1,15 +1,17 @@
 // The start screen: shown the first time each day, and when you have been away.
 // Any key or click brings the page back exactly as you left it.
+// This runs before the page is drawn, so the page never flashes first.
 
 {
   const MINUTES_UNTIL_AWAY = 5;
 
-  const screen = document.getElementById("start");
-  const isShown = () => screen.classList.contains("shown");
+  const page = document.documentElement;
+  const isShown = () => page.classList.contains("away");
   const day = () => new Date().toLocaleDateString("sv");
   let lastUsed = Date.now();
 
   function greet() {
+    const screen = document.getElementById("start");
     const now = new Date();
     const hour = now.getHours();
     const part = hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 18 ? "afternoon" : "evening";
@@ -19,23 +21,22 @@
   }
 
   function show() {
-    if (document.documentElement.dataset.start === "off") return;
-    greet();
-    screen.classList.add("shown");
+    if (page.dataset.start === "on") page.classList.add("away");
   }
 
   function hide() {
     localStorage.setItem("started", day());
-    screen.classList.remove("shown");
+    page.classList.remove("away");
   }
 
   if (localStorage.getItem("started") !== day()) show();
+  addEventListener("DOMContentLoaded", greet);
 
   for (const name of ["pointermove", "pointerdown", "wheel", "keydown"]) {
     addEventListener(name, () => { lastUsed = Date.now(); }, { capture: true, passive: true });
   }
 
-  screen.addEventListener("click", hide);
+  addEventListener("click", ({ target }) => { if (target.closest("#start")) hide(); });
 
   // The key only opens the page. It must not also type or press something there.
   addEventListener("keydown", (event) => {
@@ -46,7 +47,7 @@
   }, { capture: true });
 
   setInterval(() => {
-    if (isShown()) greet();
-    else if (Date.now() - lastUsed > MINUTES_UNTIL_AWAY * 60_000) show();
+    greet();
+    if (!isShown() && Date.now() - lastUsed > MINUTES_UNTIL_AWAY * 60_000) show();
   }, 5_000);
 }

@@ -51,9 +51,11 @@ async def block_other_websites(request: Request, call_next):
 
 @app.middleware("http")
 async def always_show_the_latest(request: Request, call_next):
-    """Stop the browser from showing an old copy of a page after going back."""
+    """Stop the browser from using old copies of pages, and of styles after an update."""
     response = await call_next(request)
-    if not request.url.path.startswith(("/static/", "/files/")):
+    if request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"  # keep a copy, but ask if it is current
+    elif not request.url.path.startswith("/files/"):
         response.headers["Cache-Control"] = "no-store"
     return response
 

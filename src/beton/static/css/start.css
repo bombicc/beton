@@ -1,4 +1,4 @@
-/* Start screen: a blurred wall of days that clears into the page. */
+/* Start screen: a blurred wall of days in front of the page. */
 
 #start {
   --deep: color-mix(in oklab, var(--colour) 45%, #000);
@@ -11,22 +11,25 @@
   cursor: pointer;
   user-select: none;
   visibility: hidden;
+  pointer-events: none;
+  background: #0a0a0a00;
   backdrop-filter: blur(0);
-  transition: backdrop-filter var(--slow) var(--cut), visibility 0s var(--slow);
+  transition: background calc(var(--slow) * .45) ease-out, backdrop-filter var(--slow) ease-in-out, visibility 0s var(--slow);
 }
-#start.shown { visibility: visible; backdrop-filter: blur(3rem); transition-delay: 0s; }
-#start > * { position: absolute; opacity: 0; transition: opacity calc(var(--slow) * .7); }
-#start.shown > * { opacity: 1; transition-duration: var(--slow); }
+.away #start { visibility: visible; pointer-events: auto; background: #0a0a0a; backdrop-filter: blur(3rem); transition-delay: 0s; }
+
+/* The colours melt away first, then the page comes into focus. */
+#start > * { position: absolute; opacity: 0; transition: opacity calc(var(--slow) * .45) ease-out; }
+.away #start > * { opacity: 1; }
 
 /* Two walls of squares drift past each other. They stop after a while to save the battery. */
 #start i { inset: -30%; filter: blur(4.5rem); will-change: transform; animation: drift 14s ease-in-out 20 alternate paused; }
-#start.shown i { animation-play-state: running; }
+.away #start i { animation-play-state: running; }
 #start i:first-child {
   background:
     linear-gradient(var(--deep) 0 0) 22% 82% / 34% 36%,
     linear-gradient(var(--colour) 0 0) 82% 30% / 36% 44%,
-    linear-gradient(var(--colour) 0 0) 40% 26% / 20% 22%,
-    #0a0a0a;
+    linear-gradient(var(--colour) 0 0) 40% 26% / 20% 22%;
   background-repeat: no-repeat;
 }
 #start i + i {

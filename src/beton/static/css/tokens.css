@@ -37,7 +37,7 @@
 
   --cut: cubic-bezier(.76, 0, .18, 1);
   --quick: .15s;
-  --slow: .9s;
+  --slow: 1.6s;
 }
 
 [data-theme="light"] { color-scheme: light; }
