@@ -6,11 +6,10 @@ from datetime import date, timedelta
 from math import ceil
 from statistics import mean
 
-from sqlmodel import Session, select
+from sqlmodel import Session
 
-from beton.habits import days_checked
+from beton.habits import days_checked, done_or_not, hours_slept, scores_of
 from beton.preferences import load_preferences
-from beton.tables import DayRating
 
 SPANS = {"month": 30, "quarter": 91, "year": 364}  # days
 MOST_POINTS = 91
@@ -133,15 +132,13 @@ RATING = Scale(5, {number: str(number) for number in range(1, 6)}, lambda value:
 
 def get_trends(database: Session, span: str) -> list[Trend]:
     """What you use now, in your own order. What has nothing in this time is left out."""
-    preferences, today = load_preferences(), date.today()
-    ratings = database.exec(select(DayRating).where(DayRating.day <= today)).all()
-    trends = []
-    for name in preferences.ratings:
-        values = {each.day: getattr(each, name) for each in ratings if getattr(each, name)}
-        if name == "sleep":
-            trends.append(Trend(name, "Slept", values, span, hours(values), "hours on average"))
-        else:
-            trends.append(Trend(name, name.capitalize(), values, span, RATING, "on average"))
+    preferences, trends = load_preferences(), []
+    for rating in preferences.ratings:
+        values = scores_of(database, rating)
+        trends.append(Trend(f"rating {rating}", rating, values, span, RATING, "on average"))
+    if preferences.sleep:
+        slept = hours_slept(database)
+        trends.append(Trend("sleep", "Slept", slept, span, hours(slept), "hours on average"))
     for habit in preferences.habits:
         values = done_or_not(days_checked(database, habit))
         trends.append(Trend(f"habit {habit}", habit, values, span, HABIT, "days a week"))
@@ -159,15 +156,6 @@ def some_dates(span: str) -> list[date]:
 
 
 def hours(slept: Values) -> Scale:
-    longest = ceil(max(slept.values(), default=8))
+    longest = ceil(max([8, *slept.values()]))
     lines = {number: f"{number} h" for number in range(0, longest + 1, 2 if longest < 13 else 4)}
     return Scale(longest, lines, lambda value: f"{round(value, 1):g} hours")
-
-
-def done_or_not(done: set[date]) -> Values:
-    """1 or 0 for each day since the habit began. Today only counts once it is done."""
-    if not done:
-        return {}
-    first = min(done)
-    days = [first + timedelta(days=number) for number in range((date.today() - first).days)]
-    return {day: int(day in done) for day in days} | dict.fromkeys(done, 1)

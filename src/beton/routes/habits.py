@@ -5,7 +5,7 @@ from fastapi import APIRouter, Request
 from beton.database import Database, is_unused
 from beton.habits import count_streak, days_checked, habit_row, rating_rows
 from beton.preferences import load_preferences
-from beton.tables import DayRating, HabitCheck
+from beton.tables import HabitCheck, Score, Sleep
 from beton.templating import render
 
 router = APIRouter()
@@ -25,7 +25,7 @@ def habits(request: Request, database: Database):
         habits=rows,
         ratings=rating_rows(database),
         habits_are_unused=is_unused(database, HabitCheck),
-        ratings_are_unused=is_unused(database, DayRating),
+        ratings_are_unused=is_unused(database, Score) and is_unused(database, Sleep),
     )
 
 

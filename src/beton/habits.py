@@ -4,10 +4,11 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from sqlalchemy import delete, update
+from sqlalchemy.orm import InstrumentedAttribute
 from sqlmodel import Session, select
 
 from beton.preferences import load_preferences
-from beton.tables import DayRating, HabitCheck
+from beton.tables import HabitCheck, Score, Sleep
 
 DAYS_SHOWN = 30
 MAX_LEVEL = 5
@@ -30,11 +31,29 @@ def days_checked(database: Session, habit: str) -> set[date]:
     return set(database.exec(select(HabitCheck.day).where(HabitCheck.habit == habit)))
 
 
-def rename_habit(database: Session, old: str, new: str) -> None:
-    """Give a habit's days its new name. A day that had both keeps one."""
-    renamed = update(HabitCheck).where(HabitCheck.habit == old).values(habit=new)
+def done_or_not(done: set[date]) -> dict[date, int]:
+    """1 or 0 for each day since the habit began. Today only counts once it is done."""
+    if not done:
+        return {}
+    first = min(done)
+    days = [first + timedelta(days=number) for number in range((date.today() - first).days)]
+    return {day: int(day in done) for day in days} | dict.fromkeys(done, 1)
+
+
+def scores_of(database: Session, rating: str) -> dict[date, int]:
+    scores = select(Score.day, Score.score).where(Score.rating == rating, Score.score.is_not(None))
+    return dict(database.exec(scores).all())
+
+
+def hours_slept(database: Session) -> dict[date, float]:
+    return dict(database.exec(select(Sleep.day, Sleep.hours).where(Sleep.hours.is_not(None))).all())
+
+
+def rename(database: Session, column: InstrumentedAttribute, old: str, new: str) -> None:
+    """Give the days of a habit or rating its new name. A day that had both keeps one."""
+    renamed = update(column.class_).where(column == old).values({column: new})
     database.exec(renamed.prefix_with("OR IGNORE"))
-    database.exec(delete(HabitCheck).where(HabitCheck.habit == old))
+    database.exec(delete(column.class_).where(column == old))
     database.commit()
 
 
@@ -57,17 +76,16 @@ def habit_row(days: set[date]) -> list[Cell]:
     ]
 
 
-def rating_rows(database: Session) -> dict[str, list[Cell]]:
-    """The ratings you use, darker when higher."""
-    recent = select(DayRating).where(DayRating.day >= recent_days()[0])
-    ratings = {rating.day: rating for rating in database.exec(recent)}
-    return {
-        "Slept" if name == "sleep" else name.capitalize(): [
-            (slept if name == "sleep" else scored)(day, getattr(ratings.get(day), name, None))
-            for day in recent_days()
-        ]
-        for name in load_preferences().ratings
-    }
+def rating_rows(database: Session) -> list[tuple[str, list[Cell]]]:
+    """What you rate and how long you slept, darker when higher."""
+    preferences, rows = load_preferences(), []
+    for rating in preferences.ratings:
+        scores = scores_of(database, rating)
+        rows.append((rating, [scored(day, scores.get(day)) for day in recent_days()]))
+    if preferences.sleep:
+        hours = hours_slept(database)
+        rows.append(("Slept", [slept(day, hours.get(day)) for day in recent_days()]))
+    return rows
 
 
 def scored(day: date, score: int | None) -> Cell:

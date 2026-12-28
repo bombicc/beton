@@ -16,6 +16,7 @@ from sqlmodel import Session, SQLModel, create_engine, select
 
 from beton import tables  # noqa: F401  (creating the database needs to know every table)
 from beton.preferences import data_dir
+from beton.upgrade import upgrade_database
 
 BACKUPS_KEPT = 14
 opening = Lock()
@@ -28,6 +29,8 @@ def open_database(folder: Path):
     engine = create_engine(f"sqlite:///{folder / 'beton.db'}")
     event.listen(engine, "connect", lambda opened, _: opened.create_function("plain", 1, plain))
     SQLModel.metadata.create_all(engine)
+    with engine.begin() as connection:
+        upgrade_database(connection)
     return engine
 
 

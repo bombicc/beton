@@ -33,16 +33,12 @@ def test_the_menu_follows_your_order(client):
     assert places == sorted(places)
 
 
-def test_a_rating_that_is_switched_off_keeps_its_value(client):
-    client.put(f"/day/{TODAY}/ratings", data={"mood": 4, "sleep": 8})
+def test_sleep_that_is_switched_off_keeps_its_hours(client):
+    client.put(f"/day/{TODAY}/sleep", data={"hours": 8})
     choose(client, sleep="false")
-    assert 'name="sleep"' not in client.get("/").text
-    client.put(f"/day/{TODAY}/ratings", data={"mood": 2})
-    choose(client, sleep="true", mood="false")
-    page = client.get("/").text
-    assert 'name="sleep" min="0" max="24" step="any" value="8"' in page
-    assert 'name="mood"' not in page
-    assert "Mood" not in client.get("/habits").text
+    assert 'name="hours"' not in client.get("/").text
+    choose(client, sleep="true")
+    assert 'name="hours" min="0" max="24" step="any" value="8"' in client.get("/").text
 
 
 def test_review_steps_can_be_switched_off(client):
@@ -82,14 +78,14 @@ def test_the_calendar_opens_the_way_you_left_it(client, address, view):
 
 
 def test_defaults_come_back_without_touching_what_you_wrote(client):
-    mine = {"habits": ["Swim"], "questions": ["Why?"], "order": ["notes"]}
-    save_preferences(Preferences(theme="dark", idle=0, mood=False, **mine))
+    mine = {"habits": ["Swim"], "ratings": ["Stress"], "questions": ["Why?"], "order": ["notes"]}
+    save_preferences(Preferences(theme="dark", idle=0, sleep=False, **mine))
     client.post("/settings/defaults")
     assert load_preferences() == Preferences(**mine)
 
 
 def test_changes_at_the_same_time_all_count(client):
-    choices = [("theme", "dark"), ("mood", "false"), ("size", "large"), ("clock", "12")] * 4
+    choices = [("theme", "dark"), ("sleep", "false"), ("size", "large"), ("clock", "12")] * 4
     with ThreadPoolExecutor() as pool:
         list(pool.map(lambda pair: choose(client, **{pair[0]: pair[1]}), choices))
-    assert load_preferences() == Preferences(theme="dark", mood=False, size="large", clock="12")
+    assert load_preferences() == Preferences(theme="dark", sleep=False, size="large", clock="12")

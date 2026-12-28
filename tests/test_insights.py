@@ -7,7 +7,7 @@ from beton import insights
 from beton.database import open_database
 from beton.jobs import move_to_stage
 from beton.preferences import data_dir
-from beton.tables import Application, DayRating, HabitCheck, PlanItem
+from beton.tables import Application, HabitCheck, PlanItem, Score, Sleep
 
 TODAY = date.today()
 
@@ -93,17 +93,19 @@ def test_moving_a_job_back_undoes_the_reply(database):
 
 
 def rate(database, ago, sleep, mood):
-    database.add(DayRating(day=TODAY - timedelta(days=ago), sleep=sleep, mood=mood))
+    day = TODAY - timedelta(days=ago)
+    database.add(Sleep(day=day, hours=sleep))
+    database.add(Score(day=day, rating="Mood", score=mood))
     database.commit()
 
 
-def test_mood_is_compared_only_with_enough_days(database):
+def test_ratings_are_compared_only_with_enough_days(database):
     for ago in range(19):
         rate(database, ago, *((8, 5) if ago < 10 else (5, 2)))
-    assert insights.what_goes_with_mood(database) == {}
+    assert insights.what_goes_together(database) == {}
 
     rate(database, 19, 5, 2)
-    [found] = insights.what_goes_with_mood(database)["7 hours of sleep or more"].values()
+    [found] = insights.what_goes_together(database)["7 hours of sleep or more"].values()
     assert (found.with_it, found.without, found.change) == (5, 2, 3)
 
 
@@ -118,7 +120,7 @@ def test_the_best_weekday_stands_out(client):
 
 
 @pytest.mark.parametrize(
-    ("with_it", "without", "shade"), [(3.3, 3, "level-1"), (5, 1, "level-5"), (2, 3, "worse")]
+    ("with_it", "without", "shade"), [(3.3, 3, "level-1"), (5, 1, "level-5"), (2, 3, "lower")]
 )
 def test_a_bigger_difference_is_darker(with_it, without, shade):
     assert insights.Difference(with_it, without).shade == shade
@@ -130,10 +132,10 @@ def test_days_before_a_habit_began_are_not_compared(database):
     for ago in range(10):
         database.add(HabitCheck(day=TODAY - timedelta(days=ago), habit="Read"))
     database.commit()
-    assert insights.what_goes_with_mood(database) == {}
+    assert insights.what_goes_together(database) == {}
 
 
 def test_what_makes_no_difference_is_left_out(database):
     for ago in range(40):
         rate(database, ago, 8 if ago % 2 else 5, 3)
-    assert insights.what_goes_with_mood(database) == {}
+    assert insights.what_goes_together(database) == {}

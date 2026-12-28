@@ -304,7 +304,7 @@ if (location.hash) {
   place?.scrollIntoView();
 }
 
-// Clicking the chosen mood or energy again clears it. defaultChecked remembers what was chosen before the click.
+// Clicking the chosen score again clears it. defaultChecked remembers what was chosen before the click.
 
 document.addEventListener("click", ({ target: score }) => {
   if (!score.matches(".ratings [type=radio]")) return;

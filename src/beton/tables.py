@@ -53,11 +53,17 @@ class HabitCheck(SQLModel, table=True):
     habit: str = Field(primary_key=True)
 
 
-class DayRating(SQLModel, table=True):
+class Score(SQLModel, table=True):
+    """What you gave a day for one of your ratings, like mood."""
+
     day: date = Field(primary_key=True)
-    mood: int | None = None  # 1 to 5
-    energy: int | None = None  # 1 to 5
-    sleep: float | None = None  # hours
+    rating: str = Field(primary_key=True)
+    score: int | None = None  # 1 to 5, or None once you cleared it
+
+
+class Sleep(SQLModel, table=True):
+    day: date = Field(primary_key=True)
+    hours: float | None = None
 
 
 class ReviewAnswer(SQLModel, table=True):

@@ -16,7 +16,8 @@ def available_steps(day: date) -> list[str]:
     """Leave out what you switched off, what would be empty, and planning a day in the past."""
     preferences = load_preferences()
     skipped = {step for step in TITLES if not getattr(preferences, f"review_{step}")}
-    if "habits" in preferences.disabled_modules or not (preferences.habits or preferences.ratings):
+    is_empty = not (preferences.habits or preferences.ratings or preferences.sleep)
+    if is_empty or "habits" in preferences.disabled_modules:
         skipped.add("habits")
     if day + timedelta(days=1) < date.today():
         skipped.add("tomorrow")

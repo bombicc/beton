@@ -6,7 +6,6 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, Path, Request, Response
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, Field
 from sqlmodel import func, select
 
 from beton.calendar import (
@@ -31,7 +30,7 @@ from beton.repeats import (
     skip_day,
 )
 from beton.review import available_steps
-from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, ReviewAnswer, Task
+from beton.tables import HabitCheck, JournalPage, PlanItem, ReviewAnswer, Score, Sleep, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan, task_of
 from beton.templating import render
 
@@ -40,12 +39,6 @@ router = APIRouter()
 Year = Annotated[int, Path(ge=1900, le=2999)]
 Month = Annotated[int, Path(ge=1, le=12)]
 CalendarDay = Annotated[date, Path(ge=date(1900, 1, 1), le=date(2999, 12, 31))]
-
-
-class Ratings(BaseModel):
-    mood: int | None = Field(default=None, ge=1, le=5)
-    energy: int | None = Field(default=None, ge=1, le=5)
-    sleep: float | None = Field(default=None, ge=0, le=24)
 
 
 @router.get("/")
@@ -216,12 +209,22 @@ def switch_habit(request: Request, database: Database, day: date, habit: Annotat
     return render(request, "habit.html", day=day, habit=habit, checked=checked)
 
 
-@router.put("/day/{day}/ratings")
-def rate_day(database: Database, day: date, ratings: Annotated[Ratings, Form()]):
-    """Save the ratings you use. One that is switched off keeps what it had."""
-    before = database.get(DayRating, day) or DayRating(day=day)
-    used = ratings.model_dump(include=set(load_preferences().ratings))
-    save_row(database, before.model_copy(update=used))
+@router.put("/day/{day}/rating")
+def rate_day(
+    database: Database,
+    day: date,
+    rating: Annotated[str, Form()],
+    score: Annotated[int | None, Form(ge=1, le=5)] = None,
+):
+    save_row(database, Score(day=day, rating=rating, score=score))
+    return Response(status_code=204)
+
+
+@router.put("/day/{day}/sleep")
+def write_sleep(
+    database: Database, day: date, hours: Annotated[float | None, Form(ge=0, le=24)] = None
+):
+    save_row(database, Sleep(day=day, hours=hours))
     return Response(status_code=204)
 
 
@@ -279,9 +282,12 @@ def given_answers(database: Database, day: date) -> list[ReviewAnswer]:
 
 def get_habits(database: Database, day: date) -> dict:
     checks = select(HabitCheck.habit).where(HabitCheck.day == day)
+    scores = select(Score.rating, Score.score).where(Score.day == day)
+    slept = database.get(Sleep, day)
     return {
         "checked": set(database.exec(checks)),
-        "rating": database.get(DayRating, day) or DayRating(day=day),
+        "scores": dict(database.exec(scores).all()),
+        "slept": slept.hours if slept else None,
     }
 
 

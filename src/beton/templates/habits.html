@@ -45,7 +45,7 @@
       <p>The stronger the colour, the higher the number.</p>
     </header>
     {% if preferences.examples and ratings_are_unused %}{{ examples.strips({"Mood": "324354233454323445345334544354", "Slept": "233214432343221344323443213344"}) }}
-    {% else %}<ul class="strips">{% for name, cells in ratings.items() %}{{ strip(name, cells) }}{% if loop.last %}{{ dates(cells) }}{% endif %}{% endfor %}</ul>{% endif %}
+    {% else %}<ul class="strips">{% for name, cells in ratings %}{{ strip(name, cells) }}{% if loop.last %}{{ dates(cells) }}{% endif %}{% endfor %}</ul>{% endif %}
   </section>
 </main>
 {% endblock %}

@@ -8,6 +8,15 @@ def check(client, *days_ago):
         client.post(f"/day/{TODAY - timedelta(days=ago)}/habit", data={"habit": "Read"})
 
 
+def rate(client, rating, score, status=204):
+    answer = client.put(f"/day/{TODAY}/rating", data={"rating": rating, "score": score})
+    assert answer.status_code == status
+
+
+def sleep(client, hours, status=204):
+    assert client.put(f"/day/{TODAY}/sleep", data={"hours": hours}).status_code == status
+
+
 def test_streaks_count_days_in_a_row(client):
     check(client, 0, 1, 2, 4)
     assert "3 days in a row" in client.get("/habits").text
@@ -24,8 +33,8 @@ def test_a_missed_day_ends_the_streak(client):
 
 
 def test_ratings_are_saved_and_shown(client):
-    saved = client.put(f"/day/{TODAY}/ratings", data={"mood": 4, "sleep": "7.5"})
-    assert saved.status_code == 204
+    rate(client, "Mood", 4)
+    sleep(client, "7.5")
     assert 'value="4" checked' in client.get("/").text
     page = client.get("/habits").text
     assert "4 of 5" in page
@@ -33,14 +42,40 @@ def test_ratings_are_saved_and_shown(client):
 
 
 def test_ratings_can_be_cleared(client):
-    client.put(f"/day/{TODAY}/ratings", data={"sleep": "7"})
-    client.put(f"/day/{TODAY}/ratings", data={"sleep": ""})
-    assert "7 hours" not in client.get("/habits").text
+    sleep(client, "7")
+    sleep(client, "")
+    rate(client, "Mood", 4)
+    rate(client, "Mood", "")
+    page = client.get("/habits").text
+    assert "7 hours" not in page
+    assert "4 of 5" not in page
+    assert "checked" not in client.get("/").text.split('class="ratings"')[1]
 
 
 def test_impossible_ratings_are_rejected(client):
-    for ratings in ({"mood": 6}, {"energy": 0}, {"sleep": 25}):
-        assert client.put(f"/day/{TODAY}/ratings", data=ratings).status_code == 422
+    for score in (6, 0, "good"):
+        rate(client, "Mood", score, status=422)
+    sleep(client, 25, status=422)
+
+
+def test_your_own_ratings_are_like_any_other(client):
+    for name in ("Stress", "Calm & <quiet>"):
+        client.post("/settings/ratings", data={"entry": name})
+        rate(client, name, 2)
+    for page in ("/", "/habits", "/insights"):
+        text = client.get(page).text
+        assert "Stress" in text
+        assert "Calm &amp; &lt;quiet&gt;" in text
+    client.put("/settings/ratings", data={"entry": ["Mood", "Energy"]})
+    assert "Stress" not in client.get("/habits").text
+
+
+def test_a_renamed_rating_keeps_its_days(client):
+    rate(client, "Mood", 4)
+    client.put("/settings/ratings", data={"entry": ["Feeling", "Energy"]})
+    page = client.get("/habits").text
+    assert "4 of 5" in page
+    assert "Mood" not in page
 
 
 def test_a_renamed_habit_keeps_its_days(client):
