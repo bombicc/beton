@@ -1,8 +1,8 @@
 {% macro score(name, label, value) %}
-<fieldset>
-  <legend>{{ label }}</legend>
+<div role="radiogroup" aria-label="{{ label }}">
+  <span>{{ label }}</span>
   {% for number in range(1, 6) %}<label><input type="radio" name="{{ name }}" value="{{ number }}" {{ "checked" if number == value }}>{{ number }}</label>{% endfor %}
-</fieldset>
+</div>
 {% endmacro %}
 <form class="ratings" hx-put="/day/{{ day }}/ratings" hx-trigger="change, submit" hx-swap="none" hx-sync="this:replace">
   {{ score("mood", "Mood", rating.mood) }}

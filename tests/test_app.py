@@ -48,7 +48,7 @@ def test_journal_is_saved_per_day(client):
 
 
 def test_habits_can_be_changed_and_ticked(client):
-    client.put("/settings/habits", data={"habits": "Swim\n\n  Read \nSwim"})
+    client.put("/settings/habits", data={"entry": ["Swim", "", "  Read ", "Swim"]})
     page = client.get("/").text
     assert page.count('name="habit"') == 2
     assert 'aria-pressed="true"' in client.post(f"/day/{TODAY}/habit", data={"habit": "Swim"}).text
@@ -82,9 +82,11 @@ def test_switching_the_theme_keeps_the_colour(client):
 
 
 def test_the_start_screen_can_be_switched_off(client):
-    assert 'data-start="on"' in client.get("/").text
-    client.post("/settings/appearance", data={"start": "off"})
-    assert 'data-start="off"' in client.get("/").text
+    assert 'data-start="true"' in client.get("/").text
+    client.post("/settings/appearance", data={"start": ["false", "true"]})
+    assert 'data-start="true"' in client.get("/").text
+    client.post("/settings/appearance", data={"start": "false"})
+    assert 'data-start="false"' in client.get("/").text
 
 
 def test_the_time_until_sleep_can_be_changed(client):

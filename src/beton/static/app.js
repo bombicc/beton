@@ -18,11 +18,21 @@ document.addEventListener("input", ({ target }) => {
   if (target.id === "text") find("#saved").textContent = "";
 });
 
+// A half-typed date keeps its old value, so it can't hold back the rest of a job.
+function keepOldDates(form, values) {
+  for (const { name, defaultValue } of form.querySelectorAll("input:invalid")) values.set(name, defaultValue);
+  return values;
+}
+
+document.addEventListener("htmx:configRequest", ({ detail }) => {
+  if (detail.elt.matches(".details")) keepOldDates(detail.elt, detail.formData);
+});
+
 // Closing the tab right after typing must not lose the last words.
 addEventListener("pagehide", () => {
   const edited = document.activeElement?.closest("[hx-put]");
   if (!edited) return;
-  const fields = edited.matches("form") ? new FormData(edited) : { [edited.name]: edited.value };
+  const fields = edited.matches("form") ? keepOldDates(edited, new FormData(edited)) : { [edited.name]: edited.value };
   fetch(edited.getAttribute("hx-put"), { method: "PUT", body: new URLSearchParams(fields), keepalive: true });
 });
 
@@ -65,7 +75,7 @@ document.addEventListener("htmx:afterSettle", () => {
 // Settings: apply appearance changes straight away, while htmx saves them.
 
 find("#appearance")?.addEventListener("change", ({ target }) => {
-  document.documentElement.dataset[target.name] = target.value;
+  document.documentElement.dataset[target.name] = target.type === "checkbox" ? target.checked : target.value;
 });
 
 // Menu: switch between light and dark
@@ -144,7 +154,9 @@ function moveBy(days) {
   const [year, month, day] = openDay().split("-").map(Number);
   const target = new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
   const square = document.getElementById(`square-${target}`);
-  square ? square.click() : location.assign(`/day/${target}`);
+  if (!square) return location.assign(`/day/${target}`);
+  find("[data-open]").dataset.open = target; // so a second quick key press counts from here
+  square.click();
 }
 
 function toggleFocus() {

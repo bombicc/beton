@@ -20,12 +20,12 @@
 .habit.done { background-size: 100% 100%; color: #fff; }
 
 .ratings { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: -.75rem; color: var(--soft); }
-.ratings fieldset { display: flex; align-items: center; gap: 4px; padding: 0; border: 0; }
-.ratings legend { float: left; padding: 0 .5rem 0 0; }
-.ratings fieldset label { position: relative; width: 1.6rem; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; cursor: pointer; transition: background var(--quick); }
-.ratings fieldset label:hover { background: var(--level-1); }
-.ratings fieldset label:has(:checked) { background: var(--colour); color: #fff; }
-.ratings fieldset label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ratings div { display: flex; align-items: center; gap: 4px; }
+.ratings span { padding-right: .5rem; }
+.ratings div label { position: relative; width: 1.6rem; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; cursor: pointer; transition: background var(--quick); }
+.ratings div label:hover { background: var(--level-1); }
+.ratings div label:has(:checked) { background: var(--colour); color: #fff; }
+.ratings div label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .ratings [type="radio"] { position: absolute; appearance: none; }
 .sleep input { width: 2.25rem; border-bottom: 1px solid var(--line); outline: 0; color: var(--ink); text-align: center; appearance: textfield; }
 .sleep input::-webkit-inner-spin-button { appearance: none; }

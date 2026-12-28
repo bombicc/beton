@@ -9,10 +9,10 @@ from pydantic import BaseModel, Field
 from sqlmodel import select
 
 from beton.calendar import days_in_month, get_squares, read_plan
-from beton.database import Database, find, save_row
+from beton.database import Database, find, is_unused, save_row
 from beton.files import get_attachments
 from beton.jobs import events_on
-from beton.preferences import is_first_start
+from beton.preferences import is_first_start, load_preferences
 from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, ReviewAnswer, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan, task_of
 from beton.templating import render
@@ -40,14 +40,13 @@ def today(request: Request, database: Database):
 def open_day(request: Request, database: Database, day: date):
     """Show a day. Clicking a square only needs the day itself, not the whole page."""
     page = database.get(JournalPage, day)
-    answers = select(ReviewAnswer).where(ReviewAnswer.day == day, ReviewAnswer.text != "")
     context = (
         get_plan(database, day)
         | get_habits(database, day)
         | {
             "text": page.text if page else "",
             "attachments": get_attachments(database, day),
-            "answers": database.exec(answers).all(),
+            "answers": given_answers(database, day),
         }
     )
     if "HX-Request" in request.headers:
@@ -170,6 +169,7 @@ def get_plan(database: Database, day: date) -> dict:
     return {
         "day": day,
         "items": items,
+        "plan_is_unused": is_unused(database, PlanItem),
         "square": get_squares(database, [day])[0],
         "events": events_on(database, day),
         "unfinished": unfinished,
@@ -186,6 +186,16 @@ def get_unfinished(database: Database, day: date) -> list[PlanItem]:
         .where(PlanItem.title.not_in(planned))
         .order_by(PlanItem.id)
     ).all()
+
+
+def given_answers(database: Database, day: date) -> list[ReviewAnswer]:
+    """The day's answers in the order of the questions, then those to questions since removed."""
+    answers = select(ReviewAnswer).where(ReviewAnswer.day == day, ReviewAnswer.text != "")
+    order = load_preferences().questions
+    return sorted(
+        database.exec(answers),
+        key=lambda answer: order.index(answer.question) if answer.question in order else len(order),
+    )
 
 
 def get_habits(database: Database, day: date) -> dict:

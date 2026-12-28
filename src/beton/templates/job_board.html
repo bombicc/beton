@@ -1,4 +1,6 @@
 {% from "macros.html" import short_date %}
+{% import "examples.html" as examples %}
+{% set is_empty = not stages.values() | sum(start=[]) %}
 <div id="board">
   {% for stage, jobs in stages.items() %}
     <div class="stage" data-stage="{{ stage }}">
@@ -13,6 +15,7 @@
           {% endif %}
         </a>
       {% endfor %}
+      {% if preferences.examples and is_empty %}{{ examples.job(stage) }}{% endif %}
     </div>
   {% endfor %}
 </div>

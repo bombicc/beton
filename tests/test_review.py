@@ -16,8 +16,21 @@ def test_answers_appear_on_the_day(client):
     assert "Finished the chapter" in client.get("/").text
 
 
+def test_answers_keep_the_order_of_the_questions(client):
+    for question in (
+        "What did you learn?",
+        "Removed question",
+        "What was hard?",
+        "What went well?",
+    ):
+        client.put(f"/review/{TODAY}/answers", data={"question": question, "text": "Something"})
+    page = client.get("/").text
+    places = [page.index(q) for q in ("went well?", "was hard?", "you learn?", "Removed question")]
+    assert places == sorted(places)
+
+
 def test_empty_steps_are_left_out(client):
-    client.put("/settings/questions", data={"questions": ""})
+    client.put("/settings/questions", data={})
     client.post("/settings/modules/habits", data={})
     page = client.get(f"/review/{TODAY}/plan").text
     assert "step 1 of 2" in page
@@ -25,7 +38,7 @@ def test_empty_steps_are_left_out(client):
 
 
 def test_own_questions(client):
-    client.put("/settings/questions", data={"questions": "Who did you help?\n\n"})
+    client.put("/settings/questions", data={"entry": "Who did you help?"})
     assert "Who did you help?" in client.get(f"/review/{TODAY}/questions").text
 
 

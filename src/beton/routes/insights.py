@@ -6,9 +6,9 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Form, HTTPException, Request
 
 from beton import insights
-from beton.database import Database, find
+from beton.database import Database, find, is_unused
 from beton.goals import MEASURES, PERIODS, available_measures, goal_progress, period_dates
-from beton.tables import Goal
+from beton.tables import Goal, PlanItem
 from beton.templating import render
 
 router = APIRouter(prefix="/insights")
@@ -24,12 +24,13 @@ def show_insights(request: Request, database: Database):
     return render(
         request,
         "insights.html",
-        summary=summary if followed is not None else ("", "Nothing planned in the last 30 days"),
+        summary=summary if followed is not None else ("", "No planned days to look back on"),
         goals=goal_progress(database),
         measures=available_measures(),
         periods=PERIODS,
         has_finished=any(week.value for week in weeks),
         weeks=weeks,
+        plan_is_unused=is_unused(database, PlanItem),
         weekdays=insights.by_weekday(plans),
         jobs=jobs,
         reply_days=reply_days,

@@ -1,6 +1,7 @@
 .strips li { display: grid; grid-template-columns: 7.5rem 1fr 8rem; align-items: center; gap: 1rem; padding-bottom: 4px; }
 .strips strong { font-weight: 580; overflow-wrap: anywhere; }
 .strips small { color: var(--soft); font-size: .9375rem; }
+.page .strips.example { grid-column: 2; }
 .strips p { grid-column: 1 / -1; }
 .strip { display: grid; grid-template-columns: repeat(30, 1fr); }
 .strip a { height: 2.5rem; background: var(--fill); transition: background var(--quick); }

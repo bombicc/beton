@@ -1,7 +1,7 @@
 {% macro item(path, name, current) %}
   <a href="{{ path }}" {% if current %}aria-current="page"{% endif %}>{{ name }}</a>
 {% endmacro %}
-{% set path = request.url.path %}
+{% set path = path or request.url.path %}
 {{ item("/", "Today", path == "/" or path.startswith("/day")) }}
 {% for module in modules if module.id not in preferences.disabled_modules %}
   {{ item("/" ~ module.id, module.name, path == "/" ~ module.id or path.startswith("/" ~ module.id ~ "/")) }}

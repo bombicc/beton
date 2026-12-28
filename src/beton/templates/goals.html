@@ -1,4 +1,5 @@
 {% from "macros.html" import actions %}
+{% import "examples.html" as examples %}
 <ul id="goals" class="rows" hx-target="#goals" hx-swap="outerHTML">
   {% for progress in goals %}
     {% set goal = progress.goal %}
@@ -17,5 +18,6 @@
     </li>
   {% else %}
     <li><p>No goals yet. Pick something to count below, and it fills in as you go.</p></li>
+    {% if preferences.examples %}{{ examples.goals() }}{% endif %}
   {% endfor %}
 </ul>

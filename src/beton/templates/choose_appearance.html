@@ -1,18 +1,28 @@
-{% macro choices(name, label, options) %}
-<fieldset class="{{ name }}">
-  <legend>{{ label }}</legend>
-  {% for value, text in options %}
-    <label data-value="{{ value }}">
-      <input type="radio" name="{{ name }}" value="{{ value }}" {% if preferences[name] == value %}checked{% endif %}>
-      {{ text }}
-    </label>
-  {% endfor %}
-</fieldset>
+{% macro choice(name, label, options) %}
+<div class="option" role="radiogroup" aria-label="{{ label }}">
+  <strong>{{ label }}</strong>
+  <div class="choices">
+    {% for value, text in options %}
+      <label {% if name == "colour" %}data-colour="{{ value }}"{% endif %}><input type="radio" name="{{ name }}" value="{{ value }}" {% if preferences[name] == value %}checked{% endif %}>{{ text }}</label>
+    {% endfor %}
+  </div>
+</div>
 {% endmacro %}
 
-<form id="appearance" hx-post="/settings/appearance" hx-trigger="change" hx-swap="none" hx-sync="this:queue all">
-  {{ choices("theme", "Theme", [("system", "Match Mac"), ("light", "Light"), ("dark", "Dark")]) }}
-  {{ choices("colour", "Colour", [("cobalt", "Cobalt"), ("rust", "Rust"), ("moss", "Moss")]) }}
-  {{ choices("start", "Start screen", [("on", "Every day"), ("off", "Off")]) }}
-  {{ choices("idle", "Sleep after", [(1, "1 minute"), (5, "5 minutes"), (15, "15 minutes"), (30, "30 minutes"), (0, "Never")]) }}
+{# An unticked checkbox sends nothing, so the hidden field says "false" for it. #}
+{% macro switch(name, label, hint) %}
+<input type="hidden" name="{{ name }}" value="false">
+<label class="option">
+  <strong>{{ label }}</strong>
+  <input type="checkbox" role="switch" name="{{ name }}" value="true" {% if preferences[name] %}checked{% endif %}>
+  <small>{{ hint }}</small>
+</label>
+{% endmacro %}
+
+<form id="appearance" class="options" hx-post="/settings/appearance" hx-trigger="change" hx-swap="none" hx-sync="this:queue all">
+  {{ choice("theme", "Theme", [("system", "Match Mac"), ("light", "Light"), ("dark", "Dark")]) }}
+  {{ choice("colour", "Colour", [("cobalt", "Cobalt"), ("rust", "Rust"), ("moss", "Moss")]) }}
+  {{ switch("examples", "Examples", "Very faint examples on pages you haven't used yet.") }}
+  {{ switch("start", "Start screen", "A clock over your blurred page, once a day.") }}
+  {{ choice("idle", "Sleep after", [(1, "1 min"), (5, "5 min"), (15, "15 min"), (30, "30 min"), (0, "Never")]) }}
 </form>

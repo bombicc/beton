@@ -1,0 +1,58 @@
+{# What a page could look like. Shown faintly where there is nothing yet, and never clickable. #}
+
+{% macro row(text, time="", done=false) %}
+<li class="{{ 'done' if done }}"><span class="tick"><i></i><time>{{ time }}</time><span>{{ text }}</span></span></li>
+{% endmacro %}
+
+{% macro plan() %}
+<ul class="rows example" inert>
+  {{ row("Gym", "07:30–08:30", done=true) }}
+  {{ row("Finish the report", "10:00") }}
+  {{ row("Call mum", "18:00") }}
+</ul>
+{% endmacro %}
+
+{% macro tasks() %}
+{% for name, titles in {"Today": ["Pay the rent", "Book the dentist"], "Coming up": ["Plan the weekend trip"], "No date": ["Fix the bike"]}.items() %}
+  <section class="example" inert>
+    <header><h2>{{ name }}</h2></header>
+    <ul class="rows">{% for title in titles %}{{ row(title) }}{% endfor %}</ul>
+  </section>
+{% endfor %}
+{% endmacro %}
+
+{% macro job(stage) %}
+{% set company, role, note = {
+  "Saved": ("Northwind", "Data analyst", "Follow up tomorrow"),
+  "Applied": ("Fabrikam", "Python developer", "Follow up Friday"),
+  "Interview": ("Contoso", "Backend developer", "Interview Monday, 10:00"),
+  "Offer": ("Tailspin", "Junior developer", ""),
+  "Rejected": ("Litware", "Web developer", ""),
+}[stage] %}
+<div class="job example" inert><strong>{{ company }}</strong><span>{{ role }}</span>{% if note %}<small>{{ note }}</small>{% endif %}</div>
+{% endmacro %}
+
+{% macro topics() %}
+{% for topic, resources in {"Python": [("Automate the boring stuff", 80), ("Build a small website", 35)], "Spanish": [("Podcast for beginners", 50)]}.items() %}
+  <section class="example" inert>
+    <header><h2>{{ topic }}</h2></header>
+    <ul class="rows">
+      {% for title, percent in resources %}<li><span>{{ title }}</span> <i class="track"><b style="width: {{ percent }}%"></b></i> <output>{{ percent }}%</output></li>{% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+{% endmacro %}
+
+{% macro strips(names) %}
+<ul class="strips example" inert>
+  {% for name, days in names.items() %}
+    <li><strong>{{ name }}</strong><span class="strip">{% for level in days %}<a class="level-{{ level }}"></a>{% endfor %}</span><small></small></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro goals() %}
+{% for title, percent, count, period in [("Days with a journal page", 60, "3 of 5", "this week"), ("Plan items done", 80, "16 of 20", "this month")] %}
+  <li class="example" inert><span>{{ title }}</span> <i class="track"><b style="width: {{ percent }}%"></b></i> <strong>{{ count }}</strong> <small>{{ period }}</small></li>
+{% endfor %}
+{% endmacro %}

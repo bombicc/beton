@@ -19,7 +19,6 @@
   --ink: light-dark(#121212, #fff);
   --soft: light-dark(#5b5b59, #a2a29f);
   --line: light-dark(#12121226, #ffffff2b);
-  --colour: light-dark(#2438f0, #4d5fff);
   --panel: light-dark(#101010, #000);
 
   /* How busy a day was, from nothing (0) to a lot (5) */
@@ -43,6 +42,7 @@
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
 
+[data-colour="cobalt"] { --colour: light-dark(#2438f0, #4d5fff); }
 [data-colour="rust"] { --colour: light-dark(#b93613, #cf4720); }
 [data-colour="moss"] { --colour: light-dark(#3a6630, #4c813f); }
 

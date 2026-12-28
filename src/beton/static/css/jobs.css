@@ -13,7 +13,6 @@ select { padding: .6rem 0; cursor: pointer; }
 .job strong { display: block; font-size: 1.125rem; font-weight: 640; line-height: 1.2; letter-spacing: -.02em; }
 .job small { display: block; margin-top: .5rem; font-size: .8125rem; }
 .job .late { font-weight: 700; }
-.page .empty { margin-bottom: 2rem; }
 
 /* One application */
 .stages { display: flex; flex-wrap: wrap; gap: 4px; margin: 1.5rem 0 1.75rem; }
