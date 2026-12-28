@@ -6,7 +6,16 @@ from datetime import date
 from sqlmodel import Session, or_, select
 
 from beton.preferences import load_preferences
-from beton.tables import Application, JournalPage, PlanItem, Resource, ReviewAnswer, Task, Topic
+from beton.tables import (
+    Application,
+    JournalPage,
+    Note,
+    PlanItem,
+    Resource,
+    ReviewAnswer,
+    Task,
+    Topic,
+)
 
 MOST_RESULTS = 50
 CONTEXT = 60  # characters shown around a match
@@ -69,8 +78,17 @@ def search(database: Session, words: str) -> list[Result]:
         results += [
             Result("Learning", topic.name, "/learning") for topic in matches(Topic, Topic.name)
         ]
+    if "notes" not in disabled:
+        results += [
+            Result("Note", describe(note, words), f"/notes/{note.id}", note.changed.date())
+            for note in matches(Note, Note.title, Note.text)
+        ]
     results.sort(key=lambda result: result.day or date.min, reverse=True)
     return results[:MOST_RESULTS]
+
+
+def describe(note: Note, words: str) -> str:
+    return f"{note.title} · {snippet(note.text, words)}" if note.text else note.title
 
 
 def snippet(text: str, words: str) -> str:

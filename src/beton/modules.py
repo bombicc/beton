@@ -19,6 +19,7 @@ MODULES = [
     Module("jobs", "Jobs", "Every application, its stage and what to do next."),
     Module("learning", "Learning", "Topics with their courses, books and links."),
     Module("habits", "Habits", "Daily habits, plus how you slept and felt."),
+    Module("notes", "Notes", "Ideas and lists that don't belong to a day."),
 ]
 
 

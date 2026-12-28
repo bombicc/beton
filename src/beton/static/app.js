@@ -2,21 +2,28 @@
 
 const find = (selector) => document.querySelector(selector);
 
-// Saving
+// Saving. Counting what is typed tells whether the newest words are saved.
+
+let typed = 0;
+let saved = 0;
+
+document.addEventListener("input", ({ target }) => {
+  typed++;
+  if (target.closest("#text, .note")) find("#saved").textContent = "";
+});
+
+document.addEventListener("htmx:beforeRequest", ({ detail }) => { detail.xhr.typed = typed; });
 
 document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
   if (!detail.successful) return;
   find("#save-error").hidden = true;
-  if (target.id === "text") find("#saved").textContent = "Saved";
+  if (detail.requestConfig.verb === "put") saved = detail.xhr.typed;
+  if (target.matches("#text, .note") && saved === typed) find("#saved").textContent = "Saved";
 });
 
 for (const failure of ["htmx:sendError", "htmx:responseError"]) {
   document.addEventListener(failure, () => { find("#save-error").hidden = false; });
 }
-
-document.addEventListener("input", ({ target }) => {
-  if (target.id === "text") find("#saved").textContent = "";
-});
 
 // A half-typed date keeps its old value, so it can't hold back the rest of a job.
 function keepOldDates(form, values) {
@@ -28,10 +35,11 @@ document.addEventListener("htmx:configRequest", ({ detail }) => {
   if (detail.elt.matches(".details")) keepOldDates(detail.elt, detail.formData);
 });
 
-// Closing the tab right after typing must not lose the last words.
+// Closing the tab right after typing must not lose the last words. Without anything new
+// it must not save either: another window may have a newer text by now.
 addEventListener("pagehide", () => {
   const edited = document.activeElement?.closest("[hx-put]");
-  if (!edited) return;
+  if (!edited || saved === typed) return;
   const fields = edited.matches("form") ? keepOldDates(edited, new FormData(edited)) : { [edited.name]: edited.value };
   fetch(edited.getAttribute("hx-put"), { method: "PUT", body: new URLSearchParams(fields), keepalive: true });
 });

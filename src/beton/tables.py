@@ -1,6 +1,6 @@
 """Everything the journal remembers."""
 
-from datetime import date, time
+from datetime import date, datetime, time
 
 from pydantic import NaiveDatetime
 from sqlmodel import Field, SQLModel
@@ -103,3 +103,12 @@ class Goal(SQLModel, table=True):
     period: str
     target: int = 1
     done_on: date | None = None  # only for goals you tick off yourself
+
+
+class Note(SQLModel, table=True):
+    """Something that doesn't belong to a day."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    title: str
+    text: str = ""
+    changed: NaiveDatetime = Field(default_factory=datetime.now)

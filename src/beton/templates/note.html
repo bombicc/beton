@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ note.title }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/notes.css">{% endblock %}
+
+{% block content %}
+<main class="page">
+  <header class="note-top"><a class="quiet" href="/notes">All notes</a> <span id="saved" role="status"></span></header>
+  <form class="note" hx-put="/notes/{{ note.id }}" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
+    {# The title is a textarea so that a long one wraps. Enter goes on to the text. #}
+    <h1><textarea name="title" rows="1" autocomplete="off" placeholder="Untitled" aria-label="Title"
+                  hx-on:keydown="if (event.key === 'Enter' &amp;&amp; !event.isComposing) { event.preventDefault(); this.form.elements.text.focus() }">
+{{ note.title }}</textarea></h1>
+    <textarea id="text" name="text" placeholder="Write anything" aria-label="Text" {{ "autofocus" if not note.text }}>
+{{ note.text }}</textarea>
+  </form>
+  <button class="quiet" hx-delete="/notes/{{ note.id }}" hx-confirm="Remove this note? This can't be undone.">Remove this note</button>
+</main>
+{% endblock %}
