@@ -6,8 +6,8 @@ select { padding: .6rem 0; cursor: pointer; }
 .stage { min-height: 60vh; padding: .75rem; border-left: 1px solid var(--line); transition: background var(--quick); }
 .stage:first-child { border: 0; }
 .stage.drop-here { background: var(--level-1); }
-.stage h3 { display: flex; justify-content: space-between; padding-bottom: .75rem; }
-.stage h3 span { color: var(--soft); font-weight: 450; }
+.stage h2 { display: flex; justify-content: space-between; padding-bottom: .75rem; }
+.stage h2 span { color: var(--soft); font-weight: 450; }
 .job { display: block; margin-bottom: 4px; padding: .7rem .8rem; background: var(--level-0); overflow-wrap: anywhere; text-decoration: none; transition: background var(--quick), color var(--quick); }
 .job:hover { background: var(--colour); color: #fff; }
 .job strong { display: block; font-size: 1.125rem; font-weight: 640; line-height: 1.2; letter-spacing: -.02em; }

@@ -19,7 +19,7 @@ a { color: inherit; text-underline-offset: .2em; }
 :focus-visible { outline: 2px solid var(--colour); outline-offset: 3px; }
 ::placeholder { color: var(--soft); opacity: 1; }
 
-h1, h2 {
+h1, #calendar h2 {
   margin: 0 0 -.2em -.04em;
   padding: .02em .06em .2em .04em;
   overflow: clip;
@@ -29,7 +29,7 @@ h1, h2 {
   letter-spacing: -.055em;
   white-space: nowrap;
 }
-h3 { font-size: .9375rem; font-weight: 640; }
+h2, h3 { font-size: .9375rem; font-weight: 640; }
 
 /* Menu: the page you are on is its title */
 #menu { position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: var(--gap); background: var(--panel); }
@@ -88,7 +88,7 @@ h3 { font-size: .9375rem; font-weight: 640; }
 .page > form .add:focus { border-color: var(--colour); }
 
 .page section { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); gap: .75rem 2rem; padding: .9rem 0 2.25rem; border-top: 2px solid var(--ink); }
-.page section > header h3 { font-size: 1.125rem; line-height: 1.25; letter-spacing: -.02em; }
+.page section > header h2 { font-size: 1.125rem; line-height: 1.25; letter-spacing: -.02em; }
 .page section > header p { margin-top: .3rem; font-size: .875rem; }
 .page section .rows { margin-top: -.6rem; }
 

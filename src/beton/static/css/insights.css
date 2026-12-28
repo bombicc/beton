@@ -25,10 +25,12 @@
 .bars strong { font-weight: 580; font-variant-numeric: tabular-nums; text-align: right; }
 .bars span { overflow-wrap: anywhere; }
 .bars + .bars { margin-top: .6rem; }
-h4 { margin-bottom: .4rem; font-size: 1rem; font-weight: 640; }
-.bars + h4 { margin-top: 1.75rem; }
+h3 { margin-bottom: .4rem; font-size: 1rem; font-weight: 640; }
+.bars + h3 { margin-top: 1.75rem; }
 
 @media (max-width: 700px) {
+  #goals li, .new-goal { flex-wrap: wrap; gap: .5rem 1rem; padding-bottom: .6rem; }
+  #goals li > :is(span, .tick) { flex-basis: 100%; padding-bottom: 0; }
   #goals .track { width: 6rem; }
   .bars li { grid-template-columns: 9rem 1fr 3rem; }
 }

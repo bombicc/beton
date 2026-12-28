@@ -16,7 +16,7 @@
 <div id="tasks" hx-target="#tasks" hx-swap="outerHTML">
   {% for name, tasks in groups.items() if tasks %}
     <section>
-      <header><h3>{{ name }}</h3></header>
+      <header><h2>{{ name }}</h2></header>
       <ul class="rows">
         {% for task, planned in tasks %}
           {% call row(task) %}

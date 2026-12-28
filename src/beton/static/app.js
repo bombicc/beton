@@ -133,8 +133,11 @@ const calendar = find("#calendar");
 const openDay = () => find("[data-open]").dataset.open;
 
 function markOpenDay() {
-  find(".square.open")?.classList.remove("open");
-  document.getElementById(`square-${openDay()}`)?.classList.add("open");
+  for (const square of document.querySelectorAll(".square")) {
+    const isOpen = square.dataset.day === openDay();
+    square.classList.toggle("open", isOpen);
+    square.ariaCurrent = isOpen ? "date" : null;
+  }
 }
 
 function moveBy(days) {

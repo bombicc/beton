@@ -16,7 +16,7 @@
   {% include "summary.html" %}
 
   <section>
-    <header><h3>Goals</h3></header>
+    <header><h2>Goals</h2></header>
     <div>
       {% include "goals.html" %}
       <form class="new-goal" hx-post="/insights/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.elements.title.value = ''">
@@ -35,30 +35,30 @@
 
   {% if has_finished %}
     <section>
-      <header><h3>Done each week</h3><p>Things ticked off in your plan.</p></header>
+      <header><h2>Done each week</h2><p>Things ticked off in your plan.</p></header>
       {{ columns(weeks) }}
     </section>
     <section>
-      <header><h3>Best weekdays</h3><p>How much of your plan you do, over the last 12 weeks.</p></header>
+      <header><h2>Best weekdays</h2><p>How much of your plan you do, over the last 12 weeks.</p></header>
       {{ columns(weekdays, "%") }}
     </section>
   {% else %}
-    <section><header><h3>Charts</h3></header><p>They appear here once you tick things off in your plan.</p></section>
+    <section><header><h2>Charts</h2></header><p>They appear here once you tick things off in your plan.</p></section>
   {% endif %}
 
   {% if jobs and "jobs" not in preferences.disabled_modules %}
     <section>
-      <header><h3>Job applications</h3>{% if reply_days %}<p>A reply usually takes {{ reply_days }} {{ "day" if reply_days == 1 else "days" }}.</p>{% endif %}</header>
+      <header><h2>Job applications</h2>{% if reply_days %}<p>A reply usually takes {{ reply_days }} {{ "day" if reply_days == 1 else "days" }}.</p>{% endif %}</header>
       {{ rows(jobs) }}
     </section>
   {% endif %}
 
   {% if comparisons and "habits" not in preferences.disabled_modules %}
     <section>
-      <header><h3>What goes with a good day</h3><p>Average rating out of 5 over the last 90 days. It shows what happened together, not what caused it.</p></header>
+      <header><h2>What goes with a good day</h2><p>Average rating out of 5 over the last 90 days. It shows what happened together, not what caused it.</p></header>
       <div>
         {% for name, pairs in comparisons.items() %}
-          <h4>{{ name }}</h4>
+          <h3>{{ name }}</h3>
           {% for bars in pairs %}{{ rows(bars) }}{% endfor %}
         {% endfor %}
       </div>
