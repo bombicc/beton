@@ -22,7 +22,7 @@ Beton lives on your Mac. No account, no cloud, nobody reading over your shoulder
 
 **Morning.** Your day starts with a big clock over your blurred calendar. Press any key and everything comes into focus. Type `18:00 Call mum` or `6pm Gym`, press Enter, and it's in your plan. Whatever you didn't get to yesterday is one click away.
 
-**During the day.** Tick things off. Write a few lines, add a photo. Press *Focus* and everything except your words disappears. Leaving your desk? Press *Sleep* to cover the page.
+**During the day.** Tick things off. Write a few lines, add a photo. Press *Focus* and everything except your words disappears. Leaving your desk? Press *Sleep* to cover the page, or let Beton do it after a few quiet minutes. You choose how many in Settings.
 
 **Evening.** Four small steps: what you did, how it felt, your own questions, and a plan for tomorrow. Then close the laptop.
 

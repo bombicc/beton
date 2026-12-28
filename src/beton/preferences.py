@@ -5,13 +5,14 @@ from pathlib import Path
 from typing import Literal
 
 from platformdirs import user_data_path
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class Appearance(BaseModel):
     theme: Literal["system", "light", "dark"] = "system"
     colour: Literal["cobalt", "rust", "moss"] = "cobalt"
     start: Literal["on", "off"] = "on"
+    idle: int = Field(5, ge=0)  # minutes until the start screen comes back, 0 for never
 
 
 class Preferences(Appearance):

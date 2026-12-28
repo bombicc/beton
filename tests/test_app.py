@@ -87,6 +87,13 @@ def test_the_start_screen_can_be_switched_off(client):
     assert 'data-start="off"' in client.get("/").text
 
 
+def test_the_time_until_sleep_can_be_changed(client):
+    assert 'data-idle="5"' in client.get("/").text
+    client.post("/settings/appearance", data={"idle": "15"})
+    assert 'data-idle="15"' in client.get("/").text
+    assert client.post("/settings/appearance", data={"idle": "-1"}).status_code == 422
+
+
 def test_invalid_appearance_is_rejected(client):
     assert client.post("/settings/appearance", data={"theme": "pink"}).status_code == 422
 
