@@ -143,3 +143,9 @@ def test_backups_are_made_once_a_day_and_old_ones_removed(tmp_path):
     copies = sorted(copy.stem for copy in (tmp_path / "backups").iterdir())
     assert len(copies) == 14
     assert copies[-1] == str(TODAY)
+
+
+def test_quick_add_leaves_out_modules_that_are_off(client):
+    assert 'value="task"' in client.get("/insights").text
+    client.post("/settings/modules/tasks")
+    assert 'value="task"' not in client.get("/insights").text

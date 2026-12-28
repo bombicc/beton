@@ -1,0 +1,11 @@
+{# Add something from any page, with the button in the menu or the N key. See app.js. #}
+<dialog id="quick" aria-label="Add something">
+  <form id="quick-form" hx-sync="this:drop">
+    <input class="add" name="title" required autocomplete="off" placeholder="What's on your mind?" aria-label="What do you want to add?">
+    <p>Start with a time if you like: 18:00 Call mum.</p>
+    <button class="button" value="plan">Today</button>
+    {% if "tasks" not in preferences.disabled_modules %}<button class="button" value="task">Task</button>{% endif %}
+    {% if "notes" not in preferences.disabled_modules %}<button class="button" value="note">Note</button>{% endif %}
+    <button class="quiet" type="button">Close</button>
+  </form>
+</dialog>

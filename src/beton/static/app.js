@@ -77,7 +77,7 @@ document.addEventListener("htmx:beforeRequest", () => {
 
 document.addEventListener("htmx:afterSettle", () => {
   for (const id of openLists) document.getElementById(id)?.setAttribute("open", "");
-  if (byKeyboard && document.activeElement === document.body) find(".add")?.focus();
+  if (byKeyboard && document.activeElement === document.body) find("main .add")?.focus();
 });
 
 // Settings: apply appearance changes straight away, while htmx saves them.
@@ -112,6 +112,54 @@ document.addEventListener("click", ({ target }) => {
   if (target.id === "more" || target.closest(".open :is(a, #sleep)")) toggleMenu();
 });
 document.addEventListener("keydown", ({ key }) => { if (key === "Escape" && find("#menu.open")) toggleMenu(); });
+
+// Quick add: something for today, a task or a note, from any page
+
+const thisDay = () => new Date().toLocaleDateString("sv");
+
+function openQuickAdd() {
+  if (find("#menu.open")) toggleMenu();
+  if (find("#menu").offsetHeight) find("#quick").showModal();
+}
+
+document.addEventListener("click", ({ target }) => {
+  if (target.closest("#add-anything")) openQuickAdd();
+  if (target.matches("#quick, #quick .quiet")) find("#quick").close();  // the first is the space around it
+});
+
+document.addEventListener("keydown", (event) => {
+  const { key, target } = event;
+  if (key !== "n" || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (target.matches("input, textarea, select") || find("dialog[open]")) return;
+  event.preventDefault();
+  openQuickAdd();
+});
+
+document.addEventListener("submit", (event) => {
+  const { target: form, submitter } = event;
+  if (form.id !== "quick-form") return;
+  event.preventDefault();
+  const title = form.elements.title.value;
+  const plan = `/day/${thisDay()}/plan`;
+  const [address, list, values, added] = {
+    plan: [plan, `#plan:has([hx-post="${plan}"])`, { text: title }, "Added to today"],
+    task: ["/tasks", "#tasks", {}, "Added to your tasks"],
+    note: ["/notes", null, { quick: true }, "Added to your notes"],
+  }[submitter.value];
+  form.dataset.added = added;
+  const target = list && find(list);  // on the page it belongs to, it appears straight away
+  htmx.ajax("POST", address, { source: form, target: target ?? form, swap: target ? "outerHTML" : "none", values })
+    .catch(() => {});  // the page already says that it was not saved
+});
+
+document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
+  if (target.id !== "quick-form" || !detail.successful) return;
+  target.reset();
+  find("#quick").close();
+  if (detail.xhr.status === 204 && detail.pathInfo.requestPath === location.pathname) return location.reload();  // Notes
+  find("#added").textContent = target.dataset.added;
+  setTimeout(() => { find("#added").textContent = ""; }, 3000);
+});
 
 // Evening review: "Next" also adds what is still in the text field.
 
@@ -209,7 +257,7 @@ if (calendar) {
 
   // Start a new page at midnight, unless you are still writing.
   setInterval(() => {
-    const changed = new Date().toLocaleDateString("sv") !== calendar.dataset.today;
+    const changed = thisDay() !== calendar.dataset.today;
     if (changed && !document.activeElement.matches("input, textarea")) location.assign("/");
   }, 30_000);
 }
