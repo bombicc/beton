@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import pytest
 
 TODAY = date.today()
-PAGES = ["/", "/tasks", "/jobs", "/learning", "/habits", "/insights"]
+PAGES = ["/", "/tasks", "/jobs", "/learning", "/habits", "/notes", "/insights"]
 
 
 @pytest.fixture
@@ -26,6 +26,8 @@ def test_examples_make_place_for_the_real_thing(curious_client):
     assert "example" not in client.post("/tasks", data={"title": "Swim"}).text
     assert "example" not in client.post("/jobs", data={"company": "Contoso"}).text
     assert "example" not in client.post("/learning", data={"name": "SQL"}).text
+    client.post("/notes", data={"title": "Gift ideas"})
+    assert "example" not in client.get("/notes").text
 
 
 def test_a_used_plan_never_shows_examples_again(curious_client):

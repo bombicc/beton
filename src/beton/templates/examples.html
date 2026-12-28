@@ -43,6 +43,14 @@
 {% endfor %}
 {% endmacro %}
 
+{% macro notes() %}
+<ul class="rows notes example" inert>
+  {% for title, text in {"Gift ideas": "A plant for Ana, the bread book for Dad", "Packing list": "Charger, rain jacket, something to read"}.items() %}
+    <li><a><strong>{{ title }}</strong> <span>{{ text }}</span></a></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
 {% macro strips(names) %}
 <ul class="strips example" inert>
   {% for name, days in names.items() %}
