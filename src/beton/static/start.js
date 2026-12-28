@@ -1,52 +1,52 @@
-// The start screen: shown the first time each day, and when you have been away.
+// The start screen: shown the first time each day, when you have been away, and with Sleep.
 // Any key or click brings the page back exactly as you left it.
+// This runs before the page is drawn, so the page never flashes first.
 
 {
-  const MINUTES_UNTIL_AWAY = 5;
-
-  const screen = document.getElementById("start");
-  const isShown = () => screen.classList.contains("shown");
+  const page = document.documentElement;
+  const isShown = () => page.classList.contains("away");
   const day = () => new Date().toLocaleDateString("sv");
   let lastUsed = Date.now();
 
-  function greet() {
+  function tellTime() {
+    const screen = document.getElementById("start");
     const now = new Date();
-    const hour = now.getHours();
-    const part = hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 18 ? "afternoon" : "evening";
-    screen.querySelector("strong").textContent = `Good ${part}`;
     screen.querySelector("span").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
     screen.querySelector("time").textContent = now.toTimeString().slice(0, 5);
   }
 
   function show() {
-    if (document.documentElement.dataset.start === "off") return;
-    greet();
-    screen.classList.add("shown");
+    page.classList.add("away");
   }
 
   function hide() {
     localStorage.setItem("started", day());
-    screen.classList.remove("shown");
+    page.classList.remove("away");
   }
 
-  if (localStorage.getItem("started") !== day()) show();
+  if (page.dataset.start === "on" && localStorage.getItem("started") !== day()) show();
+  addEventListener("DOMContentLoaded", tellTime);
 
   for (const name of ["pointermove", "pointerdown", "wheel", "keydown"]) {
     addEventListener(name, () => { lastUsed = Date.now(); }, { capture: true, passive: true });
   }
 
-  screen.addEventListener("click", hide);
+  addEventListener("click", ({ target }) => {
+    if (target.closest("#sleep")) show();
+    if (target.closest("#start")) hide();
+  });
 
   // The key only opens the page. It must not also type or press something there.
   addEventListener("keydown", (event) => {
     if (!isShown() || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     event.stopPropagation();
-    hide();
+    if (!event.repeat) hide();  // holding the key on Sleep must not open the page again
   }, { capture: true });
 
   setInterval(() => {
-    if (isShown()) greet();
-    else if (Date.now() - lastUsed > MINUTES_UNTIL_AWAY * 60_000) show();
+    tellTime();
+    const minutes = Number(page.dataset.idle);  // 0 means never
+    if (minutes && !isShown() && Date.now() - lastUsed > minutes * 60_000) show();
   }, 5_000);
 }

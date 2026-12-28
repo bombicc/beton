@@ -1,8 +1,6 @@
-{# Covers the page once a day and after a break. The script runs right away, so the page never flashes first. #}
-<div id="start" role="dialog" aria-label="Start screen">
-  <i></i><i></i>
-  <p><strong></strong><span></span></p>
+{# Blurs the page once a day, after a break and with Sleep. See start.js. #}
+<div id="start" role="dialog" aria-modal="true" aria-label="Start screen">
+  <span></span>
   <time></time>
-  <small>Press any key</small>
+  <button class="hidden">Press any key</button>
 </div>
-<script src="/static/start.js"></script>

@@ -1,54 +1,35 @@
-/* Start screen: a blurred wall of days that clears into the page. */
+/* Start screen: the page itself, blurred, behind a clock. */
 
 #start {
-  --deep: color-mix(in oklab, var(--colour) 45%, #000);
-  --bright: color-mix(in oklab, var(--colour) 45%, #fff);
   position: fixed;
   inset: 0;
   z-index: 10;
-  overflow: hidden;
-  color: #fff;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;  /* the clock sits exactly in the middle */
+  justify-items: center;
   cursor: pointer;
   user-select: none;
   visibility: hidden;
+  pointer-events: none;
   backdrop-filter: blur(0);
-  transition: backdrop-filter var(--slow) var(--cut), visibility 0s var(--slow);
+  transition: backdrop-filter var(--slow) ease-in-out, visibility 0s var(--slow);
 }
-#start.shown { visibility: visible; backdrop-filter: blur(3rem); transition-delay: 0s; }
-#start > * { position: absolute; opacity: 0; transition: opacity calc(var(--slow) * .7); }
-#start.shown > * { opacity: 1; transition-duration: var(--slow); }
+.away #start {
+  visibility: visible;
+  pointer-events: auto;
+  backdrop-filter: blur(3rem);
+  transition-delay: 0s;
+}
 
-/* Two walls of squares drift past each other. They stop after a while to save the battery. */
-#start i { inset: -30%; filter: blur(4.5rem); will-change: transform; animation: drift 14s ease-in-out 20 alternate paused; }
-#start.shown i { animation-play-state: running; }
-#start i:first-child {
-  background:
-    linear-gradient(var(--deep) 0 0) 22% 82% / 34% 36%,
-    linear-gradient(var(--colour) 0 0) 82% 30% / 36% 44%,
-    linear-gradient(var(--colour) 0 0) 40% 26% / 20% 22%,
-    #0a0a0a;
-  background-repeat: no-repeat;
-}
-#start i + i {
-  background:
-    linear-gradient(var(--bright) 0 0) 72% 40% / 13% 20%,
-    linear-gradient(var(--deep) 0 0) 60% 76% / 22% 24%,
-    linear-gradient(var(--colour) 0 0) 34% 60% / 12% 16%;
-  background-repeat: no-repeat;
-  animation-name: drift-back;
-}
-@keyframes drift {
-  from { transform: rotate(-8deg) scale(1.05); }
-  to { transform: translate(6%, -5%) rotate(14deg) scale(1.25); }
-}
-@keyframes drift-back {
-  from { transform: translate(4%, 6%) rotate(10deg) scale(1.2); }
-  to { transform: translate(-9%, -6%) rotate(-16deg) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) { #start i { animation: none; } }
+/* The words leave first, then the page comes into focus. */
+#start > * { opacity: 0; transition: opacity calc(var(--slow) * .4) ease-out; }
+.away #start > * { opacity: 1; }
 
-#start p { top: var(--gap); left: var(--gap); }
-#start strong { display: block; font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 680; line-height: .95; letter-spacing: -.055em; }
-#start span { display: block; margin-top: .6rem; font-size: 1.375rem; font-weight: 560; letter-spacing: -.025em; }
-#start time { bottom: -.02em; left: calc(var(--gap) - .035em); font-size: min(30vw, 60vh); font-weight: 680; line-height: .95; letter-spacing: -.045em; }
-#start small { right: var(--gap); top: calc(var(--gap) + .6rem); font-size: 1rem; font-weight: 560; }
+/* The darkest days are paler behind the clock, so you can always read it. */
+.level-4, .level-5 { transition: background var(--quick), opacity var(--slow) ease-in-out; }
+.away :is(.level-4, .level-5) { opacity: .6; }
+
+#start span { align-self: end; font-size: 1.5rem; font-weight: 600; letter-spacing: -.025em; }
+#start time { font-size: min(18vw, 50vh); font-weight: 680; line-height: 1; letter-spacing: -.045em; }
+
+@media (max-width: 1050px) { #start time { font-size: min(30vw, 50vh); } }

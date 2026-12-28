@@ -12,10 +12,10 @@
 {% macro calendar_square(square, update=false) %}
 <button id="square-{{ square.day }}" class="square {{ square.style }}" data-day="{{ square.day }}"
         style="--column: {{ square.column }}; --row: {{ square.row }}"
-        aria-label="{{ square.day.day }} {{ month_names[square.day.month] }}{{ ', ' ~ square.label if square.label }}"
         hx-get="/day/{{ square.day }}" hx-target="#day" hx-push-url="true"
         {% if update %}hx-swap-oob="true"{% endif %}>
-  <b>{{ square.day.day }}</b>{% if square.day >= today() %}<small>{{ square.label }}</small>{% endif %}
+  <b>{{ square.day.day }}</b> <span class="hidden">{{ month_names[square.day.month] }}</span>
+  {% if square.label %}<small {% if square.day < today() %}class="hidden"{% endif %}>{{ square.label }}</small>{% endif %}
 </button>
 {% endmacro %}
 

@@ -9,7 +9,7 @@
 
   <section>
     <header>
-      <h3>Modules</h3>
+      <h2>Modules</h2>
       <p>Switch off what you don't use. Anything you saved in it is kept.</p>
     </header>
     {% include "choose_modules.html" %}
@@ -17,7 +17,7 @@
 
   <section>
     <header>
-      <h3><label for="habits">Habits</label></h3>
+      <h2><label for="habits">Habits</label></h2>
       <p>One per line. They appear under your journal. A renamed habit starts fresh. Saved as you type.</p>
     </header>
     {% include "choose_habits.html" %}
@@ -25,7 +25,7 @@
 
   <section>
     <header>
-      <h3><label for="questions">Evening questions</label></h3>
+      <h2><label for="questions">Evening questions</label></h2>
       <p>One per line. The evening review asks them, and your answers appear on that day. Saved as you type.</p>
     </header>
     <textarea id="questions" name="questions" hx-put="/settings/questions" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
@@ -33,13 +33,13 @@
   </section>
 
   <section>
-    <header><h3>Appearance</h3></header>
+    <header><h2>Appearance</h2></header>
     {% include "choose_appearance.html" %}
   </section>
 
   <section>
     <header>
-      <h3>Your data</h3>
+      <h2>Your data</h2>
       <p>Download everything you wrote and saved, with your files, in one zip.</p>
     </header>
     <a class="button export" href="/export" download>Export</a>

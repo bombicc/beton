@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="{{ preferences.theme }}" data-colour="{{ preferences.colour }}" data-start="{{ preferences.start }}">
+<html lang="en" data-theme="{{ preferences.theme }}" data-colour="{{ preferences.colour }}" data-start="{{ preferences.start }}" data-idle="{{ preferences.idle }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/start.css">
   {% block styles %}{% endblock %}
+  <script src="/static/start.js"></script>
   <script src="/static/vendor/htmx.min.js" defer></script>
   <script src="/static/app.js" type="module"></script>
 </head>

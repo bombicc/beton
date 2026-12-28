@@ -1,5 +1,5 @@
 .new-topic, .new-resource { display: flex; align-items: center; gap: 1.5rem; }
-#topics h2 { margin: 0; padding: 0; font-size: 1.5rem; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere; white-space: normal; }
+#topics header h2 { font-size: 1.5rem; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere; }
 #topics header .actions { margin-top: .4rem; }
 .rows li { align-items: center; }
 .rows li > :is(a, span) { flex: 1; min-width: 0; padding: .6rem 0; overflow-wrap: anywhere; }

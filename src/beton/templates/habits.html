@@ -24,7 +24,7 @@
 
   <section>
     <header>
-      <h3>Last 30 days</h3>
+      <h2>Last 30 days</h2>
       <p>You tick habits below your journal. Click a square to open its day.</p>
     </header>
     <ul class="strips">
@@ -39,7 +39,7 @@
 
   <section>
     <header>
-      <h3>How you felt</h3>
+      <h2>How you felt</h2>
       <p>The stronger the colour, the higher the number.</p>
     </header>
     <ul class="strips">{% for name, cells in ratings.items() %}{{ strip(name, cells) }}{% if loop.last %}{{ dates(cells) }}{% endif %}{% endfor %}</ul>
