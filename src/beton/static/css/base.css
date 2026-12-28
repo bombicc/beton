@@ -17,9 +17,14 @@ body {
 
 button, input, select, textarea { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
 button { text-align: left; }
-a, button, label, select, summary, input, #start, .week > li { cursor: var(--hand); }
+
+/* The cursor: your colour over what you can click, a bar where you can type, black everywhere else */
+label { cursor: inherit; }
+:is(a, button, select, summary, input, .week > li, label:has([type="checkbox"], [type="radio"], [type="file"])) { cursor: var(--hand); }
 textarea, input:is(:not([type]), [type="search"], [type="number"], [type="date"], [type="datetime-local"]) { cursor: url("/static/cursors/text.svg") 12 12, text; }
-:is(a, button, summary, .attach, .option, .choices label, .ratings div label):active { filter: opacity(.6); }
+::-webkit-calendar-picker-indicator, ::-webkit-inner-spin-button { cursor: var(--hand); }
+:is(a, button, summary, label:has([type="checkbox"], [type="radio"], [type="file"])):active { filter: opacity(.6); }
+
 ul { padding: 0; list-style: none; }
 a { color: inherit; text-underline-offset: .2em; }
 :focus-visible { outline: 2px solid var(--colour); outline-offset: 3px; }
