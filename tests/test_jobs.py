@@ -30,9 +30,9 @@ def test_unknown_stages_are_rejected(client):
 
 def test_saved_applications_have_no_application_date_yet(client):
     add(client, stage="Saved")
-    assert f'name="applied_on" value="{TODAY}"' not in client.get("/jobs/1").text
+    assert f'value="{TODAY}"' not in client.get("/jobs/1").text
     client.post("/jobs/1/stage", data={"stage": "Applied"})
-    assert f'name="applied_on" value="{TODAY}"' in client.get("/jobs/1").text
+    assert f'value="{TODAY}"' in client.get("/jobs/1").text
 
 
 def test_details_are_saved_and_shown_on_their_day(client):

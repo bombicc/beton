@@ -21,7 +21,7 @@
       <ul class="rows">
         {% for task, planned in tasks %}
           {% call row(task) %}
-            {% if task.due and name != "Today" %}<time>{{ short_date(task.due) }}</time>{% endif %}
+            {% if task.due and task.due != today() %}<time>{{ short_date(task.due) }}</time>{% endif %}
             {% if planned %}<small>Planned {{ "today" if planned == today() else short_date(planned) }}</small> <button class="quiet" hx-delete="/tasks/{{ task.id }}/plan">Undo</button>
             {% else %}<button class="quiet" hx-post="/tasks/{{ task.id }}/today">Plan today</button>{% endif %}
           {% endcall %}

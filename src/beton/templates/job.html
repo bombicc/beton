@@ -4,8 +4,12 @@
 {% block title %}{{ job.company }}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/jobs.css">{% endblock %}
 
-{% macro field(name, label, type="text", value=none) %}
-<label>{{ label }}<input type="{{ type }}" name="{{ name }}" value="{{ (value if value is not none else job[name]) or '' }}" autocomplete="off">{{ caller() if caller }}</label>
+{% macro field(name, label) %}
+<label>{{ label }}<input name="{{ name }}" value="{{ job[name] }}" autocomplete="off"></label>
+{% endmacro %}
+
+{% macro date_field(name, label, type="date", time="") %}
+<label>{{ label }}<input type="{{ type }}" name="{{ name }}" min="2000-01-01{{ time and 'T00:00' }}" max="2999-12-31{{ time and 'T23:59' }}" value="{{ job[name].isoformat()[:16] if job[name] }}"><small class="hint">Finish the date{{ time }} to save it</small></label>
 {% endmacro %}
 
 {% block content %}
@@ -20,12 +24,12 @@
     {% endfor %}
   </div>
 
-  <form class="details" hx-put="/jobs/{{ job.id }}" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
+  <form class="details" novalidate hx-put="/jobs/{{ job.id }}" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
     {{ field("company", "Company") }}
     {{ field("role", "Role") }}
-    {{ field("applied_on", "Applied on", "date") }}
-    {{ field("follow_up", "Follow up on", "date") }}
-    {% call field("interview", "Interview", "datetime-local", job.interview.strftime("%Y-%m-%dT%H:%M") if job.interview) %}<small class="hint">Add a date and a time to save this</small>{% endcall %}
+    {{ date_field("applied_on", "Applied on") }}
+    {{ date_field("follow_up", "Follow up on") }}
+    {{ date_field("interview", "Interview", "datetime-local", " and time") }}
     {{ field("salary", "Salary") }}
     {{ field("location", "Location") }}
     {{ field("contact", "Contact") }}
