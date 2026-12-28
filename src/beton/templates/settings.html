@@ -15,6 +15,7 @@
     <a href="#review">Evening review</a>
     <a href="#start-screen">Start screen</a>
     <a href="#data">Your data</a>
+    <a href="#guide">Guide</a>
     <a href="#keyboard" class="keyboard">Keyboard</a>
   </nav>
 
@@ -50,7 +51,7 @@
   <section id="your-habits" class="with-habits">
     <header>
       <h2>Habits</h2>
-      <p>They appear under your journal. Type over one to rename it. It then starts fresh, and its old name brings the old days back.</p>
+      <p>They appear under your journal. Type over one to rename it, and its days come along. For something new, add a habit.</p>
     </header>
     {% with name = "habits" %}{% include "entries.html" %}{% endwith %}
   </section>
@@ -101,6 +102,14 @@
         <small>Your journal is in {{ data_dir }}. The backups folder in it has a copy of your texts from each of the last 14 days you used Beton. Photos are only in an export.</small>
       </div>
     </div>
+  </section>
+
+  <section id="guide">
+    <header>
+      <h2>Guide</h2>
+      <p>How do I…</p>
+    </header>
+    {% include "guide.html" %}
   </section>
 
   <section id="keyboard" class="keyboard">
