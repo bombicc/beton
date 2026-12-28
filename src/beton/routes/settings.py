@@ -1,6 +1,7 @@
 """The settings screen. Every change is saved immediately."""
 
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Form, Request, Response
 
@@ -34,7 +35,8 @@ def switch_module(request: Request, module_id: str, enabled: Annotated[bool, For
     else:
         preferences.disabled_modules.add(module_id)
     save_preferences(preferences)
-    return render(request, "menu.html")
+    page = urlsplit(request.headers.get("hx-current-url", "/settings"))
+    return render(request, "menu.html", path=page.path)
 
 
 @router.post("/{name}")

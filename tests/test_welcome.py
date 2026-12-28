@@ -12,5 +12,10 @@ def test_choices_are_kept(new_client):
     assert "Swim" in page
 
 
+def test_the_menu_stays_on_the_welcome_page(new_client):
+    menu = new_client.post("/settings/modules/jobs", headers={"hx-current-url": "/welcome"}).text
+    assert "aria-current" not in menu
+
+
 def test_an_existing_user_goes_straight_to_today(client):
     assert client.get("/").url.path == "/"
