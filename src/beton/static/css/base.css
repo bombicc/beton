@@ -88,6 +88,11 @@ kbd { float: right; font: inherit; opacity: .7; }
 #text { flex: 1; width: 100%; min-height: 8rem; outline: 0; resize: none; font-size: 1.25rem; line-height: 1.45; letter-spacing: -.012em; field-sizing: content; }
 #saved { flex: 1; color: var(--soft); font-weight: 450; }
 
+/* Choosing a file: the browser's own field, invisible under the words */
+.attach { position: relative; overflow: clip; cursor: pointer; }
+.attach input { position: absolute; inset: 0; opacity: 0; }
+.attach:has(:focus-visible) { outline: 2px solid var(--colour); outline-offset: 3px; }
+
 /* Examples: faint, and only to look at */
 .example { opacity: .16; user-select: none; }
 

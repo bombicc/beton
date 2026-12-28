@@ -39,9 +39,13 @@
   <section>
     <header>
       <h2>Your data</h2>
-      <p>Download everything you wrote and saved, with your files, in one zip.</p>
+      <p>Export downloads everything you wrote and saved, with your files, in one zip. Import puts such a zip back, in place of what is here now.</p>
     </header>
-    <a class="button export" href="/export" download>Export</a>
+    <div class="data">
+      <a class="button" href="/export" download>Export</a>
+      {% with label = "Import" %}{% include "import.html" %}{% endwith %}
+      {% if safety_copies %}<p>Your journal from before the last import is kept in {{ safety_copies[-1] }}</p>{% endif %}
+    </div>
   </section>
 </main>
 {% endblock %}

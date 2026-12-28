@@ -14,6 +14,8 @@ document.addEventListener("input", ({ target }) => {
 
 document.addEventListener("htmx:beforeRequest", ({ detail }) => { detail.xhr.typed = typed; });
 
+let isOutdated = false;
+
 document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
   if (!detail.successful) return;
   find("#save-error").hidden = true;
@@ -39,13 +41,22 @@ document.addEventListener("htmx:configRequest", ({ detail }) => {
 // it must not save either: another window may have a newer text by now.
 addEventListener("pagehide", () => {
   const edited = document.activeElement?.closest("[hx-put]");
-  if (!edited || saved === typed) return;
+  if (!edited || saved === typed || isOutdated) return;
   const fields = edited.matches("form") ? keepOldDates(edited, new FormData(edited)) : { [edited.name]: edited.value };
   fetch(edited.getAttribute("hx-put"), { method: "PUT", body: new URLSearchParams(fields), keepalive: true });
 });
 
 // Going back must not show a page from before your last change.
 addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
+
+// After an import, other open tabs still show the old journal. They must not save it over the new one.
+document.addEventListener("imported", () => localStorage.setItem("imported", Date.now()));
+addEventListener("storage", ({ key }) => {
+  if (key !== "imported") return;
+  isOutdated = true;
+  location.assign("/");
+});
+document.addEventListener("htmx:beforeRequest", (event) => { if (isOutdated) event.preventDefault(); });
 
 // Edit buttons: show a row's form, and put the row back with Escape
 

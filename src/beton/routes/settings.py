@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Form, Request, Response
 
+from beton.export import get_safety_copies
 from beton.preferences import Appearance, load_preferences, save_preferences
 from beton.templating import render
 
@@ -15,7 +16,7 @@ ListName = Literal["habits", "questions"]
 
 @router.get("")
 def settings(request: Request):
-    return render(request, "settings.html")
+    return render(request, "settings.html", safety_copies=get_safety_copies())
 
 
 @router.post("/appearance")

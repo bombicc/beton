@@ -1,0 +1,7 @@
+{# Choose an export to put back. Used in Settings and on the welcome page. #}
+<form class="import" hx-post="/import" hx-trigger="change, submit" hx-encoding="multipart/form-data" hx-target="find div" hx-sync="this:drop"
+      hx-confirm="Replace your whole journal with this export? Everything in Beton now is taken out, and what is in the zip takes its place. Beton keeps a copy of what you have now.">
+  <label class="attach quiet">{{ label }}<input type="file" name="export" accept=".zip" onclick="this.value = '' // so the same zip can be chosen again"></label>
+  <p role="status"><span>Importing. With many photos this takes a while.</span></p>
+  <div role="alert"></div>
+</form>
