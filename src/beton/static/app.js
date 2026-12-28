@@ -224,6 +224,51 @@ if (search) {
   addEventListener("load", () => { if (search.value) htmx.trigger(search, "search"); });
 }
 
+// A result opens at its exact place. Words inside a text field get selected.
+
+const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+function selectFound() {
+  const words = plain(sessionStorage.getItem("search") ?? "").split(/\s+/).filter(Boolean);
+  for (const field of document.querySelectorAll("#text, .note textarea, .details :is(input:not([type]), textarea)")) {
+    const text = plain(field.value);
+    const word = words.find((each) => text.includes(each));
+    if (!word) continue;
+    const start = text.indexOf(word);
+    scrollToLetter(field, start);
+    field.focus({ preventScroll: true });
+    return field.setSelectionRange(start, start + word.length);
+  }
+}
+
+// Browsers can't scroll to a letter in a field. Its height with only the text before it says where it is.
+function scrollToLetter(field, position) {
+  const text = field.value;
+  field.value = text.slice(0, position);
+  const height = field.scrollHeight;
+  field.value = text;
+  field.style.scrollMarginTop = `${innerHeight / 2 - height}px`;
+  field.scrollIntoView();
+}
+
+if (location.hash) {
+  if (location.hash === "#found") document.fonts.ready.then(selectFound);  // another font wraps differently
+  const place = find(":is(li, p, header):target");
+  place?.closest("details")?.setAttribute("open", "");
+  place?.scrollIntoView();
+}
+
+// Clicking the chosen mood or energy again clears it. defaultChecked remembers what was chosen before the click.
+
+document.addEventListener("click", ({ target: score }) => {
+  if (!score.matches(".ratings [type=radio]")) return;
+  const clear = score.defaultChecked;
+  for (const each of score.form.elements[score.name]) each.defaultChecked = each === score && !clear;
+  if (!clear) return;
+  score.checked = false;
+  score.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
 // Drag a job to another stage, or a plan item to another day of the week
 
 let dragged;
