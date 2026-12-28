@@ -31,6 +31,44 @@ def test_removing_a_file_deletes_it(client):
     assert list((data_dir() / "files").iterdir()) == []
 
 
+def test_a_new_photo_is_not_mistaken_for_a_removed_one(client):
+    upload(client, "beach.jpg", b"beach")
+    client.delete("/files/1")
+    upload(client, "river.jpg", b"river")
+    photo = client.get("/files/1")  # the same address again, so the browser has to ask
+    assert photo.content == b"river"
+    assert photo.headers["cache-control"] == "no-cache"
+
+
+def test_photos_from_every_day_come_together(client):
+    assert "No photos yet" in client.get("/photos").text
+    client.post("/day/2020-02-28/files", files={"files": ("older.jpg", b"content")})
+    client.post("/day/2020-03-01/files", files={"files": ("newer.jpg", b"content")})
+    upload(client, "letter.pdf")
+    upload(client, "phone.heic")
+    page = client.get("/photos").text
+    assert "<b>2</b> photos on 2 days" in page
+    assert page.index("March 2020") < page.index("newer.jpg") < page.index("February 2020")
+    assert 'href="/day/2020-02-28"' in page
+    assert "letter.pdf" not in page and "phone.heic" not in page
+
+
+def test_photos_skip_missing_files(client):
+    upload(client, "lost.jpg")
+    [stored] = (data_dir() / "files").iterdir()
+    stored.unlink()
+    upload(client, "beach.jpg")
+    page = client.get("/photos").text
+    assert "<b>1</b> photo on 1 day<" in page
+    assert "lost.jpg" not in page
+
+
+def test_days_keep_their_photos_without_the_photos_page(client):
+    client.post("/settings/modules/photos")
+    assert client.get("/photos").status_code == 404
+    assert "beach.jpg" in upload(client, "beach.jpg").text
+
+
 def test_search_finds_words_everywhere(client):
     client.put(f"/day/{TODAY}/journal", data={"text": "Long walk by the river"})
     client.post("/tasks", data={"title": "Photograph the River"})

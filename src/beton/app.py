@@ -16,6 +16,7 @@ from beton.routes import (
     jobs,
     learning,
     notes,
+    photos,
     review,
     search,
     settings,
@@ -39,6 +40,7 @@ app.include_router(habits.router, prefix="/habits", dependencies=[only_if_enable
 app.include_router(jobs.router, prefix="/jobs", dependencies=[only_if_enabled("jobs")])
 app.include_router(learning.router, prefix="/learning", dependencies=[only_if_enabled("learning")])
 app.include_router(notes.router, prefix="/notes", dependencies=[only_if_enabled("notes")])
+app.include_router(photos.router, prefix="/photos", dependencies=[only_if_enabled("photos")])
 app.include_router(tasks.router, prefix="/tasks", dependencies=[only_if_enabled("tasks")])
 
 
@@ -53,11 +55,14 @@ async def block_other_websites(request: Request, call_next):
 
 @app.middleware("http")
 async def always_show_the_latest(request: Request, call_next):
-    """Stop the browser from using old copies of pages, and of styles after an update."""
+    """Stop the browser from using old copies of pages, styles and photos.
+
+    A new photo can get the address of one that was removed.
+    """
     response = await call_next(request)
-    if request.url.path.startswith("/static/"):
+    if request.url.path.startswith(("/static/", "/files/")):
         response.headers["Cache-Control"] = "no-cache"  # keep a copy, but ask if it is current
-    elif not request.url.path.startswith("/files/"):
+    else:
         response.headers["Cache-Control"] = "no-store"
     return response
 

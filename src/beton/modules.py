@@ -20,6 +20,7 @@ MODULES = [
     Module("learning", "Learning", "Topics with their courses, books and links."),
     Module("habits", "Habits", "Daily habits, plus how you slept and felt."),
     Module("notes", "Notes", "Ideas and lists that don't belong to a day."),
+    Module("photos", "Photos", "Every photo by month. Days keep their photos when this is off."),
 ]
 
 
