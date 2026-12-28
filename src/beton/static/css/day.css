@@ -11,7 +11,6 @@
 #plan .change .add { flex: 1 0 100%; }
 #plan .change label { color: var(--soft); }
 #plan .change :is([type="date"], select) { padding: .6rem 0; color: var(--ink); }
-#plan .change select { cursor: pointer; }
 #plan .change .quiet { margin-left: auto; }
 #plan .change p { flex: 1 0 100%; color: var(--soft); font-size: .875rem; }
 
@@ -20,7 +19,6 @@
 .events a:hover { background: var(--level-2); }
 
 .suggestions { margin-top: .75rem; color: var(--soft); }
-.suggestions summary { cursor: pointer; }
 .suggestions button { display: block; padding: .3rem 0; color: var(--ink); overflow-wrap: anywhere; }
 .suggestions time { color: var(--soft); }
 .suggestions button:hover { color: var(--colour); }
@@ -32,7 +30,7 @@
 .ratings { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: -.75rem; color: var(--soft); }
 .ratings div { display: flex; align-items: center; gap: 4px; }
 .ratings span { padding-right: .5rem; }
-.ratings div label { position: relative; width: 1.6rem; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; cursor: pointer; transition: background var(--quick); }
+.ratings div label { position: relative; width: 1.6rem; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; transition: background var(--quick); }
 .ratings div label:hover { background: var(--level-1); }
 .ratings div label:has(:checked) { background: var(--colour); color: #fff; }
 .ratings div label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }

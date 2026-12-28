@@ -1,5 +1,5 @@
 .new-job { display: grid; grid-template-columns: 1fr 1fr auto auto; align-items: center; gap: 1.5rem; }
-select { padding: .6rem 0; cursor: pointer; }
+select { padding: .6rem 0; }
 
 /* Board */
 #board { display: grid; grid-template-columns: repeat(5, minmax(9.5rem, 1fr)); border-top: 2px solid var(--ink); }
@@ -9,7 +9,7 @@ select { padding: .6rem 0; cursor: pointer; }
 .stage h2 { display: flex; justify-content: space-between; padding-bottom: .75rem; }
 .stage h2 span { color: var(--soft); font-weight: 450; }
 .job { display: block; margin-bottom: 4px; padding: .7rem .8rem; background: var(--level-0); overflow-wrap: anywhere; text-decoration: none; transition: background var(--quick), color var(--quick); }
-.stage summary { padding: .5rem 0; cursor: pointer; }
+.stage summary { padding: .5rem 0; }
 .job:hover { background: var(--colour); color: #fff; }
 .job strong { display: block; font-size: 1.125rem; font-weight: 640; line-height: 1.2; letter-spacing: -.02em; }
 .job small { display: block; margin-top: .5rem; font-size: .8125rem; }

@@ -10,12 +10,16 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 450 1rem/1.4 var(--font);
+  cursor: url("/static/cursors/arrow.svg") 3 3, default;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
 button, input, select, textarea { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
-button { cursor: pointer; text-align: left; }
+button { text-align: left; }
+a, button, label, select, summary, input, #start, .week > li { cursor: var(--hand); }
+textarea, input:is(:not([type]), [type="search"], [type="number"], [type="date"], [type="datetime-local"]) { cursor: url("/static/cursors/text.svg") 12 12, text; }
+:is(a, button, summary, .attach, .option, .choices label, .ratings div label):active { filter: opacity(.6); }
 ul { padding: 0; list-style: none; }
 a { color: inherit; text-underline-offset: .2em; }
 :focus-visible { outline: 2px solid var(--colour); outline-offset: 3px; }
@@ -67,8 +71,9 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .done .tick span { color: var(--soft); text-decoration: line-through; }
 .rows time, .rows small { color: var(--soft); font-size: inherit; font-variant-numeric: tabular-nums; }
 .rows time:empty { display: none; }
-.quiet { color: var(--soft); transition: color var(--quick), opacity var(--quick); }
-.quiet:hover { color: var(--ink); }
+.quiet { position: relative; color: var(--soft); transition: color var(--quick), opacity var(--quick); }
+.quiet::after { content: ""; position: absolute; inset: -.45rem -.375rem; }  /* a click just beside the word counts too */
+.quiet:hover { color: var(--colour); transition-duration: 0s; }
 .actions { display: flex; gap: .75rem; opacity: 0; transition: opacity var(--quick); }
 :is(li, header):hover > .actions, .actions:focus-within { opacity: 1; }
 .add { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; }
@@ -90,8 +95,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 #saved { flex: 1; color: var(--soft); font-weight: 450; }
 
 /* Choosing a file: the browser's own field, invisible under the words */
-.attach { position: relative; overflow: clip; cursor: pointer; }
-.attach input { position: absolute; inset: 0; opacity: 0; }
+.attach input { position: absolute; inset: 0; z-index: 1; width: 100%; overflow: clip; opacity: 0; }
 .attach:has(:focus-visible) { outline: 2px solid var(--colour); outline-offset: 3px; }
 
 /* Examples: faint, and only to look at */
@@ -196,7 +200,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 /* Fingers: nothing hides until you point at it, and everything is big enough to hit.
    Edit is always there. Remove appears once you edit. */
 @media (hover: none) {
-  .quiet, summary, .tools button, .attach { min-height: 2.75rem; align-content: center; }
+  .quiet, summary { min-height: 2.75rem; align-content: center; }
   .switches button, [type="date"] { min-height: 2.75rem; }
   a.quiet { display: inline-block; }
   select { padding: .6rem 0; }
