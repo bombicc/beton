@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import select
 
 from beton.calendar import days_in_month, get_squares, read_plan
-from beton.database import Database, find, save_row
+from beton.database import Database, find, is_unused, save_row
 from beton.files import get_attachments
 from beton.jobs import events_on
 from beton.preferences import is_first_start
@@ -170,6 +170,7 @@ def get_plan(database: Database, day: date) -> dict:
     return {
         "day": day,
         "items": items,
+        "plan_is_unused": is_unused(database, PlanItem),
         "square": get_squares(database, [day])[0],
         "events": events_on(database, day),
         "unfinished": unfinished,

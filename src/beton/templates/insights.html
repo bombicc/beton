@@ -47,7 +47,7 @@
       <header><h2>Charts</h2></header>
       <div>
         <p class="empty">They appear here once you tick things off in your plan.</p>
-        {% if preferences.examples %}
+        {% if preferences.examples and plan_is_unused %}
           <div class="example" inert>{{ columns([{"label": "Week 1", "value": 4, "size": 33}, {"label": "Week 2", "value": 7, "size": 58}, {"label": "Week 3", "value": 6, "size": 50}, {"label": "Week 4", "value": 9, "size": 75}, {"label": "Week 5", "value": 12, "size": 100}]) }}</div>
         {% endif %}
       </div>

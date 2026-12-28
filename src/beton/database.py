@@ -10,7 +10,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException
 from sqlalchemy import insert
-from sqlmodel import Session, SQLModel, create_engine
+from sqlmodel import Session, SQLModel, create_engine, select
 
 from beton import tables  # noqa: F401  (creating the database needs to know every table)
 from beton.preferences import data_dir
@@ -50,6 +50,11 @@ def get_session() -> Iterator[Session]:
 
 
 Database = Annotated[Session, Depends(get_session)]
+
+
+def is_unused(database: Session, table: type[SQLModel]) -> bool:
+    """Whether nothing is saved in a table, so its page can show examples."""
+    return database.exec(select(table).limit(1)).first() is None
 
 
 def find[Row: SQLModel](database: Session, table: type[Row], key: object) -> Row:

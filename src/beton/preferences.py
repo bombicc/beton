@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 class Appearance(BaseModel):
     theme: Literal["system", "light", "dark"] = "system"
     colour: Literal["cobalt", "rust", "moss"] = "cobalt"
-    examples: bool = True
+    examples: bool = False
     start: bool = True
     idle: int = Field(5, ge=0)  # minutes until the start screen comes back, 0 for never
 

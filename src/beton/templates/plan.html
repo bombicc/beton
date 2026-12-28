@@ -25,7 +25,7 @@
       </li>
     {% endfor %}
   </ul>
-  {% if preferences.examples and not items and day >= today() %}{{ examples.plan() }}{% endif %}
+  {% if preferences.examples and plan_is_unused and day >= today() %}{{ examples.plan() }}{% endif %}
   <form hx-post="/day/{{ day }}/plan">
     <input id="add" class="add" name="text" required autocomplete="off" aria-label="Add to this day"
            placeholder="{{ 'Add something you did' if day < today() else 'Add something, like 18:00 Call mum' }}">

@@ -22,7 +22,7 @@
 <form id="appearance" class="options" hx-post="/settings/appearance" hx-trigger="change" hx-swap="none" hx-sync="this:queue all">
   {{ choice("theme", "Theme", [("system", "Match Mac"), ("light", "Light"), ("dark", "Dark")]) }}
   {{ choice("colour", "Colour", [("cobalt", "Cobalt"), ("rust", "Rust"), ("moss", "Moss")]) }}
-  {{ switch("examples", "Examples", "Faint examples wherever you have nothing yet.") }}
+  {{ switch("examples", "Examples", "Very faint examples on pages you haven't used yet.") }}
   {{ switch("start", "Start screen", "A clock over your blurred page, once a day.") }}
   {{ choice("idle", "Sleep after", [(1, "1 min"), (5, "5 min"), (15, "15 min"), (30, "30 min"), (0, "Never")]) }}
 </form>

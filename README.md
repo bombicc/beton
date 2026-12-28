@@ -37,7 +37,7 @@ Beton lives on your Mac. No account, no cloud, nobody reading over your shoulder
 
 ## Make it yours
 
-Don't need something? Flip its switch and it's gone from the menu. Pick a colour, write your own habits and evening questions, choose when Beton goes to sleep. New here? Empty pages show faint examples of what could be there, until you add something of your own.
+Don't need something? Flip its switch and it's gone from the menu. Pick a colour, write your own habits and evening questions, choose when Beton goes to sleep. New here? Switch on *Examples*, and pages you haven't used yet faintly show what could be there.
 
 ![Settings: switches for every module, and buttons to pick the theme and colour](docs/settings.png)
 

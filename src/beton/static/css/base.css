@@ -79,7 +79,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .editing > .change { display: flex; }
 
 /* Examples: faint, and only to look at */
-.example { opacity: .3; user-select: none; }
+.example { opacity: .16; user-select: none; }
 
 /* A flat bar that fills up */
 .track { flex: none; width: min(16rem, 14vw); height: .5rem; background: var(--level-0); }
