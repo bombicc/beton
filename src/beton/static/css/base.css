@@ -23,6 +23,9 @@ label { cursor: inherit; }
 :is(a, button, select, summary, input, .week > li, label:has([type="checkbox"], [type="radio"], [type="file"])) { cursor: var(--hand); }
 textarea, input:is(:not([type]), [type="search"], [type="number"], [type="date"], [type="datetime-local"]) { cursor: url("/static/cursors/text.svg") 12 12, text; }
 ::-webkit-calendar-picker-indicator, ::-webkit-inner-spin-button { cursor: var(--hand); }
+
+/* Pressing something shows, and a double click doesn't select its words */
+:is(a, button, summary, .week > li, label:has([type="checkbox"], [type="radio"], [type="file"])) { -webkit-user-select: none; user-select: none; }
 :is(a, button, summary, label:has([type="checkbox"], [type="radio"], [type="file"])):active { filter: opacity(.6); }
 
 ul { padding: 0; list-style: none; }
