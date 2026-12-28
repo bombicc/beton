@@ -153,7 +153,7 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 #quick form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 #quick .add { font-size: 1.5rem; letter-spacing: -.02em; }
 #quick p { flex-basis: 100%; margin: .5rem 0 1rem; color: var(--soft); }
-#quick .button:not([value="plan"]) { background: var(--level-0); color: var(--ink); }
+#quick .button:not(:first-of-type) { background: var(--level-0); color: var(--ink); }
 #quick .button:hover { background: var(--ink); color: var(--paper); }
 #quick .quiet { margin-left: auto; padding-left: 1rem; }
 #menu #quick :focus-visible { outline-color: var(--colour); }

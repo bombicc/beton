@@ -24,7 +24,15 @@ def test_plan_items_done_by_week(database):
         database.add(PlanItem(day=day, title="Study", done=True))
     database.commit()
     plans = insights.plan_per_day(database)
-    assert [bar.value for bar in insights.by_week(plans)][-2:] == [1, 2]
+    assert [week.done for week in insights.by_week(plans)][-2:] == [1, 2]
+
+
+def test_a_week_shows_what_was_planned_too(database):
+    database.add(PlanItem(day=TODAY, title="Study", done=True))
+    database.add(PlanItem(day=TODAY, title="Gym"))
+    database.commit()
+    week = insights.by_week(insights.plan_per_day(database))[-1]
+    assert (week.done, week.planned) == (1, 2)
 
 
 def test_charts_wait_until_something_is_finished(client):
@@ -48,7 +56,7 @@ def test_weekdays_show_how_much_of_the_plan_got_done(database):
         database.add(PlanItem(day=monday, title="Study", done=done))
     database.commit()
     [bar] = insights.by_weekday(insights.plan_per_day(database))
-    assert (bar.label, bar.value) == ("Mon", 75)
+    assert (bar.label, bar.value) == ("Monday", 75)
 
 
 def test_plan_followed_ignores_today(database):
@@ -95,11 +103,24 @@ def test_mood_is_compared_only_with_enough_days(database):
     assert insights.what_goes_with_mood(database) == {}
 
     rate(database, 19, 5, 2)
-    [bars] = insights.what_goes_with_mood(database)["Mood"]
-    assert [(bar.label, bar.value) for bar in bars] == [
-        ("7 hours of sleep or more, 10 days", 5),
-        ("Less than 7 hours, 10 days", 2),
-    ]
+    [found] = insights.what_goes_with_mood(database)["7 hours of sleep or more"].values()
+    assert (found.with_it, found.without, found.change) == (5, 2, 3)
+
+
+def test_the_best_weekday_is_named(client):
+    monday = TODAY - timedelta(days=TODAY.weekday(), weeks=1)
+    for day in (monday, monday + timedelta(days=1)):  # what you add to the past is done
+        client.post(f"/day/{day}/plan", data={"text": "Study"})
+    assert "You do the most" not in client.get("/insights").text
+    client.post("/plan/2/done")
+    assert "You do the most of your plan on Monday" in client.get("/insights").text
+
+
+@pytest.mark.parametrize(
+    ("with_it", "without", "shade"), [(3.3, 3, "level-1"), (5, 1, "level-5"), (2, 3, "worse")]
+)
+def test_a_bigger_difference_is_darker(with_it, without, shade):
+    assert insights.Difference(with_it, without).shade == shade
 
 
 def test_days_before_a_habit_began_are_not_compared(database):

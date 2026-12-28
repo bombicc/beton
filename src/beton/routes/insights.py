@@ -21,7 +21,7 @@ def show_insights(request: Request, database: Database):
         request,
         "insights.html",
         summary=summary if followed is not None else ("", "No planned days to look back on"),
-        has_finished=any(week.value for week in weeks),
+        has_finished=any(week.done for week in weeks),
         weeks=weeks,
         plan_is_unused=is_unused(database, PlanItem),
         weekdays=insights.by_weekday(plans),
