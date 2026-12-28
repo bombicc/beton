@@ -8,25 +8,36 @@
 
 {% macro short_date(day) %}{{ day.day }} {{ month_names[day.month][:3] }}{{ "" if day.year == today().year else " " ~ day.year }}{% endmacro %}
 
+{% macro clock(item) %}{{ item.start.strftime("%H:%M") if item.start }}{{ "–" ~ item.end.strftime("%H:%M") if item.end }}{% endmacro %}
+
 {# One day on the calendar. `update` replaces a square that is already on the page. #}
 {% macro calendar_square(square, update=false) %}
 <button id="square-{{ square.day }}" class="square {{ square.style }}" data-day="{{ square.day }}"
         style="--column: {{ square.column }}; --row: {{ square.row }}"
         hx-get="/day/{{ square.day }}" hx-target="#day" hx-push-url="true" hx-sync="#day:replace"
         {% if update %}hx-swap-oob="true"{% endif %}>
-  <b>{{ square.day.day }}</b> <span class="hidden">{{ month_names[square.day.month] }}</span>
+  <span class="weekday">{{ day_names[square.day.weekday()] }}</span> <b>{{ square.day.day }}</b> <span class="hidden">{{ month_names[square.day.month] }}</span>
   {% if square.label %}<small {% if square.day < today() %}class="hidden"{% endif %}>{{ square.label }}</small>{% endif %}
 </button>
 {% endmacro %}
 
-{% macro calendar_header(title, year, month, back, next) %}
+{# What is planned on a day of the week. Drag it to another day to move it. #}
+{% macro week_items(day, items, update=false) %}
+<ul id="items-{{ day }}" {% if update %}hx-swap-oob="true"{% endif %}>
+  {% for item in items %}<li class="{{ 'done' if item.done }}" data-move="/plan/{{ item.id }}/move" draggable="true"><time>{{ clock(item) }}</time> <span>{{ item.title }}</span></li>{% endfor %}
+</ul>
+{% endmacro %}
+
+{# `near` is the day that the other views continue from. #}
+{% macro calendar_header(title, view, back, next, near) %}
 <header>
   <h2>{{ title }}</h2>
   <div class="tools" hx-target="#calendar">
     <button id="back" hx-get="/calendar/{{ back }}">Back</button>
     <button id="next" hx-get="/calendar/{{ next }}">Next</button>
-    <button id="show-month" hx-get="/calendar/{{ year }}/{{ month or today().month }}" aria-pressed="{{ 'true' if month else 'false' }}">Month</button>
-    <button id="show-year" hx-get="/calendar/{{ year }}" aria-pressed="{{ 'false' if month else 'true' }}">Year</button>
+    {% for name, address in {"Week": "week/%s" % near, "Month": "%d/%d" % (near.year, near.month), "Year": near.year}.items() %}
+      <button id="show-{{ name | lower }}" hx-get="/calendar/{{ address }}" aria-pressed="{{ 'true' if name == view else 'false' }}">{{ name }}</button>
+    {% endfor %}
   </div>
 </header>
 {% endmacro %}

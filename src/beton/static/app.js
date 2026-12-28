@@ -194,24 +194,25 @@ if (search) {
   addEventListener("load", () => { if (search.value) htmx.trigger(search, "search"); });
 }
 
-// Jobs: drag an application to another stage
+// Drag a job to another stage, or a plan item to another day of the week
 
 let dragged;
 
-document.addEventListener("dragstart", ({ target }) => { dragged = target.closest?.(".job"); });
+document.addEventListener("dragstart", ({ target }) => { dragged = target.closest?.("[data-move]"); });
 
 for (const name of ["dragover", "drop", "dragend"]) {
   document.addEventListener(name, (event) => {
     if (!dragged) return;
-    const stage = event.target.closest?.("[data-stage]");
+    const place = event.target.closest?.("[data-stage], .week > li");
     find(".drop-here")?.classList.remove("drop-here");
-    if (name === "dragover" && stage) {
+    if (name === "dragover" && place) {
       event.preventDefault();
-      stage.classList.add("drop-here");
+      place.classList.add("drop-here");
     }
-    if (name === "drop" && stage) {
+    if (name === "drop" && place) {
       event.preventDefault();
-      htmx.ajax("POST", `/jobs/${dragged.dataset.job}/stage`, { target: "#board", swap: "outerHTML", values: { stage: stage.dataset.stage } });
+      const values = { ...place.dataset, ...find("[data-open]")?.dataset };
+      htmx.ajax("POST", dragged.dataset.move, { target: "#board, #plan", swap: "outerHTML", values });
     }
     if (name !== "dragover") dragged = undefined;
   });
@@ -233,10 +234,23 @@ function markOpenDay() {
 function moveBy(days) {
   const [year, month, day] = openDay().split("-").map(Number);
   const target = new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
-  const square = document.getElementById(`square-${target}`);
-  if (!square) return location.assign(`/day/${target}`);
+  const square = () => document.getElementById(`square-${target}`);
+  const show = () => square()?.scrollIntoView({ block: "nearest" }); // a full week can be longer than the screen
+  if (!square() && !find(".week")) return location.assign(`/day/${target}`);
   find("[data-open]").dataset.open = target; // so a second quick key press counts from here
-  square.click();
+  if (square()) {
+    show();
+    return square().click();
+  }
+
+  // The day is in another week: bring in both, and drop a day that is still on its way.
+  const hadFocus = document.activeElement.matches(".square");
+  htmx.trigger("#day", "htmx:abort");
+  htmx.ajax("GET", `/calendar/week/${target}`, "#calendar").then(() => {
+    show();
+    if (hadFocus) square()?.focus();
+  });
+  htmx.ajax("GET", `/day/${target}`, { source: "#day", push: "true" });
 }
 
 function toggleFocus() {
@@ -256,11 +270,24 @@ if (calendar) {
     if (detail.target.id === "day") find("#day h1").scrollIntoView({ block: "nearest" });
   });
 
+  // "Week" and "Month" go to the open day, if the calendar shows it.
+  document.addEventListener("htmx:configRequest", ({ detail }) => {
+    if (!find(".square.open")) return;
+    if (detail.elt.id === "show-week") detail.path = `/calendar/week/${openDay()}`;
+    if (detail.elt.id === "show-month") detail.path = `/calendar/${openDay().slice(0, 7).replace("-", "/")}`;
+  });
+
+  // In a week, the plan next to a day opens it too.
+  document.addEventListener("click", ({ target }) => {
+    if (!target.closest(".square")) target.closest(".week > li")?.querySelector(".square").click();
+  });
+
   document.addEventListener("click", ({ target }) => { if (target.id === "focus") toggleFocus(); });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && document.body.classList.contains("focused")) return toggleFocus();
-    const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+    const row = find(".week") ? 1 : 7;
+    const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row }[event.key];
     if (!days || event.metaKey || event.altKey || event.target.matches("input, textarea")) return;
     event.preventDefault();
     moveBy(days);

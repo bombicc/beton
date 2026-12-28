@@ -6,7 +6,7 @@
     <div class="stage" data-stage="{{ stage }}">
       <h2>{{ stage }} <span>{{ jobs | length }}</span></h2>
       {% for job in jobs %}
-        <a class="job" href="/jobs/{{ job.id }}" data-job="{{ job.id }}" draggable="true">
+        <a class="job" href="/jobs/{{ job.id }}" data-move="/jobs/{{ job.id }}/stage" draggable="true">
           <strong>{{ job.company }}</strong>
           <span>{{ job.role }}</span>
           {% if stage not in ("Offer", "Rejected") %}

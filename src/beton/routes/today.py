@@ -1,5 +1,6 @@
 """The home screen: a calendar next to one open day."""
 
+from collections.abc import Collection
 from datetime import date, timedelta
 from typing import Annotated
 
@@ -8,7 +9,15 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlmodel import select
 
-from beton.calendar import days_in_month, get_squares, read_plan
+from beton.calendar import (
+    days_in_month,
+    days_in_week,
+    get_days,
+    get_squares,
+    planned_items,
+    read_plan,
+    today_or_first,
+)
 from beton.database import Database, find, is_unused, save_row
 from beton.files import get_attachments
 from beton.jobs import events_on
@@ -21,6 +30,7 @@ router = APIRouter()
 
 Year = Annotated[int, Path(ge=1900, le=2999)]
 Month = Annotated[int, Path(ge=1, le=12)]
+CalendarDay = Annotated[date, Path(ge=date(1900, 1, 1), le=date(2999, 12, 31))]
 
 
 class Ratings(BaseModel):
@@ -54,6 +64,11 @@ def open_day(request: Request, database: Database, day: date):
     return render(request, "today.html", **context, **get_month(database, day.year, day.month))
 
 
+@router.get("/calendar/week/{day}")
+def week(request: Request, database: Database, day: CalendarDay):
+    return render(request, "week.html", **get_week(database, day))
+
+
 @router.get("/calendar/{year}/{month}")
 def month(request: Request, database: Database, year: Year, month: Month):
     return render(request, "month.html", **get_month(database, year, month))
@@ -62,7 +77,8 @@ def month(request: Request, database: Database, year: Year, month: Month):
 @router.get("/calendar/{year}")
 def year(request: Request, database: Database, year: Year):
     months = [get_squares(database, days_in_month(year, number)) for number in range(1, 13)]
-    return render(request, "year.html", year=year, months=months)
+    near = today_or_first(days_in_month(year, date.today().month))
+    return render(request, "year.html", year=year, months=months, near=near)
 
 
 @router.post("/day/{day}/plan")
@@ -102,13 +118,38 @@ def plan_again(request: Request, database: Database, day: date, item_id: int):
 
 
 @router.put("/plan/{item_id}")
-def edit_plan(request: Request, database: Database, item_id: int, text: Annotated[str, Form()]):
+def edit_plan(
+    request: Request,
+    database: Database,
+    item_id: int,
+    text: Annotated[str, Form()],
+    day: Annotated[date | None, Form()] = None,
+):
+    """Correct an item, and move it if another day was picked."""
     item = find(database, PlanItem, item_id)
-    if corrected := read_plan(text, item.day):
+    old_day = item.day
+    if corrected := read_plan(text, day or old_day):
         item.title, item.start, item.end = corrected.title, corrected.start, corrected.end
+        item.day = corrected.day
         database.add(item)
         database.commit()
-    return show_plan(request, database, item.day)
+    return show_plan(request, database, old_day, changed={old_day, item.day})
+
+
+@router.post("/plan/{item_id}/move")
+def move_to_day(
+    request: Request,
+    database: Database,
+    item_id: int,
+    day: Annotated[date, Form()],
+    open_day: Annotated[date | None, Form(alias="open")] = None,
+):
+    """Give an item another day. The open day can be a third one, and stays open."""
+    item = find(database, PlanItem, item_id)
+    old_day, item.day = item.day, day
+    database.add(item)
+    database.commit()
+    return show_plan(request, database, open_day or old_day, changed={old_day, day})
 
 
 @router.post("/plan/{item_id}/done")
@@ -158,17 +199,12 @@ def rate_day(database: Database, day: date, ratings: Annotated[Ratings, Form()])
 
 
 def get_plan(database: Database, day: date) -> dict:
-    items = database.exec(
-        select(PlanItem)
-        .where(PlanItem.day == day)
-        .order_by(PlanItem.start.is_(None), PlanItem.start, PlanItem.id)
-    ).all()
     unfinished = get_unfinished(database, day) if day >= date.today() else []
     offered = {item.id for item in unfinished}
     tasks = open_tasks(database) if day >= date.today() else []
     return {
         "day": day,
-        "items": items,
+        "items": planned_items(database, day),
         "plan_is_unused": is_unused(database, PlanItem),
         "square": get_squares(database, [day])[0],
         "events": events_on(database, day),
@@ -207,13 +243,28 @@ def get_habits(database: Database, day: date) -> dict:
 
 
 def get_month(database: Database, year: int, month: int) -> dict:
+    days = days_in_month(year, month)
     return {
         "year": year,
         "month": month,
-        "squares": get_squares(database, days_in_month(year, month)),
+        "squares": get_squares(database, days),
+        "near": today_or_first(days),
     }
 
 
-def show_plan(request: Request, database: Database, day: date):
-    """The updated plan, together with the day's square on the calendar."""
-    return render(request, "plan.html", update_square=True, **get_plan(database, day))
+def get_week(database: Database, day: date) -> dict:
+    days = days_in_week(day)
+    return {
+        "week": get_days(database, days),
+        "back": days[0] - timedelta(days=7),
+        "next": days[0] + timedelta(days=7),
+        "near": days[3],  # a week belongs to the month that has most of it
+    }
+
+
+def show_plan(
+    request: Request, database: Database, day: date, changed: Collection[date] | None = None
+):
+    """The updated plan, together with the changed days on the calendar."""
+    updates = get_days(database, changed or {day})
+    return render(request, "plan.html", updates=updates, **get_plan(database, day))

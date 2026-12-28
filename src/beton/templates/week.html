@@ -1,0 +1,16 @@
+{% from "macros.html" import calendar_header, calendar_square, short_date, week_items %}
+{% set first, last = week[0][0].day, week[6][0].day %}
+{% if first.month == last.month %}
+  {% set title = "%d to %d %s" % (first.day, last.day, month_names[last.month]) ~ ("" if last.year == today().year else " %d" % last.year) %}
+{% elif first.year == last.year %}
+  {% set title = "%d %s to " % (first.day, month_names[first.month][:3]) ~ short_date(last) %}
+{% else %}
+  {% set title = short_date(first) ~ " to " ~ short_date(last) %}
+{% endif %}
+{{ calendar_header(title, "Week", "week/%s" % back, "week/%s" % next, near) }}
+<ol class="week">
+  {% for square, items in week %}
+    <li data-day="{{ square.day }}">{{ calendar_square(square) }}{{ week_items(square.day, items) }}</li>
+  {% endfor %}
+</ol>
+{% include "legend.html" %}
