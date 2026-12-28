@@ -60,5 +60,5 @@ def read_preferences(text: bytes) -> Preferences:
 def save_preferences(preferences: Preferences) -> None:
     data_dir().mkdir(parents=True, exist_ok=True)
     new = settings_file().with_suffix(".new")
-    new.write_text(preferences.model_dump_json(indent=2))
+    new.write_text(preferences.model_dump_json(indent=2), encoding="utf-8")
     new.replace(settings_file())  # in one go, so nobody reads half a file

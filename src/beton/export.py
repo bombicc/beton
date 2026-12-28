@@ -157,7 +157,7 @@ def replace_journal(
                 shutil.copyfileobj(source, target)
         connection = database.connection()
         connection.exec_driver_sql("BEGIN IMMEDIATE")  # from here on, other tabs wait to save
-        settings.write_text(preferences.model_dump_json(indent=2))
+        settings.write_text(preferences.model_dump_json(indent=2), encoding="utf-8")
         old = read_tables(database)
         write_export(safety_copy, old)
         for name, table in SQLModel.metadata.tables.items():
