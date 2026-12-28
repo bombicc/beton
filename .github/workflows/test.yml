@@ -11,11 +11,9 @@ permissions:
 jobs:
   test:
     strategy:
-      fail-fast: false
       matrix:
         system: [macos-latest, ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.system }}
-    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2

@@ -94,8 +94,6 @@ def convert(photo: Path, to: Path, size: int | None = None) -> bool:
             if size:
                 image.thumbnail((size, size))
             upright = ImageOps.exif_transpose(image)
-            if to.suffix == ".jpg":
-                upright = upright.convert("RGB")
             colours = image.info.get("icc_profile")
             upright.save(unfinished, quality=90, exif=upright.getexif(), icc_profile=colours)
     except Exception:  # a damaged or unusual photo can fail in many ways

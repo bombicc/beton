@@ -1,3 +1,5 @@
+set windows-shell := ["powershell", "-Command"]
+
 # List the commands
 default:
     @just --list
