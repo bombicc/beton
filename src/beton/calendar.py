@@ -4,7 +4,7 @@ import calendar
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, time
+from datetime import date, time, timedelta
 
 from sqlalchemy import func
 from sqlmodel import Session, select
@@ -59,9 +59,35 @@ def get_squares(database: Session, days: Iterable[date]) -> list[Square]:
     return [saved.get(day, Square(day)) for day in days]
 
 
+def planned_items(database: Session, day: date) -> list[PlanItem]:
+    """A day's plan in the order of the clock, then what has no time."""
+    return database.exec(
+        select(PlanItem)
+        .where(PlanItem.day == day)
+        .order_by(PlanItem.start.is_(None), PlanItem.start, PlanItem.id)
+    ).all()
+
+
+def get_days(database: Session, days: Iterable[date]) -> list[tuple[Square, list[PlanItem]]]:
+    """Squares together with what is planned on them."""
+    squares = get_squares(database, sorted(days))
+    return [(square, planned_items(database, square.day)) for square in squares]
+
+
+def days_in_week(day: date) -> list[date]:
+    """Monday to Sunday of the week that a day is in."""
+    monday = day - timedelta(days=day.weekday())
+    return [monday + timedelta(days=number) for number in range(7)]
+
+
 def days_in_month(year: int, month: int) -> list[date]:
     length = calendar.monthrange(year, month)[1]
     return [date(year, month, number) for number in range(1, length + 1)]
+
+
+def today_or_first(days: list[date]) -> date:
+    """Where another view of the calendar continues."""
+    return date.today() if date.today() in days else days[0]
 
 
 CLOCK = r"((?:[01]?\d|2[0-3])[:.][0-5]\d(?:\s*[ap]m)?|(?:1[0-2]|0?[1-9])\s*[ap]m)"

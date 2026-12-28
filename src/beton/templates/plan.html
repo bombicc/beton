@@ -1,7 +1,5 @@
-{% from "macros.html" import actions, calendar_square, short_date %}
+{% from "macros.html" import actions, calendar_square, clock, short_date, week_items %}
 {% import "examples.html" as examples %}
-
-{% macro clock(item) %}{{ item.start.strftime("%H:%M") if item.start }}{{ "–" ~ item.end.strftime("%H:%M") if item.end }}{% endmacro %}
 
 <section id="plan" hx-target="#plan" hx-swap="outerHTML">
   <p class="date"><span>{{ day.day }} {{ month_names[day.month] }}{{ "" if day.year == today().year else " " ~ day.year }}</span> <span>{{ square.label }}</span></p>
@@ -20,6 +18,7 @@
         {{ actions(item.title, "/plan/%d" % item.id) }}
         <form class="change" hx-put="/plan/{{ item.id }}">
           <input class="add" name="text" value="{{ (clock(item) ~ ' ' ~ item.title) | trim }}" required autocomplete="off" aria-label="Time and title">
+          <label>Day <input type="date" name="day" value="{{ day }}" min="2000-01-01" max="2999-12-31"></label>
           <button class="quiet">Save</button>
         </form>
       </li>
@@ -44,4 +43,4 @@
     </details>
   {% endif %}
 </section>
-{% if update_square %}{{ calendar_square(square, update=true) }}{% endif %}
+{% for square, items in updates %}{{ calendar_square(square, update=true) }}{{ week_items(square.day, items, update=true) }}{% endfor %}

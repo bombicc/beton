@@ -1,5 +1,5 @@
 {% from "macros.html" import calendar_header %}
-{{ calendar_header(year, year, none, year - 1, year + 1) }}
+{{ calendar_header(year, "Year", year - 1, year + 1, near) }}
 <div class="year">
   {% for squares in months %}
     <button hx-get="/calendar/{{ year }}/{{ loop.index }}" hx-target="#calendar">

@@ -36,6 +36,23 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 .square b { font-size: 1.5rem; font-weight: 620; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .square small { font-size: .8125rem; font-weight: 520; line-height: 1.2; }
 
+/* Week: a row for each day, with its plan next to it */
+#calendar:has(.week) h2 { flex-basis: 100%; font-size: min(3.25rem, 8cqi); }
+.weekday { display: none; }
+.week { flex: 1; display: grid; grid-auto-rows: 1fr; min-height: 0; padding: 0; border-bottom: 1px solid var(--line); overflow-y: auto; list-style: none; }
+.week > li { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); border-top: 1px solid var(--line); cursor: pointer; transition: background var(--quick); }
+.week > .drop-here { background: var(--level-1); }
+.week .square { grid-area: auto; flex-direction: row-reverse; justify-content: start; align-items: baseline; gap: .5rem; margin: 0; }
+.week .ahead { border-width: 0 1px; }
+.week .weekday { display: block; font-size: .9375rem; font-weight: 560; }
+.week .square small { position: absolute; clip-path: inset(50%); }
+.week ul { padding: .55rem var(--gap) .55rem .9rem; font-size: .9375rem; }
+.week ul li { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); padding: .1rem 0; transition: color var(--quick); }
+.week ul li:hover { color: var(--colour); }
+.week time { color: var(--soft); font-variant-numeric: tabular-nums; }
+.week ul span { overflow-wrap: anywhere; }
+.week .done span { color: var(--soft); text-decoration: line-through; }
+
 .legend { display: flex; align-items: center; gap: 4px; padding: .8rem 0 1rem; color: var(--soft); font-size: .8125rem; }
 .legend i { width: 1.1rem; height: .7rem; background: var(--fill); }
 .legend i:first-of-type { margin-left: .4rem; }
@@ -79,6 +96,12 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   .square { padding: .4rem; }
   .square b { font-size: 1.125rem; }
   .square small { position: absolute; clip-path: inset(50%); }
+  .week > li { grid-template-columns: 5.5rem minmax(0, 1fr); }
+  .week .square { flex-direction: column-reverse; justify-content: flex-end; align-items: start; gap: .15rem; padding: .5rem; }
+  .week .weekday { font-size: .8125rem; }
+  .week ul { padding: .4rem 0 .4rem .75rem; }
+  .week ul li { display: block; }
+  .week time:not(:empty) { margin-right: .35rem; }
 }
 
 /* Tablets: the calendar and the open day stay side by side */
@@ -87,6 +110,7 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   #menu { grid-column: 1 / -1; }
   .focused main { grid-row: 1 / -1; }
   #calendar { overflow: hidden auto; }
+  .week { flex: 1 0 auto; grid-auto-rows: auto; }
   .wall { flex: none; grid-auto-rows: clamp(2.75rem, 11dvh, 7.5rem); }
   .year { min-height: 22rem; max-height: 36rem; }
 }
@@ -96,9 +120,10 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   body { display: block; height: auto; overflow: auto; }
   #calendar { padding: 1rem var(--gap) 0; }
   #calendar header { gap: 0 1rem; padding: 0 0 .5rem; }
-  #calendar h2 { font-size: 2.25rem; }
-  #calendar .tools [aria-pressed="true"], #calendar .wall ~ .legend { display: none; }
+  #calendar h2 { flex-basis: 100%; font-size: 2.25rem; }
+  #calendar .tools [aria-pressed="true"], #calendar :is(.wall, .week) ~ .legend { display: none; }
   .wall { grid-auto-rows: 3rem; }
+  .week > li { min-height: 3.5rem; }
   .year { grid-template: none / repeat(3, minmax(0, 1fr)); gap: 1rem; max-height: none; }
   .year span { flex: none; aspect-ratio: 7 / 6; }
   #day { height: auto; }

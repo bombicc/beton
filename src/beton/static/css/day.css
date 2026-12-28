@@ -5,6 +5,11 @@
 #plan li { position: relative; }
 #plan .actions { position: absolute; top: .6rem; right: 0; padding-left: .75rem; background: var(--paper); }
 
+#plan .change { flex-wrap: wrap; gap: 0 1rem; }
+#plan .change .add { flex: 1 0 100%; }
+#plan .change label { flex: 1; color: var(--soft); }
+#plan .change [type="date"] { padding: .6rem 0; color: var(--ink); }
+
 .events { margin-top: .5rem; }
 .events a { display: block; margin-bottom: 4px; padding: .5rem .75rem; background: var(--level-1); text-decoration: none; }
 .events a:hover { background: var(--level-2); }
@@ -32,6 +37,7 @@
 .sleep input:focus { border-color: var(--colour); }
 
 @media (max-width: 700px), (hover: none) {
+  #plan .editing { column-gap: .6rem; }
   .habits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .habit { padding: .85rem .75rem; }
   .ratings { display: grid; gap: .75rem; margin-top: -.5rem; }
