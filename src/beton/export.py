@@ -10,11 +10,16 @@ from pathlib import Path
 from typing import IO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
-from pydantic import ValidationError
 from sqlmodel import Session, SQLModel
 
 from beton.files import files_dir, new_name, path_of
-from beton.preferences import Preferences, data_dir, load_preferences, settings_file
+from beton.preferences import (
+    Preferences,
+    data_dir,
+    load_preferences,
+    read_preferences,
+    settings_file,
+)
 from beton.tables import Attachment
 
 SAFETY_COPIES_KEPT = 5
@@ -62,7 +67,11 @@ def import_export(database: Session, upload: IO[bytes], skip_missing: bool = Fal
             folder = journal.removesuffix("journal.json")
             tables = read_rows(read_text(archive, journal))
             files = match_files(archive, folder, tables, skip_missing)
-            preferences = read_preferences(archive, f"{folder}settings.json")
+            settings = f"{folder}settings.json"
+            if settings in archive.namelist():
+                preferences = read_preferences(read_text(archive, settings))
+            else:  # the first exports had none
+                preferences = load_preferences()
             replace_journal(database, archive, tables, files, preferences)
     except CannotImport:
         raise
@@ -124,19 +133,6 @@ def match_files(
         )
     tables["attachment"] = attachments
     return files
-
-
-def read_preferences(archive: ZipFile, name: str) -> Preferences:
-    """The exported settings, with the default for any that are not valid."""
-    if name not in archive.namelist():  # the first exports had none
-        return load_preferences()
-    try:
-        values = json.loads(read_text(archive, name))
-        return Preferences.model_validate(values)
-    except ValidationError as error:
-        wrong = {problem["loc"][0] for problem in error.errors() if problem["loc"]}
-        valid = {key: value for key, value in dict(values).items() if key not in wrong}
-        return Preferences.model_validate(valid)
 
 
 def replace_journal(

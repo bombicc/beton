@@ -131,9 +131,13 @@ def edit_plan(
     item = find(database, PlanItem, item_id)
     old_day = item.day
     changed = {old_day, day or old_day}
-    if task_of(database, item):
+    task = task_of(database, item)
+    if task:
         every = None  # a task is done once
     if corrected := read_plan(text, old_day):
+        if task and corrected.title != item.title:
+            task.title = corrected.title
+            database.add(task)
         if change_item(database, item, corrected, every):
             around = {*days_in_month(old_day.year, old_day.month), *days_in_week(old_day)}
             fill_days(database, min(around), max(around))
@@ -208,9 +212,11 @@ def rate_day(database: Database, day: date, ratings: Annotated[Ratings, Form()])
 
 
 def get_plan(database: Database, day: date) -> dict:
-    is_over = day < date.today()
+    today = date.today()
+    is_over = day < today
     fill_days(database, day if is_over else day - timedelta(days=1), day)
-    unfinished = [] if is_over else get_unfinished(database, day)
+    has_started = today <= day <= today + timedelta(days=1)  # so its day before has too
+    unfinished = get_unfinished(database, day) if has_started else []
     offered = {item.id for item in unfinished}
     tasks = [] if is_over else open_tasks(database)
     return {
@@ -271,6 +277,7 @@ def get_week(database: Database, day: date) -> dict:
     fill_days(database, days[0], days[-1])
     return {
         "week": get_days(database, days),
+        "events": {day: events_on(database, day) for day in days},
         "back": days[0] - timedelta(days=7),
         "next": days[0] + timedelta(days=7),
         "near": days[3],  # a week belongs to the month that has most of it

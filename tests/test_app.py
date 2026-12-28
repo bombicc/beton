@@ -4,6 +4,7 @@ import pytest
 
 from beton.calendar import Square, read_plan
 from beton.database import back_up
+from beton.preferences import settings_file
 
 TODAY = date.today()
 
@@ -149,3 +150,9 @@ def test_quick_add_leaves_out_modules_that_are_off(client):
     assert 'value="task"' in client.get("/insights").text
     client.post("/settings/modules/tasks")
     assert 'value="task"' not in client.get("/insights").text
+
+
+@pytest.mark.parametrize("text", ["", "[]", '{"colour": "pink", "theme": "dark"}'])
+def test_damaged_settings_do_not_lock_you_out(client, text):
+    settings_file().write_text(text)
+    assert client.get("/").status_code == 200

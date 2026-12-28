@@ -53,7 +53,10 @@ def change_entries(
 
 
 def save_entries(request: Request, name: ListName, entries: list[str]):
-    """Save a list without blanks or repeats, and return it."""
-    entries = list(dict.fromkeys(entry.strip() for entry in entries if entry.strip()))
-    save_preferences(load_preferences().model_copy(update={name: entries}))
-    return render(request, "entries.html", name=name)
+    """Save a list without blanks or repeats, and show it again if there were any."""
+    kept = list(dict.fromkeys(entry.strip() for entry in entries if entry.strip()))
+    save_preferences(load_preferences().model_copy(update={name: kept}))
+    page = render(request, "entries.html", name=name)
+    if len(kept) < len(entries):
+        page.headers.update({"HX-Retarget": f"#{name}", "HX-Reswap": "outerHTML"})
+    return page

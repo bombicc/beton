@@ -16,6 +16,7 @@
   }
 
   function show() {
+    document.querySelector("dialog[open]")?.close();  // it would lie on top of the clock
     page.classList.add("away");
   }
 

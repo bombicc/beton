@@ -1,7 +1,12 @@
 import json
+import shutil
+import subprocess
 from datetime import date
 from io import BytesIO
+from pathlib import Path
 from zipfile import ZipFile
+
+import pytest
 
 from beton.preferences import data_dir
 
@@ -103,3 +108,18 @@ def test_export_contains_text_and_files(client):
     assert json.loads(archive.read("journal.json"))["journalpage"][0]["text"] == "Zi bună"
     assert "Read" in json.loads(archive.read("settings.json"))["habits"]
     assert archive.read(f"files/{TODAY}/1-beach.jpg") == b"content"
+
+
+def test_search_ignores_accents_and_capitals(client):
+    client.post("/tasks", data={"title": "Întâlnire cu Ștefan"})
+    for words in ("ștefan", "STEFAN", "intalnire"):
+        assert "Întâlnire cu Ștefan" in client.post("/search", data={"words": words}).text
+
+
+@pytest.mark.skipif(not shutil.which("sips"), reason="only Macs convert photos")
+def test_iphone_photos_become_pictures(client, tmp_path):
+    icon = Path(__file__).parents[1] / "docs" / "notes.png"
+    photo = tmp_path / "beach.heic"
+    subprocess.run(["sips", "-s", "format", "heic", icon, "--out", photo], capture_output=True)
+    assert 'alt="beach.jpg"' in upload(client, "beach.HEIC", photo.read_bytes()).text
+    assert client.get("/files/1").headers["content-type"] == "image/jpeg"

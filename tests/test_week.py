@@ -69,3 +69,11 @@ def test_the_edit_form_can_pick_another_day(client):
     client.put("/plan/1", data={"text": "10:00 Gym", "day": str(LATER)})
     assert 'id="item-1"' not in client.get(f"/day/{TODAY}").text
     assert 'value="10:00 Gym"' in client.get(f"/day/{LATER}").text
+
+
+def test_the_week_shows_interviews(client):
+    client.post("/jobs", data={"company": "Contoso"})
+    client.put("/jobs/1", data={"interview": f"{TODAY}T14:30"})
+    assert "14:30 Interview at Contoso" in client.get(f"/calendar/week/{TODAY}").text
+    client.post("/settings/modules/jobs")
+    assert "Contoso" not in client.get(f"/calendar/week/{TODAY}").text

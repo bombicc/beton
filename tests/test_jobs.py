@@ -125,3 +125,9 @@ def test_the_summary_counts_open_applications(client):
     assert "Nothing in progress</h1>" in client.get("/jobs").text
     assert "<b>1</b> in progress</h1>" in add(client).text
     assert "Nothing in progress</h1>" in client.post("/jobs/1/stage", data={"stage": "Offer"}).text
+
+
+def test_the_history_follows_the_application_date(client):
+    add(client, company="Contoso")
+    client.put("/jobs/1", data={"company": "Contoso", "applied_on": "2020-03-05"})
+    assert "<span>Applied</span> <time>5 Mar 2020</time>" in client.get("/jobs/1").text

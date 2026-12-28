@@ -18,6 +18,10 @@ YESTERDAY = TODAY - timedelta(days=1)
         ("10:00 to 11:00 Study", time(10), time(11), "Study"),
         ("9am-5pm Work", time(9), time(17), "Work"),
         ("2-3 applications", None, None, "2-3 applications"),
+        ("6-7pm Yoga", time(18), time(19), "Yoga"),
+        ("11-1pm Lunch", None, None, "11-1pm Lunch"),
+        ("at 6pm Drinks", time(18), None, "Drinks"),
+        ("at home", None, None, "at home"),
         ("9 to do", None, None, "9 to do"),
     ],
 )

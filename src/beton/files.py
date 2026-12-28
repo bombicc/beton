@@ -1,6 +1,7 @@
 """Photos and files that belong to a journal page."""
 
 import shutil
+import subprocess
 from datetime import date
 from pathlib import Path
 from uuid import uuid4
@@ -13,6 +14,7 @@ from beton.tables import Attachment
 
 # Only these are shown in the page. Anything else could contain scripts, so it is downloaded.
 PICTURES = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
+IPHONE_PHOTOS = {".heic", ".heif"}  # most browsers can't show these
 
 
 def files_dir() -> Path:
@@ -51,8 +53,20 @@ def keep_file(database: Session, day: date, upload: UploadFile) -> None:
     files_dir().mkdir(exist_ok=True)
     with path.open("wb") as file:
         shutil.copyfileobj(upload.file, file)
+    if path.suffix in IPHONE_PHOTOS and (photo := make_jpeg(path)):
+        attachment.name, attachment.stored_as = f"{Path(name).stem}.jpg", photo.name
     database.add(attachment)
     database.commit()
+
+
+def make_jpeg(path: Path) -> Path | None:
+    """Replace a photo by a JPEG, with the converter that every Mac has."""
+    photo = path.with_suffix(".jpg")
+    command = ["sips", "-s", "format", "jpeg", path, "--out", photo]
+    if not shutil.which("sips") or subprocess.run(command, capture_output=True).returncode:
+        return None
+    path.unlink()
+    return photo
 
 
 def remove_file(database: Session, attachment: Attachment) -> None:

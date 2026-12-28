@@ -129,14 +129,17 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 #quick p { flex-basis: 100%; margin: .5rem 0 1rem; color: var(--soft); }
 #quick .button:not([value="plan"]) { background: var(--level-0); color: var(--ink); }
 #quick .button:hover { background: var(--ink); color: var(--paper); }
-#quick .quiet { margin-left: auto; }
+#quick .quiet { margin-left: auto; padding-left: 1rem; }
 #menu #quick :focus-visible { outline-color: var(--colour); }
 
 .notice { position: fixed; bottom: var(--gap); left: 50%; z-index: 9; translate: -50%; padding: .8rem 1.1rem; background: var(--ink); color: var(--paper); font-weight: 560; }
 .notice:empty { display: none; }
 
+/* Small screens. The limits are in em, so that large browser text gets the smaller layout sooner:
+   66em is about 1050 pixels, 44em about 700. */
+
 /* Tablets: the menu is a line at the top with the first pages. "More" opens all of it. */
-@media (max-width: 1050px) {
+@media (max-width: 66em) {
   body { display: block; }
   .page { padding: var(--gap) var(--gap) 5rem; }
 
@@ -159,7 +162,8 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 }
 
 /* Phones: the menu is a bar in reach of your thumb */
-@media (max-width: 700px) {
+@media (max-width: 44em) {
+  html { scroll-padding-bottom: var(--bar); }
   body { padding-bottom: var(--bar); }
   .page { padding-bottom: 3rem; }
   .page section { grid-template-columns: minmax(0, 1fr); }
@@ -176,7 +180,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
   #quick .button { flex: 1; padding-inline: .5rem; text-align: center; }
 
   #menu.open { justify-content: safe end; height: auto; }
-  .open #more { order: 2; }
+  .open #more { position: sticky; bottom: 0; order: 2; align-self: stretch; background: var(--panel); text-align: right; }
 
   /* Editing a row: the fields first, then Save and Remove below them */
   .rows .editing { flex-wrap: wrap; row-gap: 0; }
@@ -190,6 +194,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
    Edit is always there. Remove appears once you edit. */
 @media (hover: none) {
   .quiet, summary, .tools button, .attach { min-height: 2.75rem; align-content: center; }
+  .switches button, [type="date"] { min-height: 2.75rem; }
   a.quiet { display: inline-block; }
   select { padding: .6rem 0; }
   .actions { opacity: 1; }

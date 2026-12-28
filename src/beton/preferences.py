@@ -1,11 +1,12 @@
 """Everything the user can configure, stored in one readable file."""
 
+import json
 import os
 from pathlib import Path
 from typing import Literal
 
 from platformdirs import user_data_path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 
 class Appearance(BaseModel):
@@ -18,7 +19,7 @@ class Appearance(BaseModel):
 
 class Preferences(Appearance):
     disabled_modules: set[str] = set()
-    habits: list[str] = ["Read", "Exercise", "Sleep 8 hours"]
+    habits: list[str] = ["Read", "Exercise"]
     questions: list[str] = ["What went well?", "What was hard?", "What did you learn?"]
 
 
@@ -39,9 +40,25 @@ def is_first_start() -> bool:
 def load_preferences() -> Preferences:
     if is_first_start():
         return Preferences()
-    return Preferences.model_validate_json(settings_file().read_text())
+    return read_preferences(settings_file().read_bytes())
+
+
+def read_preferences(text: bytes) -> Preferences:
+    """Read saved settings, with the default for any that are not valid."""
+    try:
+        values = json.loads(text)
+        return Preferences.model_validate(values)
+    except ValidationError as error:
+        if not isinstance(values, dict):
+            return Preferences()
+        wrong = {problem["loc"][0] for problem in error.errors()}
+        return Preferences(**{key: value for key, value in values.items() if key not in wrong})
+    except ValueError:  # not even JSON
+        return Preferences()
 
 
 def save_preferences(preferences: Preferences) -> None:
     data_dir().mkdir(parents=True, exist_ok=True)
-    settings_file().write_text(preferences.model_dump_json(indent=2))
+    new = settings_file().with_suffix(".new")
+    new.write_text(preferences.model_dump_json(indent=2))
+    new.replace(settings_file())  # in one go, so nobody reads half a file

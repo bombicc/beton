@@ -1,6 +1,7 @@
 """Opening, backing up and reading the database."""
 
 import sqlite3
+import unicodedata
 from collections.abc import Iterator
 from datetime import date
 from functools import cache
@@ -9,7 +10,7 @@ from threading import Lock
 from typing import Annotated
 
 from fastapi import Depends, HTTPException
-from sqlalchemy import insert
+from sqlalchemy import event, insert
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from beton import tables  # noqa: F401  (creating the database needs to know every table)
@@ -25,8 +26,15 @@ def open_database(folder: Path):
     folder.mkdir(parents=True, exist_ok=True)
     back_up(folder)
     engine = create_engine(f"sqlite:///{folder / 'beton.db'}")
+    event.listen(engine, "connect", lambda opened, _: opened.create_function("plain", 1, plain))
     SQLModel.metadata.create_all(engine)
     return engine
+
+
+def plain(text: str) -> str:
+    """Text without accents and capitals, so that searching for "cafe" finds "Café"."""
+    letters = unicodedata.normalize("NFD", text.lower())
+    return "".join(letter for letter in letters if not unicodedata.combining(letter))
 
 
 def back_up(folder: Path) -> None:

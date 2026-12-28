@@ -48,7 +48,7 @@ Don't need something? Flip its switch and it's gone from the menu. Pick a colour
 
 ## Set it up
 
-With [Homebrew](https://brew.sh):
+Open Terminal and paste this, line by line. It needs [Homebrew](https://brew.sh):
 
 ```sh
 brew install uv just
@@ -57,7 +57,9 @@ cd beton
 just run
 ```
 
-That's it. Your browser opens, you pick what you need, and your first day is waiting. For a newer version later, run `git pull` and then `just run` again.
+That's it. Your browser opens, you pick what you need, and your first day is waiting. Leave Terminal open while you use Beton.
+
+Next time, type `cd beton` and then `just run`. For a newer version, type `git pull` first.
 
 | Command | What it does |
 |---|---|
@@ -68,9 +70,9 @@ That's it. Your browser opens, you pick what you need, and your first day is wai
 
 ## Your data
 
-It all sits in one folder, `~/Library/Application Support/Beton`. Beton backs up your writing every day you start it and keeps the last 14 copies. Photos and files aren't in those copies, so press *Export* in Settings now and then. You get everything in one zip.
+It all sits in one folder, `~/Library/Application Support/Beton`. Beton backs up your writing every day you start it and keeps the last 14 copies. The copy you can put back yourself is the one from *Export* in Settings: everything in one zip, with your photos and files. Press it now and then.
 
-New Mac? Press *Import* there and pick that zip. Import replaces what's in Beton, so it first puts a copy of that aside.
+New Mac? Press *Import* in Settings and pick that zip. Import replaces what's in Beton, so it first puts a copy of that aside.
 
 ## Licence
 

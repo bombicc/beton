@@ -23,8 +23,14 @@ document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
   if (target.matches("#text, .note") && saved === typed) find("#saved").textContent = "Saved";
 });
 
-for (const failure of ["htmx:sendError", "htmx:responseError"]) {
-  document.addEventListener(failure, () => { find("#save-error").hidden = false; });
+for (const [failure, advice] of [
+  ["htmx:sendError", "Check that Beton is still running, then try again."],
+  ["htmx:responseError", "Reload the page and try again."],
+]) {
+  document.addEventListener(failure, () => {
+    find("#save-error").textContent = `Not saved. ${advice}`;
+    find("#save-error").hidden = false;
+  });
 }
 
 // A half-typed date keeps its old value, so it can't hold back the rest of a job.
@@ -42,14 +48,38 @@ document.addEventListener("htmx:configRequest", ({ detail }) => {
 addEventListener("pagehide", () => {
   const edited = document.activeElement?.closest("[hx-put]");
   if (!edited || saved === typed || isOutdated) return;
+  sessionStorage.setItem("savedLate", "yes");
   const fields = edited.matches("form") ? keepOldDates(edited, new FormData(edited)) : { [edited.name]: edited.value };
   fetch(edited.getAttribute("hx-put"), { method: "PUT", body: new URLSearchParams(fields), keepalive: true });
 });
 
+// The page that opens next may be faster than that save, so it looks again.
+if (sessionStorage.getItem("savedLate")) {
+  sessionStorage.removeItem("savedLate");
+  setTimeout(() => { if (!typed) location.reload(); }, 300);
+}
+
 // Going back must not show a page from before your last change.
 addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
 
-// After an import, other open tabs still show the old journal. They must not save it over the new one.
+// Other open tabs show the change too, or their old text could be saved over the new one.
+// A tab with words that aren't saved yet stays as it is.
+
+let reload;
+
+document.addEventListener("htmx:afterRequest", ({ detail }) => {
+  if (detail.successful && detail.requestConfig.verb !== "get") localStorage.setItem("changed", Date.now());
+});
+addEventListener("storage", ({ key }) => {
+  if (key !== "changed") return;
+  clearTimeout(reload);
+  reload = setTimeout(() => {
+    const isWriting = typed !== saved && document.activeElement?.value;
+    if (!isWriting) location.reload();
+  }, 500);
+});
+
+// After an import, not even words that aren't saved yet may go over the new journal.
 document.addEventListener("imported", () => localStorage.setItem("imported", Date.now()));
 addEventListener("storage", ({ key }) => {
   if (key !== "imported") return;
@@ -140,7 +170,7 @@ document.addEventListener("click", ({ target }) => {
 
 document.addEventListener("keydown", (event) => {
   const { key, target } = event;
-  if (key !== "n" || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (key.toLowerCase() !== "n" || event.metaKey || event.ctrlKey || event.altKey) return;
   if (target.matches("input, textarea, select") || find("dialog[open]")) return;
   event.preventDefault();
   openQuickAdd();
@@ -272,7 +302,8 @@ if (calendar) {
 
   // "Week" and "Month" go to the open day, if the calendar shows it.
   document.addEventListener("htmx:configRequest", ({ detail }) => {
-    if (!find(".square.open")) return;
+    const isInYear = find(".year") && find("#calendar h2").textContent === openDay().slice(0, 4);
+    if (!find(".square.open") && !isInYear) return;
     if (detail.elt.id === "show-week") detail.path = `/calendar/week/${openDay()}`;
     if (detail.elt.id === "show-month") detail.path = `/calendar/${openDay().slice(0, 7).replace("-", "/")}`;
   });
@@ -285,7 +316,7 @@ if (calendar) {
   document.addEventListener("click", ({ target }) => { if (target.id === "focus") toggleFocus(); });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.body.classList.contains("focused")) return toggleFocus();
+    if (document.body.classList.contains("focused")) return event.key === "Escape" && toggleFocus();
     const row = find(".week") ? 1 : 7;
     const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row }[event.key];
     if (!days || event.metaKey || event.altKey || event.target.matches("input, select, textarea")) return;

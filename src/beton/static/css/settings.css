@@ -37,10 +37,10 @@ label.option:hover [role="switch"]:not(:checked) { background: var(--level-1); }
 .import:not(.htmx-request) span, .import.htmx-request div { display: none; }
 .import div button { margin-top: .4rem; font-weight: 560; }
 
-@media (max-width: 700px) {
+@media (max-width: 44em) {
   .option { grid-template-columns: 1fr auto; }
   .option small, .choices { grid-column: 1 / -1; }
-  .choices label { flex: 1; padding: .65rem .4rem; white-space: nowrap; }
+  .choices label { flex: 1 0 auto; min-width: auto; padding: .65rem .4rem; white-space: nowrap; }
   .options { margin-top: 0; }
 }
 

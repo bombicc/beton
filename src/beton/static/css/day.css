@@ -4,7 +4,7 @@
 
 #plan li { position: relative; }
 #plan .actions { position: absolute; top: .6rem; right: 0; padding-left: .75rem; background: var(--paper); }
-#plan small { display: inline-block; color: var(--soft); }  /* a ticked item's line leaves it alone */
+#plan small { display: inline-block; margin-left: .3em; color: var(--soft); }  /* a ticked item's line leaves it alone */
 
 /* Editing: the text, then its day and how often */
 #plan .change { flex-wrap: wrap; gap: 0 1rem; }
@@ -13,9 +13,10 @@
 #plan .change :is([type="date"], select) { padding: .6rem 0; color: var(--ink); }
 #plan .change select { cursor: pointer; }
 #plan .change .quiet { margin-left: auto; }
+#plan .change p { flex: 1 0 100%; color: var(--soft); font-size: .875rem; }
 
 .events { margin-top: .5rem; }
-.events a { display: block; margin-bottom: 4px; padding: .5rem .75rem; background: var(--level-1); text-decoration: none; }
+.events a { display: block; margin-bottom: 4px; padding: .5rem .75rem; background: var(--level-1); text-decoration: none; overflow-wrap: anywhere; }
 .events a:hover { background: var(--level-2); }
 
 .suggestions { margin-top: .75rem; color: var(--soft); }
@@ -40,7 +41,7 @@
 .sleep input::-webkit-inner-spin-button { appearance: none; }
 .sleep input:focus { border-color: var(--colour); }
 
-@media (max-width: 700px), (hover: none) {
+@media (max-width: 44em), (hover: none) {
   #plan .editing { column-gap: .6rem; }
   #plan .change label { flex: 1 0 44%; }  /* Save and Remove go below the day and how often */
   #plan .change select { flex: 1 0 48%; }
