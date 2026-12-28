@@ -1,9 +1,27 @@
 /* Settings: every row is a name, its control and a short explanation. */
 
-.options { margin-top: -.85rem; }
-.option { display: grid; grid-template-columns: 8rem auto minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; min-height: 3.75rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
-.option strong { font-size: 1.125rem; font-weight: 620; letter-spacing: -.02em; }
-.option small { color: var(--soft); font-size: 1rem; }
+.options { margin-top: -.6rem; }
+.option { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, auto); align-items: center; align-content: center; column-gap: 1.5rem; min-height: 3.5rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.option strong { font-weight: 580; }
+.option small { grid-area: 2 / 1; color: var(--soft); font-size: .875rem; overflow-wrap: anywhere; }
+.option > :not(strong, small) { grid-column: 3; }
+.option > .up { grid-column: 2; }
+.option:has(small) > :not(strong, small) { grid-row: 1 / 3; }
+.option a { text-decoration: none; }
+.option > span { color: var(--soft); }
+
+/* Up: move a row. The first one is there already. */
+:is(li, .option):first-child > .up { visibility: hidden; }
+
+/* What belongs to a module that is switched off */
+main:has(#use-habits:not(:checked)) .with-habits { display: none; }
+
+/* The names of the sections stay at the top */
+.jump { position: sticky; top: 0; z-index: 2; display: flex; gap: 1.25rem; margin-bottom: 1rem; padding: .9rem 0; background: var(--paper); font-weight: 560; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.jump a { color: var(--soft); text-decoration: none; }
+.jump a:hover { color: var(--colour-text); }
+.page section { scroll-margin-top: 3.25rem; }
+.page section h3 { margin: 1.5rem 0 1rem; }
 
 /* Switch: a flat block that slides to the right and fills with colour */
 [role="switch"] { appearance: none; width: 3.25rem; height: 1.75rem; padding: 3px; border: 1.5px solid var(--soft); background: var(--level-0); transition: background var(--quick), border-color var(--quick); }
@@ -13,12 +31,12 @@
 label.option:hover [role="switch"]:not(:checked) { background: var(--level-1); }
 
 /* Choices: one of a few, side by side */
-.choices { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.choices { display: flex; flex-wrap: wrap; gap: 4px; }
 .choices label { position: relative; min-width: 3rem; padding: .5rem .9rem; background: var(--level-0); font-weight: 560; text-align: center; transition: background var(--quick); }
 .choices label:hover { background: var(--level-1); }
 .choices label:has(:checked) { background: var(--colour); color: #fff; }
 .choices label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-.choices input { position: absolute; appearance: none; }
+.choices [type="radio"] { position: absolute; appearance: none; }
 .choices [data-colour]:not(:has(:checked))::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; background: var(--colour); }
 
 /* Habits and questions */
@@ -28,22 +46,30 @@ label.option:hover [role="switch"]:not(:checked) { background: var(--level-1); }
 .rows .add { border: 0; }
 .rows li:focus-within { border-color: var(--colour); }
 
-/* Export and import */
-.data { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: .75rem 1.5rem; }
-.data > a { text-decoration: none; }
-.data > p { grid-column: 1 / -1; }
-.data p { overflow-wrap: anywhere; }
+/* Your own colour: a flat square that opens the picker */
+[type="color"] { width: 2.5rem; height: auto; padding: 0; border: 0; background: none; }
+[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0; }
+[type="color"]::-moz-color-swatch { border: 0; border-radius: 0; }
+.choices:not(:has([value="own"]:checked)) [type="color"] { display: none; }
+
+/* Import */
+.import { max-width: 18rem; }
 .import label { display: inline-block; font-weight: 560; }
 .import :is(span, div p) { display: block; margin-top: .4rem; }
 .import:not(.htmx-request) span, .import.htmx-request div { display: none; }
 .import div button { margin-top: .4rem; font-weight: 560; }
 
+@media (max-width: 66em) { .jump { position: static; } }
+@media (min-width: 66.01em) { .page:not(.welcome) section > header { position: sticky; top: 3.75rem; align-self: start; } }
 @media (max-width: 44em) {
-  .option { grid-template-columns: 1fr auto; }
-  .option small, .choices { grid-column: 1 / -1; }
-  .choices label { flex: 1 0 auto; min-width: auto; padding: .65rem .4rem; white-space: nowrap; }
   .options { margin-top: 0; }
+  .option { column-gap: 1rem; }
+  .option:has(.choices label:nth-child(4)) { grid-template-columns: 1fr; row-gap: .4rem; }
+  .option:has(.choices label:nth-child(4)) > * { grid-area: auto; }
+  .choices label { flex: 1 0 auto; min-width: auto; padding: .65rem .7rem; white-space: nowrap; }
 }
+@media (hover: none) { .page .keyboard { display: none; } }
 
 /* Welcome */
 .welcome > .import { margin: .75rem 0 0; }

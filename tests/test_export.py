@@ -100,7 +100,7 @@ def test_import_replaces_what_is_there_and_keeps_a_copy(full):
     bring_back(full, content)
     assert everything() == before
     [copy] = (data_dir() / "backups").glob("*.zip")
-    assert str(copy) in full.get("/settings").text
+    assert copy.name in full.get("/settings").text
     bring_back(full, copy.read_bytes())
     assert everything() == changed
 

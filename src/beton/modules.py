@@ -24,6 +24,13 @@ MODULES = [
 ]
 
 
+def modules_in_order(order: list[str]) -> list[Module]:
+    """Your order first, then what you never moved."""
+    return sorted(
+        MODULES, key=lambda each: order.index(each.id) if each.id in order else len(order)
+    )
+
+
 def only_if_enabled(module_id: str):
     """Hide a module's pages while it is switched off."""
 

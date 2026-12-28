@@ -3,24 +3,51 @@
 import json
 import os
 from pathlib import Path
+from threading import Lock
 from typing import Literal
 
 from platformdirs import user_data_path
 from pydantic import BaseModel, Field, ValidationError
 
 
-class Appearance(BaseModel):
+class Choices(BaseModel):
+    """Everything on the settings screen that is one switch or one choice."""
+
     theme: Literal["system", "light", "dark"] = "system"
-    colour: Literal["cobalt", "rust", "moss"] = "cobalt"
+    colour: Literal["cobalt", "rust", "moss", "own"] = "cobalt"
+    own_colour: str = Field("#8a2be2", pattern=r"^#[0-9a-f]{6}$")
+    size: Literal["normal", "large", "larger"] = "normal"
+    clock: Literal["24", "12"] = "24"
     examples: bool = False
+
+    mood: bool = True
+    energy: bool = True
+    sleep: bool = True
+    good_sleep: int = Field(7, ge=1, le=24)  # hours
+    full_day: int = Field(5, ge=1, le=99)  # finished things that make a day darkest
+
+    review_plan: bool = True
+    review_habits: bool = True
+    review_questions: bool = True
+    review_tomorrow: bool = True
+
     start: bool = True
     idle: int = Field(5, ge=0)  # minutes until the start screen comes back, 0 for never
 
 
-class Preferences(Appearance):
+class Preferences(Choices):
+    view: Literal["week", "month", "year"] = "month"  # how you left the calendar
     disabled_modules: set[str] = set()
+    order: list[str] = []  # of the modules in the menu
     habits: list[str] = ["Read", "Exercise"]
     questions: list[str] = ["What went well?", "What was hard?", "What did you learn?"]
+
+    @property
+    def ratings(self) -> list[str]:
+        return [name for name in ("mood", "energy", "sleep") if getattr(self, name)]
+
+
+changing = Lock()
 
 
 def data_dir() -> Path:
@@ -63,6 +90,14 @@ def save_preferences(preferences: Preferences) -> None:
     new = settings_file().with_suffix(".new")
     new.write_text(preferences.model_dump_json(indent=2), encoding="utf-8")
     new.replace(settings_file())  # in one go, so nobody reads half a file
+
+
+def change_preferences(**changes) -> Preferences:
+    """Change some settings and keep the rest, also when two changes come at once."""
+    with changing:
+        preferences = load_preferences().model_copy(update=changes)
+        save_preferences(preferences)
+    return preferences
 
 
 def keep_broken_file() -> None:

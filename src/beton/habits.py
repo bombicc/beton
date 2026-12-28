@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 from sqlmodel import Session, select
 
+from beton.preferences import load_preferences
 from beton.tables import DayRating, HabitCheck
 
 DAYS_SHOWN = 30
@@ -48,16 +49,16 @@ def habit_row(days: set[date]) -> list[Cell]:
 
 
 def rating_rows(database: Session) -> dict[str, list[Cell]]:
-    """Mood, energy and sleep, darker when higher."""
+    """The ratings you use, darker when higher."""
     recent = select(DayRating).where(DayRating.day >= recent_days()[0])
     ratings = {rating.day: rating for rating in database.exec(recent)}
-    rows = {"Mood": [], "Energy": [], "Sleep": []}
-    for day in recent_days():
-        rating = ratings.get(day, DayRating(day=day))
-        rows["Mood"].append(scored(day, rating.mood))
-        rows["Energy"].append(scored(day, rating.energy))
-        rows["Sleep"].append(slept(day, rating.sleep))
-    return rows
+    return {
+        name.capitalize(): [
+            (slept if name == "sleep" else scored)(day, getattr(ratings.get(day), name, None))
+            for day in recent_days()
+        ]
+        for name in load_preferences().ratings
+    }
 
 
 def scored(day: date, score: int | None) -> Cell:

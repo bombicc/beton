@@ -1,0 +1,29 @@
+{# The controls of the settings screen. Import them "with context", for the preferences. #}
+
+{% macro options() %}
+<form class="options" hx-post="/settings/choices" hx-trigger="change" hx-swap="none" hx-sync="closest main:queue all">{{ caller() }}</form>
+{% endmacro %}
+
+{# One of a few. A caller can add something at the end. #}
+{% macro choice(name, label, options, hint="") %}
+<div class="option" role="radiogroup" aria-label="{{ label }}">
+  <strong>{{ label }}</strong>
+  {% if hint %}<small>{{ hint }}</small>{% endif %}
+  <div class="choices">
+    {% for value, text in options %}
+      <label {% if name == "colour" %}data-colour="{{ value }}"{% endif %}><input type="radio" name="{{ name }}" value="{{ value }}" {% if preferences[name] == value %}checked{% endif %}>{{ text }}</label>
+    {% endfor %}
+    {% if caller %}{{ caller() }}{% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{# An unticked checkbox sends nothing, so the hidden field says "false" for it. #}
+{% macro switch(name, label, hint) %}
+<label class="option">
+  <input type="hidden" name="{{ name }}" value="false">
+  <strong>{{ label }}</strong>
+  <small>{{ hint }}</small>
+  <input type="checkbox" role="switch" name="{{ name }}" value="true" {% if preferences[name] %}checked{% endif %}>
+</label>
+{% endmacro %}

@@ -48,4 +48,13 @@
 [data-colour="rust"] { --colour: light-dark(#b93613, #cf4720); --hand: url("/static/cursors/rust.svg") 3 3, pointer; }
 [data-colour="moss"] { --colour: light-dark(#3a6630, #4c813f); --hand: url("/static/cursors/moss.svg") 3 3, pointer; }
 
+/* Your own colour keeps its tone, but is only as light or dark as words on it can bear. */
+[data-colour="own"] {
+  --colour: light-dark(oklch(from var(--own) clamp(.4, l, .51) c h), oklch(from var(--own) clamp(.46, l + .1, .51) c h));
+  --hand: var(--own-hand);
+}
+
+[data-size="large"] { font-size: 112.5%; }
+[data-size="larger"] { font-size: 125%; }
+
 @media (prefers-reduced-motion: reduce) { :root { --quick: 0s; --slow: 0s; } }

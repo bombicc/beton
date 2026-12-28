@@ -9,14 +9,14 @@ PAGES = ["/", "/tasks", "/jobs", "/learning", "/habits", "/notes", "/insights"]
 @pytest.fixture
 def curious_client(client):
     """Someone who switched the examples on."""
-    client.post("/settings/appearance", data={"examples": "true"})
+    client.post("/settings/choices", data={"examples": "true"})
     return client
 
 
 @pytest.mark.parametrize("page", PAGES)
 def test_examples_only_show_when_asked_for(client, page):
     assert "example" not in client.get(page).text
-    client.post("/settings/appearance", data={"examples": "true"})
+    client.post("/settings/choices", data={"examples": "true"})
     assert "example" in client.get(page).text
 
 

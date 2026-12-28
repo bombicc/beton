@@ -2,6 +2,8 @@ import json
 from io import BytesIO
 from zipfile import ZipFile
 
+from conftest import use_modules
+
 HTML = "<script>alert(1)</script>"
 
 
@@ -69,7 +71,7 @@ def test_search_finds_titles_and_texts_while_the_module_is_on(client):
         assert "<small>Note</small>" in page
         assert 'href="/notes/1#found"' in page
 
-    client.post("/settings/modules/notes")
+    use_modules(client, without="notes")
     assert client.get("/notes/1").status_code == 404
     assert "Nothing found" in client.post("/search", data={"words": "strengths"}).text
 

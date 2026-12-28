@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 import pytest
+from conftest import use_modules
 
 TODAY = date.today()
 TOMORROW = TODAY + timedelta(days=1)
@@ -75,5 +76,5 @@ def test_the_week_shows_interviews(client):
     client.post("/jobs", data={"company": "Contoso"})
     client.put("/jobs/1", data={"interview": f"{TODAY}T14:30"})
     assert "14:30 Interview at Contoso" in client.get(f"/calendar/week/{TODAY}").text
-    client.post("/settings/modules/jobs")
+    use_modules(client, without="jobs")
     assert "Contoso" not in client.get(f"/calendar/week/{TODAY}").text

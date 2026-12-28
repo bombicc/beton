@@ -1,11 +1,13 @@
-{% macro score(name, label, value) %}
-<div role="radiogroup" aria-label="{{ label }}">
-  <span>{{ label }}</span>
-  {% for number in range(1, 6) %}<label><input type="radio" name="{{ name }}" value="{{ number }}" {{ "checked" if number == value }}>{{ number }}</label>{% endfor %}
-</div>
-{% endmacro %}
+{% if preferences.ratings %}
 <form class="ratings" hx-put="/day/{{ day }}/ratings" hx-trigger="change, submit" hx-swap="none" hx-sync="this:replace">
-  {{ score("mood", "Mood", rating.mood) }}
-  {{ score("energy", "Energy", rating.energy) }}
-  <label class="sleep">Sleep <input type="number" name="sleep" min="0" max="24" step="any" value="{{ '%g' % rating.sleep if rating.sleep is not none }}" placeholder="0"> hours</label>
+  {% for name in preferences.ratings if name != "sleep" %}
+    <div role="radiogroup" aria-label="{{ name | capitalize }}">
+      <span>{{ name | capitalize }}</span>
+      {% for number in range(1, 6) %}<label><input type="radio" name="{{ name }}" value="{{ number }}" {{ "checked" if number == rating[name] }}>{{ number }}</label>{% endfor %}
+    </div>
+  {% endfor %}
+  {% if preferences.sleep %}
+    <label class="sleep">Sleep <input type="number" name="sleep" min="0" max="24" step="any" value="{{ '%g' % rating.sleep if rating.sleep is not none }}" placeholder="0"> hours</label>
+  {% endif %}
 </form>
+{% endif %}

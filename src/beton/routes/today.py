@@ -21,7 +21,7 @@ from beton.calendar import (
 from beton.database import Database, find, is_unused, save_row
 from beton.files import get_attachments
 from beton.jobs import events_on
-from beton.preferences import is_first_start, load_preferences
+from beton.preferences import change_preferences, is_first_start, load_preferences
 from beton.repeats import (
     came_back_on,
     change_item,
@@ -30,6 +30,7 @@ from beton.repeats import (
     repeats_on,
     skip_day,
 )
+from beton.review import available_steps
 from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, ReviewAnswer, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan, task_of
 from beton.templating import render
@@ -58,7 +59,7 @@ def today(request: Request, database: Database):
 def open_day(request: Request, database: Database, day: CalendarDay):
     """Show a day. Clicking a square only needs the day itself, not the whole page."""
     is_part = "HX-Request" in request.headers
-    month = {} if is_part else get_month(database, day.year, day.month)
+    calendar = {} if is_part else get_calendar(database, day)
     page = database.get(JournalPage, day)
     context = (
         get_plan(database, day)
@@ -67,27 +68,29 @@ def open_day(request: Request, database: Database, day: CalendarDay):
             "text": page.text if page else "",
             "attachments": get_attachments(database, day),
             "answers": given_answers(database, day),
+            "review_steps": available_steps(day),
             "still_up": day == date.today() and datetime.now().hour < 4,
         }
     )
-    return render(request, "day.html" if is_part else "today.html", **context, **month)
+    return render(request, "day.html" if is_part else "today.html", **context, **calendar)
 
 
 @router.get("/calendar/week/{day}")
 def week(request: Request, database: Database, day: CalendarDay):
+    remember_view("week")
     return render(request, "week.html", **get_week(database, day))
 
 
 @router.get("/calendar/{year}/{month}")
 def month(request: Request, database: Database, year: Year, month: Month):
+    remember_view("month")
     return render(request, "month.html", **get_month(database, year, month))
 
 
 @router.get("/calendar/{year}")
 def year(request: Request, database: Database, year: Year):
-    months = [get_squares(database, days_in_month(year, number)) for number in range(1, 13)]
-    near = today_or_first(days_in_month(year, date.today().month))
-    return render(request, "year.html", year=year, months=months, near=near)
+    remember_view("year")
+    return render(request, "year.html", **get_year(database, year))
 
 
 @router.post("/day/{day}/plan")
@@ -215,7 +218,10 @@ def switch_habit(request: Request, database: Database, day: date, habit: Annotat
 
 @router.put("/day/{day}/ratings")
 def rate_day(database: Database, day: date, ratings: Annotated[Ratings, Form()]):
-    save_row(database, DayRating(day=day, **ratings.model_dump()))
+    """Save the ratings you use. One that is switched off keeps what it had."""
+    before = database.get(DayRating, day) or DayRating(day=day)
+    used = ratings.model_dump(include=set(load_preferences().ratings))
+    save_row(database, before.model_copy(update=used))
     return Response(status_code=204)
 
 
@@ -279,6 +285,29 @@ def get_habits(database: Database, day: date) -> dict:
     }
 
 
+def remember_view(view: str) -> None:
+    """The calendar opens the way you left it."""
+    if load_preferences().view != view:
+        change_preferences(view=view)
+
+
+def get_calendar(database: Database, day: date) -> dict:
+    view = load_preferences().view
+    if view == "week":
+        return get_week(database, day) | {"view": view}
+    if view == "year":
+        return get_year(database, day.year) | {"view": view}
+    return get_month(database, day.year, day.month) | {"view": view}
+
+
+def get_year(database: Database, year: int) -> dict:
+    return {
+        "year": year,
+        "months": [get_squares(database, days_in_month(year, number)) for number in range(1, 13)],
+        "near": today_or_first(days_in_month(year, date.today().month)),
+    }
+
+
 def get_month(database: Database, year: int, month: int) -> dict:
     days = days_in_month(year, month)
     fill_days(database, days[0], days[-1])
@@ -295,7 +324,7 @@ def get_week(database: Database, day: date) -> dict:
     fill_days(database, days[0], days[-1])
     return {
         "week": get_days(database, days),
-        "events": {day: events_on(database, day) for day in days},
+        "week_events": {day: events_on(database, day) for day in days},
         "back": days[0] - timedelta(days=7),
         "next": days[0] + timedelta(days=7),
         "near": days[3],  # a week belongs to the month that has most of it

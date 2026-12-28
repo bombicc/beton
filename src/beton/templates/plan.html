@@ -1,4 +1,4 @@
-{% from "macros.html" import actions, calendar_square, clock, event_links, save, short_date, week_items %}
+{% from "macros.html" import actions, calendar_square, event_links, save, short_date, times, week_items %}
 {% import "examples.html" as examples %}
 
 <section id="plan" hx-target="#plan" hx-swap="outerHTML">
@@ -13,12 +13,12 @@
       <li id="item-{{ item.id }}" class="editable {{ 'done' if item.done }}">
         <button id="tick-{{ item.id }}" class="tick" hx-post="/plan/{{ item.id }}/done" aria-pressed="{{ 'true' if item.done else 'false' }}">
           <i id="box-{{ item.id }}"></i>
-          <time>{{ clock(item) }}</time>
+          <time>{{ times(item) }}</time>
           <span>{{ item.title }}{% if rhythm %}<small> {{ rhythm }}</small>{% endif %}</span>
         </button>
         {{ actions(item.title, "/plan/%d" % item.id, "Remove “%s” from this day only? To stop it, edit it and choose “Doesn't repeat”." % item.title if rhythm) }}
         <form class="change" hx-put="/plan/{{ item.id }}">
-          <input class="add" name="text" value="{{ (clock(item) ~ ' ' ~ item.title) | trim }}" required autocomplete="off" aria-label="Time and title">
+          <input class="add" name="text" value="{{ (times(item) ~ ' ' ~ item.title) | trim }}" required autocomplete="off" aria-label="Time and title">
           <label>Day <input type="date" name="day" value="{{ day }}" min="2000-01-01" max="2999-12-31"></label>
           {% if item.id not in from_tasks %}
             <select name="every" aria-label="How often">
@@ -36,7 +36,7 @@
   <form id="add-to-{{ day }}" hx-post="/day/{{ day }}/plan" hx-preserve
         hx-on::after-request="if (event.detail.successful) { this.reset(); this.elements.text.focus() }">
     <input id="add" class="add" name="text" required autocomplete="off" aria-label="Add to this day"
-           placeholder="{{ 'Add something you did' if looks_back else 'Add something, like 18:00 Call mum' }}">
+           placeholder="{{ 'Add something you did' if looks_back else 'Add something, like %s Call mum' % clock(evening) }}">
   </form>
   {% if unfinished %}
     <details id="unfinished" class="suggestions" {{ "open" if step == "tomorrow" }}>

@@ -4,14 +4,16 @@ import calendar
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta
+from math import ceil
 
 from sqlalchemy import func
 from sqlmodel import Session, select
 
+from beton.preferences import load_preferences
 from beton.tables import PlanItem
 
-BUSIEST_LEVEL = 5
+DARKEST = 5  # the shades are level-0 to level-5
 
 
 @dataclass(frozen=True)
@@ -21,6 +23,7 @@ class Square:
     day: date
     planned: int = 0
     done: int = 0
+    full_day: int = DARKEST  # how much makes it darkest
 
     @property
     def style(self) -> str:
@@ -29,7 +32,7 @@ class Square:
             return "today"
         if self.day > date.today():
             return "ahead"
-        return f"level-{min(self.done, BUSIEST_LEVEL)}"
+        return f"level-{min(ceil(self.done * DARKEST / self.full_day), DARKEST)}"
 
     @property
     def label(self) -> str:
@@ -55,7 +58,8 @@ def get_squares(database: Session, days: Iterable[date]) -> list[Square]:
         .where(PlanItem.day >= days[0], PlanItem.day <= days[-1])
         .group_by(PlanItem.day)
     )
-    saved = {day: Square(day, planned, done) for day, planned, done in counts}
+    full_day = load_preferences().full_day
+    saved = {day: Square(day, planned, done, full_day) for day, planned, done in counts}
     return [saved.get(day, Square(day)) for day in days]
 
 
@@ -140,3 +144,11 @@ def read_clock(text: str) -> time:
     elif text.lower().endswith("pm"):
         hour = hour % 12 + 12
     return time(hour, minute)
+
+
+def write_clock(moment: time | datetime) -> str:
+    """Write "18:00", or "6pm" if you prefer that. Both can be read again."""
+    if load_preferences().clock == "24":
+        return f"{moment:%H:%M}"
+    half = "pm" if moment.hour >= 12 else "am"
+    return f"{moment.hour % 12 or 12}{f':{moment:%M}' if moment.minute else ''}{half}"

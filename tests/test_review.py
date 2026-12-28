@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 
+from conftest import use_modules
+
 TODAY = date.today()
 
 
@@ -31,7 +33,7 @@ def test_answers_keep_the_order_of_the_questions(client):
 
 def test_empty_steps_are_left_out(client):
     client.put("/settings/questions", data={})
-    client.post("/settings/modules/habits", data={})
+    use_modules(client, without="habits")
     page = client.get(f"/review/{TODAY}/plan").text
     assert "step 1 of 2" in page
     assert f"/review/{TODAY}/tomorrow" in page

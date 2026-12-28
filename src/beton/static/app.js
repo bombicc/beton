@@ -145,8 +145,26 @@ document.addEventListener("htmx:afterSettle", () => {
 
 // Settings: apply appearance changes straight away, while htmx saves them.
 
-find("#appearance")?.addEventListener("change", ({ target }) => {
-  document.documentElement.dataset[target.name] = target.type === "checkbox" ? target.checked : target.value;
+document.addEventListener("input", ({ target }) => {
+  const page = document.documentElement;
+  if (target.closest("main") && target.name in page.dataset) {
+    page.dataset[target.name] = target.type === "checkbox" ? target.checked : target.value;
+  }
+  if (target.name === "own_colour") {
+    page.style.setProperty("--own", target.value);
+    page.style.setProperty("--own-hand", `url(/settings/arrow/${target.value.slice(1)}.svg) 3 3, pointer`);
+  }
+});
+
+// Settings: Up moves a row, and htmx saves the new order.
+
+document.addEventListener("click", ({ target }) => {
+  if (!target.matches(".up")) return;
+  const row = target.closest("li, .option");
+  row.previousElementSibling.before(row);
+  const isFirst = !row.previousElementSibling;  // there it has no button
+  (isFirst ? row.nextElementSibling.querySelector(".up") : target).focus();
+  htmx.trigger(row, "moved");
 });
 
 // Menu: switch between light and dark
@@ -158,7 +176,7 @@ document.addEventListener("click", ({ target }) => {
   const isDark = page.dataset.theme === "system" ? systemIsDark : page.dataset.theme === "dark";
   const theme = isDark ? "light" : "dark";
   page.dataset.theme = theme;
-  const choice = find(`#appearance [value="${theme}"]`);
+  const choice = find(`main [name="theme"][value="${theme}"]`);
   if (choice) choice.checked = true;
   htmx.ajax("POST", "/settings/appearance", { swap: "none", values: { theme } });
 });

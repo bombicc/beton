@@ -5,6 +5,7 @@ from datetime import date, datetime, time, timedelta
 
 from sqlmodel import Session, select
 
+from beton.calendar import write_clock
 from beton.tables import Application, StageChange
 
 STAGES = ["Saved", "Applied", "Interview", "Offer", "Rejected"]
@@ -92,7 +93,7 @@ def events_on(database: Session, day: date) -> list[Event]:
         follow_ups = select(Application).where(still_open, Application.follow_up <= day)
 
     return [
-        Event(job, f"{job.interview:%H:%M} Interview at {job.company}")
+        Event(job, f"{write_clock(job.interview)} Interview at {job.company}")
         for job in database.exec(interviews.order_by(Application.interview))
     ] + [
         Event(job, f"Follow up with {job.company}" + (", late" if job.follow_up < day else ""))

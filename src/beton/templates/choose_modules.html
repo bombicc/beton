@@ -1,11 +1,12 @@
-<div class="options" hx-sync="this:queue all">
+<form class="options" hx-post="/settings/modules" hx-trigger="change, moved" hx-target="#menu" hx-sync="closest main:queue all">
   {% for module in modules %}
-    <label class="option">
+    <label class="option" for="use-{{ module.id }}">
+      <input type="hidden" name="order" value="{{ module.id }}">
       <strong>{{ module.name }}</strong>
-      <input type="checkbox" role="switch" name="enabled" value="true"
-             {% if module.id not in preferences.disabled_modules %}checked{% endif %}
-             hx-post="/settings/modules/{{ module.id }}" hx-target="#menu">
       <small>{{ module.summary }}</small>
+      <button type="button" class="quiet up" aria-label="Move {{ module.name }} up">Up</button>
+      <input type="checkbox" role="switch" id="use-{{ module.id }}" name="enabled" value="{{ module.id }}" aria-label="{{ module.name }}"
+             {% if module.id not in preferences.disabled_modules %}checked{% endif %}>
     </label>
   {% endfor %}
-</div>
+</form>
