@@ -1,11 +1,14 @@
-{# Add something from any page, with the button in the menu or the N key. See app.js. #}
+{# Add something from any page, with the button in the menu or the N key.
+   What belongs to this page comes first, and Enter picks it. See app.js. #}
 <dialog id="quick" aria-label="Add something">
   <form id="quick-form" hx-sync="this:drop">
     <input class="add" name="title" required pattern=".*\S.*" title="A few words" autocomplete="off" placeholder="What's on your mind?" aria-label="What do you want to add?">
-    <p>Start with a time if you like: {{ clock(evening) }} Call mum.</p>
-    <button class="button" value="plan">Today</button>
-    {% if "tasks" not in preferences.disabled_modules %}<button class="button" value="task">Task</button>{% endif %}
-    {% if "notes" not in preferences.disabled_modules %}<button class="button" value="note">Note</button>{% endif %}
+    <p>For today you can start with a time: {{ clock(evening) }} Call mum.</p>
+    {% set kinds = [("today", "plan", "Today"), ("tasks", "task", "Task"), ("notes", "note", "Note")] %}
+    {% set here = path.split("/")[1] %}
+    {% for module, value, name in kinds | selectattr(0, "eq", here) | list + kinds | rejectattr(0, "eq", here) | list if module not in preferences.disabled_modules %}
+      <button class="button" value="{{ value }}">{{ name }}</button>
+    {% endfor %}
     <button class="quiet" type="button">Close</button>
   </form>
 </dialog>

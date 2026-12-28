@@ -7,7 +7,7 @@
     </div>
   {% endfor %}
   {% if preferences.sleep %}
-    <label class="sleep">Sleep <input type="number" name="sleep" min="0" max="24" step="any" value="{{ '%g' % rating.sleep if rating.sleep is not none }}" placeholder="0"> hours</label>
+    <label class="sleep">Slept <input type="number" name="sleep" min="0" max="24" step="any" value="{{ '%g' % rating.sleep if rating.sleep is not none }}" placeholder="0"> hours</label>
   {% endif %}
 </form>
 {% endif %}

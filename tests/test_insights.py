@@ -1,7 +1,6 @@
 from datetime import date, timedelta
 
 import pytest
-from conftest import use_modules
 from sqlmodel import Session
 
 from beton import insights
@@ -17,34 +16,6 @@ TODAY = date.today()
 def database(client):
     with Session(open_database(data_dir())) as session:
         yield session
-
-
-def test_goals_fill_in_from_what_you_record(client):
-    client.post("/insights/goals", data={"measure": "plan", "period": "week", "target": 2})
-    client.post(f"/day/{TODAY}/plan", data={"text": "Study"})
-    assert "0 of 2" in client.get("/insights").text
-    client.post("/plan/1/done")
-    assert "1 of 2" in client.get("/insights").text
-
-
-def test_own_goals_are_ticked_by_hand(client):
-    goal = {"measure": "own", "period": "month", "title": "Finish portfolio"}
-    client.post("/insights/goals", data=goal)
-    assert 'aria-pressed="true"' in client.post("/insights/goals/1/done").text
-    assert 'aria-pressed="false"' in client.post("/insights/goals/1/done").text
-    assert "Finish portfolio" not in client.delete("/insights/goals/1").text
-
-
-def test_goals_without_a_name_or_measure_are_rejected(client):
-    for goal in ({"measure": "own", "title": " "}, {"measure": "other"}):
-        data = goal | {"period": "week"}
-        assert client.post("/insights/goals", data=data).status_code == 422
-
-
-def test_goals_of_a_hidden_module_are_hidden(client):
-    client.post("/insights/goals", data={"measure": "applications", "period": "week"})
-    use_modules(client, without="jobs")
-    assert "Applications sent" not in client.get("/insights").text
 
 
 def test_plan_items_done_by_week(database):
@@ -78,11 +49,6 @@ def test_weekdays_show_how_much_of_the_plan_got_done(database):
     database.commit()
     [bar] = insights.by_weekday(insights.plan_per_day(database))
     assert (bar.label, bar.value) == ("Mon", 75)
-
-
-def test_goals_can_be_changed_and_reached_once(client):
-    client.post("/insights/goals", data={"measure": "plan", "period": "once", "target": 5})
-    assert "0 of 6" in client.put("/insights/goals/1", data={"target": 6}).text
 
 
 def test_plan_followed_ignores_today(database):

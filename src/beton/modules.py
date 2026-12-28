@@ -21,6 +21,7 @@ MODULES = [
     Module("habits", "Habits", "Daily habits, plus how you slept and felt."),
     Module("notes", "Notes", "Ideas and lists that don't belong to a day."),
     Module("photos", "Photos", "Every photo by month. Days keep their photos when this is off."),
+    Module("goals", "Goals", "What you want to reach. They fill in as you go."),
 ]
 
 

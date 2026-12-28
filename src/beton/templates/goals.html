@@ -1,23 +1,22 @@
-{% from "macros.html" import actions, save %}
-{% import "examples.html" as examples %}
-<ul id="goals" class="rows" hx-target="#goals" hx-swap="outerHTML">
-  {% for progress in goals %}
-    {% set goal = progress.goal %}
-    <li class="editable {{ 'done' if progress.percent == 100 }}">
-      {% if progress.measured %}<span>{{ progress.title }}</span>
-        <i class="track"><b style="width: {{ progress.percent }}%"></b></i>
-        <strong>{{ progress.count }} of {{ goal.target }}</strong>
-      {% else %}<button id="goal-{{ goal.id }}" class="tick" hx-post="/insights/goals/{{ goal.id }}/done" aria-pressed="{{ 'true' if progress.count else 'false' }}"><i></i><span>{{ progress.title }}</span></button>{% endif %}
-      <small>{{ "this " ~ goal.period if goal.period != "once" }}</small>
-      {{ actions(progress.title, "/insights/goals/%d" % goal.id) }}
-      <form class="change" hx-put="/insights/goals/{{ goal.id }}">
-        {% if progress.measured %}<span>{{ progress.title }}</span> <input class="add number" type="number" name="target" min="1" max="9999" value="{{ goal.target }}" required aria-label="How many">
-        {% else %}<input class="add" name="title" value="{{ goal.title }}" required autocomplete="off" aria-label="Your goal">{% endif %}
-        {{ save() }}
-      </form>
-    </li>
-  {% else %}
-    <li><p>No goals yet. Pick something to count below, and it fills in as you go.</p></li>
-    {% if preferences.examples %}{{ examples.goals() }}{% endif %}
-  {% endfor %}
-</ul>
+{% extends "base.html" %}
+
+{% block title %}Goals{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/goals.css">{% endblock %}
+
+{% block content %}
+<main class="page">
+  {% include "summary.html" %}
+  <form class="new-goal" hx-post="/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.elements.title.value = ''">
+    <select name="measure" aria-label="What to count" autocomplete="off"
+            onchange="const own = this.value === 'own', { title, target, period } = this.form.elements; title.disabled = !own; target.disabled = own; period.lastElementChild.disabled = !own; if (!own &amp;&amp; period.value === 'once') period.value = 'week'">
+      {% for id, measure in measures.items() %}<option value="{{ id }}">{{ measure.name }}</option>{% endfor %}
+      <option value="own">My own goal</option>
+    </select>
+    <input class="add number" type="number" name="target" min="1" max="9999" value="5" required aria-label="How many">
+    <input class="add title" name="title" autocomplete="off" placeholder="What do you want to reach?" required disabled aria-label="Your goal">
+    <select name="period" aria-label="How often">{% for period, label in periods.items() %}<option value="{{ period }}" {{ "disabled" if period == "once" }}>{{ label }}</option>{% endfor %}</select>
+    <button class="button">Add</button>
+  </form>
+  {% include "goal_list.html" %}
+</main>
+{% endblock %}

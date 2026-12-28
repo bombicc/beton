@@ -1,0 +1,24 @@
+.new-goal { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+.new-goal :disabled { display: none; }
+.number { flex: none; width: 4rem; appearance: textfield; }
+.number::-webkit-inner-spin-button { appearance: none; }
+
+#goals li { align-items: center; gap: .75rem; }
+#goals li > span { flex: 1; padding: .6rem 0; }
+#goals .track { flex-shrink: 1; }
+#goals strong { flex: none; width: 5.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#goals small { flex: none; width: 5rem; text-align: right; }
+#goals p { padding-block: .6rem; }
+#goals .change > span { flex: 1; }
+
+@media (max-width: 66em) {
+  #goals .track { width: 6rem; }
+}
+@media (max-width: 44em) {
+  #goals li, .new-goal { flex-wrap: wrap; gap: .5rem 1rem; padding-bottom: .6rem; }
+  #goals li > :is(span, .tick) { flex-basis: 100%; padding-bottom: 0; }
+  #goals .track { flex: 1; }
+  #goals :is(strong, small) { width: auto; }
+  #goals li:not(.editing) .actions { margin-left: auto; }
+  .new-goal select { flex: 1; }
+}

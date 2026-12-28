@@ -147,6 +147,14 @@ def test_backups_are_made_once_a_day_and_old_ones_removed(tmp_path):
     assert copies[-1] == str(TODAY)
 
 
+@pytest.mark.parametrize(
+    ("page", "first"), [("/", "plan"), ("/tasks", "task"), ("/notes", "note"), ("/jobs", "plan")]
+)
+def test_quick_add_starts_with_what_belongs_to_the_page(client, page, first):
+    form = client.get(page).text.split('id="quick-form"')[1]
+    assert form.split('class="button" value="')[1].startswith(first)
+
+
 def test_quick_add_leaves_out_modules_that_are_off(client):
     assert 'value="task"' in client.get("/insights").text
     use_modules(client, without="tasks")

@@ -15,24 +15,6 @@
 <main class="page">
   {% include "summary.html" %}
 
-  <section>
-    <header><h2>Goals</h2></header>
-    <div>
-      {% include "goals.html" %}
-      <form class="new-goal" hx-post="/insights/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.elements.title.value = ''">
-        <select name="measure" aria-label="What to count" autocomplete="off"
-                onchange="const own = this.value === 'own', { title, target, period } = this.form.elements; title.disabled = !own; target.disabled = own; period.lastElementChild.disabled = !own; if (!own &amp;&amp; period.value === 'once') period.value = 'week'">
-          {% for id, measure in measures.items() %}<option value="{{ id }}">{{ measure.name }}</option>{% endfor %}
-          <option value="own">My own goal</option>
-        </select>
-        <input class="add number" type="number" name="target" min="1" max="9999" value="5" required aria-label="How many">
-        <input class="add title" name="title" autocomplete="off" placeholder="What do you want to reach?" required disabled aria-label="Your goal">
-        <select name="period" aria-label="How often">{% for period, label in periods.items() %}<option value="{{ period }}" {{ "disabled" if period == "once" }}>{{ label }}</option>{% endfor %}</select>
-        <button class="button">Add</button>
-      </form>
-    </div>
-  </section>
-
   {% if has_finished %}
     <section>
       <header><h2>Done each week</h2><p>Things ticked off in your plan.</p></header>
