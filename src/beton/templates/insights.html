@@ -3,45 +3,30 @@
 {% block title %}Insights{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/insights.css">{% endblock %}
 
-{% macro columns(bars, unit="") %}
-<ol class="columns">{% for bar in bars %}<li><b>{{ bar.value }}{{ unit }}</b><i style="--size: {{ bar.size / 100 }}"></i><small>{{ bar.label }}</small></li>{% endfor %}</ol>
-{% endmacro %}
-
-{% macro rows(bars) %}
-<ol class="bars">{% for bar in bars %}<li><span>{{ bar.label }}</span><i class="track"><b style="width: {{ bar.size }}%"></b></i><strong>{{ bar.value }}</strong></li>{% endfor %}</ol>
+{% macro weekly(weeks) %}
+{% set most = weeks | map(attribute="planned") | max %}
+<ol class="columns">
+  {% for week in weeks %}<li><b>{{ week.done }}</b><i style="--size: {{ week.planned / most }}; --done: {{ week.done / (week.planned or 1) }}"></i><small>{{ "Now" if loop.last else week.label }}</small></li>{% endfor %}
+</ol>
 {% endmacro %}
 
 {% block content %}
 <main class="page">
   {% include "summary.html" %}
 
-  <section>
-    <header><h2>Goals</h2></header>
-    <div>
-      {% include "goals.html" %}
-      <form class="new-goal" hx-post="/insights/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.elements.title.value = ''">
-        <select name="measure" aria-label="What to count" autocomplete="off"
-                onchange="const own = this.value === 'own', { title, target, period } = this.form.elements; title.disabled = !own; target.disabled = own; period.lastElementChild.disabled = !own; if (!own &amp;&amp; period.value === 'once') period.value = 'week'">
-          {% for id, measure in measures.items() %}<option value="{{ id }}">{{ measure.name }}</option>{% endfor %}
-          <option value="own">My own goal</option>
-        </select>
-        <input class="add number" type="number" name="target" min="1" max="9999" value="5" required aria-label="How many">
-        <input class="add title" name="title" autocomplete="off" placeholder="What do you want to reach?" required disabled aria-label="Your goal">
-        <select name="period" aria-label="How often">{% for period, label in periods.items() %}<option value="{{ period }}" {{ "disabled" if period == "once" }}>{{ label }}</option>{% endfor %}</select>
-        <button class="button">Add</button>
-      </form>
-    </div>
-  </section>
-
   {% if has_finished %}
     <section>
-      <header><h2>Done each week</h2><p>Things ticked off in your plan.</p></header>
-      {{ columns(weeks) }}
+      <header><h2>Done each week</h2><p><i class="key done"></i>Done <i class="key"></i>Planned</p></header>
+      {{ weekly(weeks) }}
     </section>
     {% if weekdays %}
+      {% set best = weekdays | selectattr("value", "eq", weekdays | map(attribute="value") | max) | map(attribute="label") | list %}
+      {% set stands_out = best | length < [weekdays | length, 3] | min %}
       <section>
-        <header><h2>Best weekdays</h2><p>How much of your plan you do, over the last 12 weeks.</p></header>
-        {{ columns(weekdays, "%") }}
+        <header><h2>Best weekdays</h2><p>How much of your plan gets done, over the last 12 weeks.</p></header>
+        <ol class="columns weekdays">
+          {% for day in weekdays %}<li {% if stands_out and day.label in best %}class="best"{% endif %}><b>{{ day.value }}%</b><i style="--size: {{ day.size / 100 }}"></i><small>{{ day.label[:3] }}</small></li>{% endfor %}
+        </ol>
       </section>
     {% endif %}
   {% else %}
@@ -50,7 +35,7 @@
       <div>
         <p class="empty">They appear here once you tick things off in your plan.</p>
         {% if preferences.examples and plan_is_unused %}
-          <div class="example" inert>{{ columns([{"label": "Week 1", "value": 4, "size": 33}, {"label": "Week 2", "value": 7, "size": 58}, {"label": "Week 3", "value": 6, "size": 50}, {"label": "Week 4", "value": 9, "size": 75}, {"label": "Week 5", "value": 12, "size": 100}]) }}</div>
+          <div class="example" inert>{{ weekly([{"label": "Week 1", "done": 4, "planned": 9}, {"label": "Week 2", "done": 7, "planned": 9}, {"label": "Week 3", "done": 6, "planned": 10}, {"label": "Week 4", "done": 9, "planned": 11}, {"done": 12, "planned": 13}]) }}</div>
         {% endif %}
       </div>
     </section>
@@ -58,20 +43,35 @@
 
   {% if jobs and "jobs" not in preferences.disabled_modules %}
     <section>
-      <header><h2>Job applications</h2>{% if reply_days %}<p>A reply usually takes {{ reply_days }} {{ "day" if reply_days == 1 else "days" }}.</p>{% endif %}</header>
-      {{ rows(jobs) }}
+      <header><h2>Job applications</h2>{% if reply_days %}<p>Days until a reply: {{ reply_days }}</p>{% endif %}</header>
+      <ol class="bars">{% for bar in jobs %}<li><span>{{ bar.label }}</span><i class="track"><b style="width: {{ bar.size }}%"></b></i><strong>{{ bar.value }}</strong></li>{% endfor %}</ol>
     </section>
   {% endif %}
 
   {% if comparisons and "habits" not in preferences.disabled_modules %}
     <section>
-      <header><h2>What goes with a good day</h2><p>Average rating out of 5 over the last 90 days. It shows what happened together, not what caused it. Habits without a clear difference are left out.</p></header>
-      <div>
-        {% for name, pairs in comparisons.items() %}
-          <h3>{{ name }}</h3>
-          {% for bars in pairs %}{{ rows(bars) }}{% endfor %}
+      <header><h2>What goes with a good day</h2><p>Average rating out of 5 over the last 90 days, next to the days without. It shows what happened together, not what caused it. Habits without a clear difference are left out.</p></header>
+      {% set ratings = preferences.ratings | reject("eq", "sleep") | map("capitalize") | list %}
+      <table>
+        <tr><th scope="col">On days with</th>{% for rating in ratings %}<th scope="col">{{ rating }}</th>{% endfor %}</tr>
+        {% for name, differences in comparisons.items() %}
+          <tr>
+            <th scope="row">{{ name }}</th>
+            {% for rating in ratings %}
+              {% set found = differences[rating] %}
+              {% if found %}<td class="{{ found.shade }}"><strong>{{ "+" if found.change > 0 else "−" }}{{ found.change | abs }}</strong> <small>{{ found.with_it }}, not {{ found.without }}</small></td>
+              {% else %}<td><small>No clear difference</small></td>{% endif %}
+            {% endfor %}
+          </tr>
         {% endfor %}
-      </div>
+      </table>
+    </section>
+  {% endif %}
+
+  {% if "habits" not in preferences.disabled_modules %}
+    <section>
+      <header><h2>Over time</h2><p>Every rating you use and every habit you have. Pick one to see it large. The line is the trend, and a click on a bar opens its day.</p></header>
+      {% include "trends.html" %}
     </section>
   {% endif %}
 </main>

@@ -1,0 +1,24 @@
+{% from "macros.html" import actions, save %}
+{% import "examples.html" as examples %}
+<ul id="goals" class="rows" hx-target="#goals" hx-swap="outerHTML">
+  {% for progress in goals %}
+    {% set goal = progress.goal %}
+    <li class="editable {{ 'done' if progress.percent == 100 }}">
+      {% if progress.measured %}<span>{{ progress.title }}</span>
+        <i class="track"><b style="width: {{ progress.percent }}%"></b></i>
+        <strong>{{ progress.count }} of {{ goal.target }}</strong>
+      {% else %}<button id="goal-{{ goal.id }}" class="tick" hx-post="/goals/{{ goal.id }}/done" aria-pressed="{{ 'true' if progress.count else 'false' }}"><i></i><span>{{ progress.title }}</span></button>{% endif %}
+      <small>{{ "this " ~ goal.period if goal.period != "once" }}</small>
+      {{ actions(progress.title, "/goals/%d" % goal.id) }}
+      <form class="change" hx-put="/goals/{{ goal.id }}">
+        {% if progress.measured %}<span>{{ progress.title }}</span> <input class="add number" type="number" name="target" min="1" max="9999" value="{{ goal.target }}" required aria-label="How many">
+        {% else %}<input class="add" name="title" value="{{ goal.title }}" required autocomplete="off" aria-label="Your goal">{% endif %}
+        {{ save() }}
+      </form>
+    </li>
+  {% else %}
+    <li><p>Pick something to count above, and it fills in as you go.</p></li>
+    {% if preferences.examples %}{{ examples.goals() }}{% endif %}
+  {% endfor %}
+</ul>
+{% if request.method != "GET" %}{% include "summary.html" %}{% endif %}

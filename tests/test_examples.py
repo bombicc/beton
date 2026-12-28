@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import pytest
 
 TODAY = date.today()
-PAGES = ["/", "/tasks", "/jobs", "/learning", "/habits", "/notes", "/insights"]
+PAGES = ["/", "/tasks", "/jobs", "/learning", "/habits", "/notes", "/goals", "/insights"]
 
 
 @pytest.fixture

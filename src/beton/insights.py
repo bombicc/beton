@@ -1,9 +1,10 @@
 """What the recorded days say when you look at them together."""
 
-from calendar import day_abbr
+from calendar import day_name
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, timedelta
+from math import ceil
 from statistics import mean, median
 
 from sqlmodel import Session, func, select
@@ -22,6 +23,30 @@ class Bar:
     label: str
     value: float
     size: float  # percent of the longest bar
+
+
+@dataclass(frozen=True)
+class Week:
+    label: str
+    done: int
+    planned: int
+
+
+@dataclass(frozen=True)
+class Difference:
+    """Two average ratings: on the days with something, and on the days without."""
+
+    with_it: float
+    without: float
+
+    @property
+    def change(self) -> float:
+        return round(self.with_it - self.without, 1)
+
+    @property
+    def shade(self) -> str:
+        """Darker for a bigger change. What goes with worse days has no colour."""
+        return "worse" if self.change < 0 else f"level-{min(ceil(self.change * 3), 5)}"
 
 
 def make_bars(values: dict[str, float], longest: float | None = None) -> list[Bar]:
@@ -44,13 +69,14 @@ def first_monday() -> date:
     return today - timedelta(days=today.weekday(), weeks=WEEKS - 1)
 
 
-def by_week(plans: dict[date, tuple[int, int]]) -> list[Bar]:
-    """Items done in each of the last 12 weeks."""
-    weeks = [first_monday() + timedelta(weeks=number) for number in range(WEEKS)]
-    totals = dict.fromkeys(weeks, 0)
-    for day, (_planned, done) in plans.items():
-        totals[day - timedelta(days=day.weekday())] += done
-    return make_bars({f"{monday.day} {monday:%b}": total for monday, total in totals.items()})
+def by_week(plans: dict[date, tuple[int, int]]) -> list[Week]:
+    """What was planned and done in each of the last 12 weeks. This week counts until today."""
+    weeks = []
+    for monday in (first_monday() + timedelta(weeks=number) for number in range(WEEKS)):
+        days = [plans.get(monday + timedelta(days=number), (0, 0)) for number in range(7)]
+        planned, done = (sum(counts) for counts in zip(*days, strict=True))
+        weeks.append(Week(f"{monday.day} {monday:%b}", done, planned))
+    return weeks
 
 
 def by_weekday(plans: dict[date, tuple[int, int]]) -> list[Bar]:
@@ -60,7 +86,7 @@ def by_weekday(plans: dict[date, tuple[int, int]]) -> list[Bar]:
         if day < date.today():
             planned[day.weekday()] += day_planned
             done[day.weekday()] += day_done
-    percents = {day_abbr[day]: round(100 * done[day] / planned[day]) for day in sorted(planned)}
+    percents = {day_name[day]: round(100 * done[day] / planned[day]) for day in sorted(planned)}
     return make_bars(percents, longest=100)
 
 
@@ -104,8 +130,8 @@ def job_results(database: Session) -> tuple[list[Bar], int | None]:
     return (bars if applied else []), (round(median(waits)) if waits else None)
 
 
-def what_goes_with_mood(database: Session) -> dict[str, list[list[Bar]]]:
-    """Average mood and energy with and without good sleep and each habit, over 90 days.
+def what_goes_with_mood(database: Session) -> dict[str, dict[str, Difference]]:
+    """How mood and energy differ on days with good sleep and with each habit, over 90 days.
 
     What makes no clear difference is left out, and the biggest difference comes first.
     """
@@ -118,12 +144,12 @@ def what_goes_with_mood(database: Session) -> dict[str, list[list[Bar]]]:
     preferences = load_preferences()
     enough, groups = preferences.good_sleep, {}
     if preferences.sleep:
-        groups[f"{enough} hours of sleep or more", f"Less than {enough} hours"] = {
+        groups[f"{enough} hours of sleep or more"] = {
             rating.day: rating.sleep >= enough for rating in ratings if rating.sleep is not None
         }
     for habit in preferences.habits:
         done_on = {day for day, name in checks if name == habit}
-        groups[f"With “{habit}”", f"Without “{habit}”"] = {
+        groups[habit] = {
             rating.day: rating.day in done_on
             for rating in ratings
             if done_on and rating.day >= min(done_on)  # days before the habit began don't count
@@ -131,21 +157,17 @@ def what_goes_with_mood(database: Session) -> dict[str, list[list[Bar]]]:
 
     comparisons = {}
     for name in [name for name in preferences.ratings if name != "sleep"]:
-        found = []
         scores = {rating.day: getattr(rating, name) for rating in ratings if getattr(rating, name)}
-        for (yes, no), days in groups.items():
+        for group, days in groups.items():
             with_it = [score for day, score in scores.items() if days.get(day) is True]
             without = [score for day, score in scores.items() if days.get(day) is False]
             if min(len(with_it), len(without)) < ENOUGH_DAYS:
                 continue
-            difference = abs(mean(with_it) - mean(without))
-            if difference >= CLEAR_DIFFERENCE:
-                averages = {
-                    f"{label}, {len(group)} days": round(float(mean(group)), 1)
-                    for label, group in ((yes, with_it), (no, without))
-                }
-                found.append((difference, make_bars(averages, longest=5)))
-        if found:
-            found.sort(key=lambda pair: pair[0], reverse=True)
-            comparisons[name.capitalize()] = [bars for _difference, bars in found]
-    return comparisons
+            if abs(mean(with_it) - mean(without)) >= CLEAR_DIFFERENCE:
+                averages = [round(float(mean(scores)), 1) for scores in (with_it, without)]
+                comparisons.setdefault(group, {})[name.capitalize()] = Difference(*averages)
+
+    def biggest(group: str) -> float:
+        return max(abs(difference.change) for difference in comparisons[group].values())
+
+    return {group: comparisons[group] for group in sorted(comparisons, key=biggest, reverse=True)}

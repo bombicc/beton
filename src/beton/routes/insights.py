@@ -1,15 +1,14 @@
-"""Goals, and charts of what you recorded."""
+"""Charts of what you recorded."""
 
-from datetime import date
-from typing import Annotated, Literal
+from typing import Literal
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, Request
 
 from beton import insights
-from beton.database import Database, find, is_unused
-from beton.goals import MEASURES, PERIODS, available_measures, goal_progress, period_dates
-from beton.tables import Goal, PlanItem
+from beton.database import Database, is_unused
+from beton.tables import PlanItem
 from beton.templating import render
+from beton.trends import get_trends, some_dates
 
 router = APIRouter(prefix="/insights")
 
@@ -25,72 +24,29 @@ def show_insights(request: Request, database: Database):
         request,
         "insights.html",
         summary=summary if followed is not None else ("", "No planned days to look back on"),
-        goals=goal_progress(database),
-        measures=available_measures(),
-        periods=PERIODS,
-        has_finished=any(week.value for week in weeks),
+        has_finished=any(week.done for week in weeks),
         weeks=weeks,
         plan_is_unused=is_unused(database, PlanItem),
         weekdays=insights.by_weekday(plans),
         jobs=jobs,
         reply_days=reply_days,
         comparisons=insights.what_goes_with_mood(database),
+        **trends_of(database, "month"),
     )
 
 
-@router.post("/goals")
-def add_goal(
+@router.get("/trends/{span}")
+def show_trends(
     request: Request,
     database: Database,
-    measure: Annotated[str, Form()],
-    period: Annotated[Literal["week", "month", "year", "once"], Form()],
-    target: Annotated[int, Form(ge=1, le=9999)] = 1,
-    title: Annotated[str, Form()] = "",
+    span: Literal["month", "quarter", "year"],
+    picked: str = "",
 ):
-    title = title.strip()
-    if measure in MEASURES:
-        database.add(Goal(measure=measure, period=period, target=target))
-    elif measure == "own" and title:
-        database.add(Goal(measure=measure, period=period, title=title))
-    else:
-        raise HTTPException(status_code=422)
-    database.commit()
-    return show_goals(request, database)
+    return render(request, "trends.html", **trends_of(database, span, picked))
 
 
-@router.put("/goals/{goal_id}")
-def edit_goal(
-    request: Request,
-    database: Database,
-    goal_id: int,
-    target: Annotated[int | None, Form(ge=1, le=9999)] = None,
-    title: Annotated[str, Form()] = "",
-):
-    goal = find(database, Goal, goal_id)
-    goal.target = target or goal.target
-    goal.title = title.strip() or goal.title
-    database.add(goal)
-    database.commit()
-    return show_goals(request, database)
-
-
-@router.post("/goals/{goal_id}/done")
-def tick_goal(request: Request, database: Database, goal_id: int):
-    goal = find(database, Goal, goal_id)
-    first, _last = period_dates(goal.period)
-    done = goal.done_on is not None and goal.done_on >= first
-    goal.done_on = None if done else date.today()
-    database.add(goal)
-    database.commit()
-    return show_goals(request, database)
-
-
-@router.delete("/goals/{goal_id}")
-def remove_goal(request: Request, database: Database, goal_id: int):
-    database.delete(find(database, Goal, goal_id))
-    database.commit()
-    return show_goals(request, database)
-
-
-def show_goals(request: Request, database: Database):
-    return render(request, "goals.html", goals=goal_progress(database))
+def trends_of(database: Database, span: str, picked: str = "") -> dict:
+    """The small graphs, and the one that is shown large. That is the first until you pick one."""
+    trends = get_trends(database, span)
+    large = [trend for trend in trends if trend.id == picked] or trends or [None]
+    return {"span": span, "trends": trends, "large": large[0], "dates": some_dates(span)}

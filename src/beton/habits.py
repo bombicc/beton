@@ -62,7 +62,7 @@ def rating_rows(database: Session) -> dict[str, list[Cell]]:
     recent = select(DayRating).where(DayRating.day >= recent_days()[0])
     ratings = {rating.day: rating for rating in database.exec(recent)}
     return {
-        name.capitalize(): [
+        "Slept" if name == "sleep" else name.capitalize(): [
             (slept if name == "sleep" else scored)(day, getattr(ratings.get(day), name, None))
             for day in recent_days()
         ]

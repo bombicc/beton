@@ -1,0 +1,32 @@
+{% from "macros.html" import short_date %}
+{% macro curve(trend, frame="0 0 100 100") %}<svg viewBox="{{ frame }}" preserveAspectRatio="none" aria-hidden="true">{% for points in trend.curves %}<polyline points="{% for x, y in points %}{{ x }},{{ y }} {% endfor %}"/>{% endfor %}</svg>{% endmacro %}
+
+<form id="trends">
+  <div class="tools" role="group" aria-label="How far back">
+    {% for id, name in {"month": "30 days", "quarter": "3 months", "year": "Year"}.items() %}
+      <button id="span-{{ id }}" class="quiet" type="button" hx-get="/insights/trends/{{ id }}" hx-include="#trends" hx-target="#trends" hx-swap="outerHTML" aria-pressed="{{ 'true' if id == span else 'false' }}">{{ name }}</button>
+    {% endfor %}
+  </div>
+  {% if trends %}
+    <div class="cards" hx-get="/insights/trends/{{ span }}" hx-trigger="change" hx-include="#trends" hx-target="#graph" hx-select="#graph" hx-swap="outerHTML">
+      {% for trend in trends %}
+        <label><input type="radio" name="picked" value="{{ trend.id }}" {{ "checked" if trend == large }}><strong>{{ trend.name }}</strong>{{ curve(trend, trend.frame) }}</label>
+      {% endfor %}
+    </div>
+
+    <div id="graph">
+      <h3>{{ large.name }}</h3>
+      <p>{{ large.average }}{{ ", " ~ large.change if large.change }}</p>
+      <div class="plot" aria-hidden="true">
+        {% for height, text in large.lines %}<small style="--height: {{ height }}%">{{ text }}</small>{% endfor %}
+        <div class="bars-by-day">
+          {% for bar in large.bars %}{% if bar %}<a href="/day/{{ bar.day }}" tabindex="-1" style="--height: {{ bar.height }}%"><span>{{ "Week of" if large.has_weeks else day_names[bar.day.weekday()][:3] }} {{ short_date(bar.day) }}: {{ bar.label }}</span></a>{% else %}<i></i>{% endif %}{% endfor %}
+        </div>
+        {{ curve(large) }}
+      </div>
+      <div class="dates" aria-hidden="true">{% for day in dates %}<small>{{ "Today" if day == today() else short_date(day) }}</small>{% endfor %}</div>
+    </div>
+  {% else %}
+    <p class="empty">Rate your days and tick your habits, and their graphs appear here.</p>
+  {% endif %}
+</form>

@@ -156,6 +156,12 @@ document.addEventListener("input", ({ target }) => {
   }
 });
 
+// Insights: with many graphs to choose from, make sure you see the one you picked.
+
+document.addEventListener("htmx:afterSettle", ({ target }) => {
+  if (target.id === "graph") target.scrollIntoView({ block: "nearest" });
+});
+
 // Settings: Up moves a row, and htmx saves the new order.
 
 document.addEventListener("click", ({ target }) => {

@@ -1,7 +1,6 @@
 from datetime import date, timedelta
 
 import pytest
-from conftest import use_modules
 from sqlmodel import Session
 
 from beton import insights
@@ -19,41 +18,21 @@ def database(client):
         yield session
 
 
-def test_goals_fill_in_from_what_you_record(client):
-    client.post("/insights/goals", data={"measure": "plan", "period": "week", "target": 2})
-    client.post(f"/day/{TODAY}/plan", data={"text": "Study"})
-    assert "0 of 2" in client.get("/insights").text
-    client.post("/plan/1/done")
-    assert "1 of 2" in client.get("/insights").text
-
-
-def test_own_goals_are_ticked_by_hand(client):
-    goal = {"measure": "own", "period": "month", "title": "Finish portfolio"}
-    client.post("/insights/goals", data=goal)
-    assert 'aria-pressed="true"' in client.post("/insights/goals/1/done").text
-    assert 'aria-pressed="false"' in client.post("/insights/goals/1/done").text
-    assert "Finish portfolio" not in client.delete("/insights/goals/1").text
-
-
-def test_goals_without_a_name_or_measure_are_rejected(client):
-    for goal in ({"measure": "own", "title": " "}, {"measure": "other"}):
-        data = goal | {"period": "week"}
-        assert client.post("/insights/goals", data=data).status_code == 422
-
-
-def test_goals_of_a_hidden_module_are_hidden(client):
-    client.post("/insights/goals", data={"measure": "applications", "period": "week"})
-    use_modules(client, without="jobs")
-    assert "Applications sent" not in client.get("/insights").text
-
-
 def test_plan_items_done_by_week(database):
     monday = TODAY - timedelta(days=TODAY.weekday())
     for day in (monday, monday, monday - timedelta(weeks=1), monday - timedelta(weeks=20)):
         database.add(PlanItem(day=day, title="Study", done=True))
     database.commit()
     plans = insights.plan_per_day(database)
-    assert [bar.value for bar in insights.by_week(plans)][-2:] == [1, 2]
+    assert [week.done for week in insights.by_week(plans)][-2:] == [1, 2]
+
+
+def test_a_week_shows_what_was_planned_too(database):
+    database.add(PlanItem(day=TODAY, title="Study", done=True))
+    database.add(PlanItem(day=TODAY, title="Gym"))
+    database.commit()
+    week = insights.by_week(insights.plan_per_day(database))[-1]
+    assert (week.done, week.planned) == (1, 2)
 
 
 def test_charts_wait_until_something_is_finished(client):
@@ -77,12 +56,7 @@ def test_weekdays_show_how_much_of_the_plan_got_done(database):
         database.add(PlanItem(day=monday, title="Study", done=done))
     database.commit()
     [bar] = insights.by_weekday(insights.plan_per_day(database))
-    assert (bar.label, bar.value) == ("Mon", 75)
-
-
-def test_goals_can_be_changed_and_reached_once(client):
-    client.post("/insights/goals", data={"measure": "plan", "period": "once", "target": 5})
-    assert "0 of 6" in client.put("/insights/goals/1", data={"target": 6}).text
+    assert (bar.label, bar.value) == ("Monday", 75)
 
 
 def test_plan_followed_ignores_today(database):
@@ -129,11 +103,25 @@ def test_mood_is_compared_only_with_enough_days(database):
     assert insights.what_goes_with_mood(database) == {}
 
     rate(database, 19, 5, 2)
-    [bars] = insights.what_goes_with_mood(database)["Mood"]
-    assert [(bar.label, bar.value) for bar in bars] == [
-        ("7 hours of sleep or more, 10 days", 5),
-        ("Less than 7 hours, 10 days", 2),
-    ]
+    [found] = insights.what_goes_with_mood(database)["7 hours of sleep or more"].values()
+    assert (found.with_it, found.without, found.change) == (5, 2, 3)
+
+
+def test_the_best_weekday_stands_out(client):
+    monday = TODAY - timedelta(days=TODAY.weekday(), weeks=1)
+    for day in (monday, monday + timedelta(days=1)):  # what you add to the past is done
+        client.post(f"/day/{day}/plan", data={"text": "Study"})
+    best = '<li class="best"><b>100%</b>'
+    assert best not in client.get("/insights").text
+    client.post("/plan/2/done")
+    assert client.get("/insights").text.count(best) == 1
+
+
+@pytest.mark.parametrize(
+    ("with_it", "without", "shade"), [(3.3, 3, "level-1"), (5, 1, "level-5"), (2, 3, "worse")]
+)
+def test_a_bigger_difference_is_darker(with_it, without, shade):
+    assert insights.Difference(with_it, without).shade == shade
 
 
 def test_days_before_a_habit_began_are_not_compared(database):

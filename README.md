@@ -14,7 +14,7 @@ It all lives on your own computer. No account, no cloud, nobody reading over you
 | **Your week**. Drag today's problems to Thursday | **Jobs**, from Saved to, hopefully, Offer |
 | ![Seven days with their plans and interviews](docs/week.png) | ![Job applications in columns from Saved to Offer](docs/jobs.png) |
 | **Insights** into what you really finish | **Habits**, and how you felt |
-| ![Goals and charts of finished plans](docs/insights.png) | ![Thirty days of habits and moods as strips of colour](docs/habits.png) |
+| ![Charts of finished plans, best weekdays and what goes with a good day](docs/insights.png) | ![Thirty days of habits and moods as strips of colour](docs/habits.png) |
 | **Photos**, month by month | **A start screen** for a calm morning |
 | ![Pictures sorted by month](docs/photos.png) | ![A large clock over the blurred calendar](docs/start.png) |
 

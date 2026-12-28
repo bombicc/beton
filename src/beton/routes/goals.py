@@ -1,0 +1,86 @@
+"""Goals: a page of what you want to reach, and how far you are."""
+
+from datetime import date
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Form, HTTPException, Request
+
+from beton.database import Database, find
+from beton.goals import MEASURES, PERIODS, available_measures, goal_progress, period_dates
+from beton.tables import Goal
+from beton.templating import render
+
+router = APIRouter()
+
+
+@router.get("")
+def goals(request: Request, database: Database):
+    return render_goals(request, database, "goals.html")
+
+
+@router.post("")
+def add_goal(
+    request: Request,
+    database: Database,
+    measure: Annotated[str, Form()],
+    period: Annotated[Literal["week", "month", "year", "once"], Form()],
+    target: Annotated[int, Form(ge=1, le=9999)] = 1,
+    title: Annotated[str, Form()] = "",
+):
+    title = title.strip()
+    if measure in MEASURES:
+        database.add(Goal(measure=measure, period=period, target=target))
+    elif measure == "own" and title:
+        database.add(Goal(measure=measure, period=period, title=title))
+    else:
+        raise HTTPException(status_code=422)
+    database.commit()
+    return render_goals(request, database, "goal_list.html")
+
+
+@router.put("/{goal_id}")
+def edit_goal(
+    request: Request,
+    database: Database,
+    goal_id: int,
+    target: Annotated[int | None, Form(ge=1, le=9999)] = None,
+    title: Annotated[str, Form()] = "",
+):
+    goal = find(database, Goal, goal_id)
+    goal.target = target or goal.target
+    goal.title = title.strip() or goal.title
+    database.add(goal)
+    database.commit()
+    return render_goals(request, database, "goal_list.html")
+
+
+@router.post("/{goal_id}/done")
+def tick_goal(request: Request, database: Database, goal_id: int):
+    goal = find(database, Goal, goal_id)
+    first, _last = period_dates(goal.period)
+    done = goal.done_on is not None and goal.done_on >= first
+    goal.done_on = None if done else date.today()
+    database.add(goal)
+    database.commit()
+    return render_goals(request, database, "goal_list.html")
+
+
+@router.delete("/{goal_id}")
+def remove_goal(request: Request, database: Database, goal_id: int):
+    database.delete(find(database, Goal, goal_id))
+    database.commit()
+    return render_goals(request, database, "goal_list.html")
+
+
+def render_goals(request: Request, database: Database, template: str):
+    goals = goal_progress(database)
+    reached = sum(goal.percent == 100 for goal in goals)
+    words = f"of {len(goals)} {'goal' if len(goals) == 1 else 'goals'} reached"
+    return render(
+        request,
+        template,
+        summary=(reached or "0", words) if goals else ("", "No goals yet"),
+        goals=goals,
+        measures=available_measures(),
+        periods=PERIODS,
+    )
