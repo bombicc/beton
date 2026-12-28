@@ -1,5 +1,7 @@
 import pytest
 
+from beton.links import complete_link
+
 
 @pytest.fixture
 def topic(client):
@@ -47,3 +49,17 @@ def test_the_summary_counts_finished_resources(client, topic):
     assert "Nothing finished yet</h1>" in client.get("/learning").text
     page = client.put("/learning/resources/1/progress", data={"progress": 100}).text
     assert "<b>1</b> of 1 finished</h1>" in page
+
+
+@pytest.mark.parametrize(
+    ("typed", "link"),
+    [
+        (" www.example.com ", "https://www.example.com"),
+        ("example.com:8080/a?b", "https://example.com:8080/a?b"),
+        ("http://example.com", "http://example.com"),
+        ("https://[x", "https://[x"),
+        ("", ""),
+    ],
+)
+def test_links_are_completed(typed, link):
+    assert complete_link(typed) == link

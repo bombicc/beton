@@ -1,13 +1,13 @@
 """The home screen: a calendar next to one open day."""
 
 from collections.abc import Collection
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, Path, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
-from sqlmodel import select
+from sqlmodel import func, select
 
 from beton.calendar import (
     days_in_month,
@@ -22,7 +22,14 @@ from beton.database import Database, find, is_unused, save_row
 from beton.files import get_attachments
 from beton.jobs import events_on
 from beton.preferences import is_first_start, load_preferences
-from beton.repeats import came_back_on, change_item, fill_days, repeats_on, skip_day
+from beton.repeats import (
+    came_back_on,
+    change_item,
+    fill_days,
+    made_by_repeats,
+    repeats_on,
+    skip_day,
+)
 from beton.tables import DayRating, HabitCheck, JournalPage, PlanItem, ReviewAnswer, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan, task_of
 from beton.templating import render
@@ -48,7 +55,7 @@ def today(request: Request, database: Database):
 
 
 @router.get("/day/{day}")
-def open_day(request: Request, database: Database, day: date):
+def open_day(request: Request, database: Database, day: CalendarDay):
     """Show a day. Clicking a square only needs the day itself, not the whole page."""
     is_part = "HX-Request" in request.headers
     month = {} if is_part else get_month(database, day.year, day.month)
@@ -60,6 +67,7 @@ def open_day(request: Request, database: Database, day: date):
             "text": page.text if page else "",
             "attachments": get_attachments(database, day),
             "answers": given_answers(database, day),
+            "still_up": day == date.today() and datetime.now().hour < 4,
         }
     )
     return render(request, "day.html" if is_part else "today.html", **context, **month)
@@ -221,6 +229,7 @@ def get_plan(database: Database, day: date) -> dict:
     tasks = [] if is_over else open_tasks(database)
     return {
         "day": day,
+        "day_before": day - timedelta(days=1),
         "items": planned_items(database, day),
         "repeats": repeats_on(database, day),
         "from_tasks": set(database.exec(select(Task.plan_id))),
@@ -233,14 +242,23 @@ def get_plan(database: Database, day: date) -> dict:
 
 
 def get_unfinished(database: Database, day: date) -> list[PlanItem]:
-    """What stayed undone the day before and isn't in this day's plan yet."""
+    """What stayed undone since the last day you planned, and isn't in this day's plan yet.
+
+    Usually that is the day before. After a few days away it is the day you left.
+    """
+    before = PlanItem.day.between(day - timedelta(days=7), day - timedelta(days=1))
+    your_own = before & PlanItem.id.not_in(made_by_repeats())
+    last_planned = select(func.max(PlanItem.day)).where(your_own).scalar_subquery()
     planned = select(PlanItem.title).where(PlanItem.day == day)
-    return database.exec(
+    undone = database.exec(
         select(PlanItem)
-        .where(PlanItem.day == day - timedelta(days=1), ~PlanItem.done)
-        .where(PlanItem.title.not_in(planned), PlanItem.id.not_in(came_back_on(day)))
-        .order_by(PlanItem.id)
-    ).all()
+        .where(before, PlanItem.day >= func.coalesce(last_planned, day - timedelta(days=1)))
+        .where(
+            ~PlanItem.done, PlanItem.title.not_in(planned), PlanItem.id.not_in(came_back_on(day))
+        )
+        .order_by(PlanItem.day, PlanItem.id)
+    )
+    return list({item.title: item for item in undone}.values())  # what repeats, only once
 
 
 def given_answers(database: Database, day: date) -> list[ReviewAnswer]:

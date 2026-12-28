@@ -5,7 +5,7 @@
 
 {% block content %}
 <main class="page">
-  <header class="note-top"><a class="quiet" href="/notes">All notes</a> <span id="saved" role="status"></span></header>
+  <header class="saves"><a class="quiet" href="/notes">All notes</a> <span id="saved" role="status"></span></header>
   <form class="note" hx-put="/notes/{{ note.id }}" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
     {# The title is a textarea so that a long one wraps. Enter goes on to the text. #}
     <h1><textarea name="title" rows="1" autocomplete="off" placeholder="Untitled" aria-label="Title"

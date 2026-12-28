@@ -2,13 +2,12 @@
 
 /* The list: title, first words, date */
 .notes a { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 5.5rem; gap: 1.5rem; padding: .7rem 0; text-decoration: none; transition: color var(--quick); }
-.notes a:hover { color: var(--colour); }
+.notes a:hover { color: var(--colour-text); }
 .notes time { text-align: right; }
 .notes strong { font-weight: 580; overflow-wrap: anywhere; }
 .notes span { overflow: hidden; color: var(--soft); text-overflow: ellipsis; white-space: nowrap; }
 
 /* One note */
-.note-top { display: flex; align-items: baseline; gap: .75rem; }
 .note { max-width: 46rem; }
 .note h1 { margin-top: .5rem; padding-bottom: 0; line-height: .95; }
 .note h1 textarea { display: block; width: 100%; padding-bottom: .2em; outline: 0; resize: none; letter-spacing: inherit; field-sizing: content; }

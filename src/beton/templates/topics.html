@@ -1,4 +1,4 @@
-{% from "macros.html" import actions, short_date %}
+{% from "macros.html" import actions, save, short_date %}
 {% import "examples.html" as examples %}
 <div id="topics" hx-target="#topics" hx-swap="outerHTML">
   {% for topic in topics %}
@@ -8,7 +8,7 @@
         {{ actions(topic.name, "/learning/%d" % topic.id, "Remove “%s” and everything in it? This can't be undone." % topic.name) }}
         <form class="change" hx-put="/learning/{{ topic.id }}">
           <input class="add" name="name" value="{{ topic.name }}" required autocomplete="off" aria-label="Topic">
-          <button class="quiet">Save</button>
+          {{ save() }}
         </form>
       </header>
       <div>
@@ -30,7 +30,7 @@
               <form class="change" hx-put="/learning/resources/{{ resource.id }}">
                 <input class="add" name="title" value="{{ resource.title }}" required autocomplete="off" aria-label="Title">
                 <input class="add" name="link" value="{{ resource.link }}" autocomplete="off" placeholder="Link, if it has one" aria-label="Link">
-                <button class="quiet">Save</button>
+                {{ save() }}
               </form>
             </li>
           {% endfor %}

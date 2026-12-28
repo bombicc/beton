@@ -20,6 +20,7 @@
   --soft: light-dark(#5b5b59, #a2a29f);
   --line: light-dark(#12121226, #ffffff2b);
   --panel: light-dark(#101010, #000);
+  --colour-text: light-dark(var(--colour), color-mix(in oklab, var(--colour) 62%, #fff));  /* readable as words */
 
   /* How busy a day was, from nothing (0) to a lot (5) */
   --level-0: light-dark(#ebebe9, #232322);

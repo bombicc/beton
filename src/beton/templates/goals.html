@@ -1,4 +1,4 @@
-{% from "macros.html" import actions %}
+{% from "macros.html" import actions, save %}
 {% import "examples.html" as examples %}
 <ul id="goals" class="rows" hx-target="#goals" hx-swap="outerHTML">
   {% for progress in goals %}
@@ -13,7 +13,7 @@
       <form class="change" hx-put="/insights/goals/{{ goal.id }}">
         {% if progress.measured %}<span>{{ progress.title }}</span> <input class="add number" type="number" name="target" min="1" max="9999" value="{{ goal.target }}" required aria-label="How many">
         {% else %}<input class="add" name="title" value="{{ goal.title }}" required autocomplete="off" aria-label="Your goal">{% endif %}
-        <button class="quiet">Save</button>
+        {{ save() }}
       </form>
     </li>
   {% else %}

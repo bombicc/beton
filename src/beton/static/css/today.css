@@ -6,7 +6,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 #calendar { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--gap) 0 0 var(--gap); }
 #calendar header { display: flex; flex-wrap: wrap; align-items: end; gap: 0 1.5rem; padding: 0 var(--gap) 1rem 0; }
 #calendar h2 { flex: 1 0 auto; }
-.tools { display: flex; gap: 1.25rem; font-weight: 560; }
+.tools { display: flex; gap: 1.25rem; margin-left: auto; font-weight: 560; }
 .tools button { padding: .25rem 0; border-bottom: 2px solid transparent; }
 .tools [aria-pressed="true"] { border-color: var(--colour); color: var(--ink); }
 
@@ -50,7 +50,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 .week .events a { margin: 0; }
 .week ul { padding: .55rem var(--gap) .55rem .9rem; font-size: .9375rem; }
 .week ul li { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); padding: .1rem 0; transition: color var(--quick); }
-.week ul li:hover { color: var(--colour); }
+.week ul li:hover { color: var(--colour-text); }
 .week time { color: var(--soft); font-variant-numeric: tabular-nums; }
 .week ul span { overflow-wrap: anywhere; }
 .week .done span { color: var(--soft); text-decoration: line-through; }
@@ -63,7 +63,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 /* Year */
 .year { flex: 1; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 1.5rem var(--gap); min-height: 0; }
 .year button { display: flex; flex-direction: column; gap: .45rem; font-weight: 620; transition: color var(--quick); }
-.year button:hover { color: var(--colour); }
+.year button:hover { color: var(--colour-text); }
 .year span { flex: 1; align-self: stretch; display: grid; grid-template: repeat(6, 1fr) / repeat(7, 1fr); gap: 2px; }
 .year i { grid-area: calc(var(--row) + 1) / calc(var(--column) + 1); background: var(--fill, var(--level-0)); }
 .year .ahead { opacity: .45; }
@@ -125,6 +125,7 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   #calendar { padding: 1rem var(--gap) 1px; }
   #calendar header { gap: 0 1rem; padding: 0 0 .5rem; }
   #calendar h2 { flex-basis: 100%; font-size: 2.25rem; }
+  .tools { margin: 0; }
   #calendar .tools [aria-pressed="true"], #calendar :is(.wall, .week) ~ .legend { display: none; }
   .wall { grid-auto-rows: 3rem; }
   .square small { position: absolute; clip-path: inset(50%); }

@@ -4,30 +4,43 @@ const find = (selector) => document.querySelector(selector);
 
 // Saving. Counting what is typed tells whether the newest words are saved.
 
+const SAVES_ITSELF = "[hx-put]:not(.change, button)";
+const SAYS_SAVED = "#text, .note, .details, .question";  // these have "Saved" on their page
 let typed = 0;
 let saved = 0;
+const unsaved = new Set();  // what could not be saved
 
 document.addEventListener("input", ({ target }) => {
-  typed++;
-  if (target.closest("#text, .note")) find("#saved").textContent = "";
+  if (target.closest(SAVES_ITSELF)) typed++;
+  if (target.closest(SAYS_SAVED)) find("#saved").textContent = "";
 });
 
-document.addEventListener("htmx:beforeRequest", ({ detail }) => { detail.xhr.typed = typed; });
+document.addEventListener("htmx:beforeRequest", ({ detail }) => {
+  detail.xhr.typed = typed;
+  for (const field of unsaved) {  // Beton may be back, so try again before anything else happens
+    unsaved.delete(field);
+    if (field !== detail.elt) htmx.trigger(field, "change");
+  }
+});
 
 let isOutdated = false;
 
 document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
   if (!detail.successful) return;
-  find("#save-error").hidden = true;
-  if (detail.requestConfig.verb === "put") saved = detail.xhr.typed;
-  if (target.matches("#text, .note") && saved === typed) find("#saved").textContent = "Saved";
+  if (!unsaved.size) find("#save-error").hidden = true;
+  if (target.matches(SAVES_ITSELF)) saved = detail.xhr.typed;
+  if (target.matches(".details")) {
+    for (const field of target.querySelectorAll("input:valid")) field.defaultValue = field.value;
+  }
+  if (target.matches(SAYS_SAVED) && saved === typed) find("#saved").textContent = "Saved";
 });
 
 for (const [failure, advice] of [
   ["htmx:sendError", "Check that Beton is still running, then try again."],
   ["htmx:responseError", "Reload the page and try again."],
 ]) {
-  document.addEventListener(failure, () => {
+  document.addEventListener(failure, ({ target }) => {
+    if (target.matches(SAVES_ITSELF)) unsaved.add(target);
     find("#save-error").textContent = `Not saved. ${advice}`;
     find("#save-error").hidden = false;
   });
@@ -46,11 +59,15 @@ document.addEventListener("htmx:configRequest", ({ detail }) => {
 // Closing the tab right after typing must not lose the last words. Without anything new
 // it must not save either: another window may have a newer text by now.
 addEventListener("pagehide", () => {
-  const edited = document.activeElement?.closest("[hx-put]");
-  if (!edited || saved === typed || isOutdated) return;
-  sessionStorage.setItem("savedLate", "yes");
-  const fields = edited.matches("form") ? keepOldDates(edited, new FormData(edited)) : { [edited.name]: edited.value };
-  fetch(edited.getAttribute("hx-put"), { method: "PUT", body: new URLSearchParams(fields), keepalive: true });
+  if (isOutdated) return;
+  const edited = saved !== typed && document.activeElement?.closest(SAVES_ITSELF);
+  if (edited) unsaved.add(edited);
+  for (const field of unsaved) {
+    sessionStorage.setItem("savedLate", "yes");
+    const values = field.matches("form") ? keepOldDates(field, new FormData(field)) : new FormData();
+    if (field.name) values.set(field.name, field.value);
+    fetch(field.getAttribute("hx-put"), { method: "PUT", body: values, keepalive: true });
+  }
 });
 
 // The page that opens next may be faster than that save, so it looks again.
@@ -74,8 +91,9 @@ addEventListener("storage", ({ key }) => {
   if (key !== "changed") return;
   clearTimeout(reload);
   reload = setTimeout(() => {
-    const isWriting = typed !== saved && document.activeElement?.value;
-    if (!isWriting) location.reload();
+    const field = document.activeElement;
+    const isAdding = field.matches("input:not([type]), textarea") && !field.closest(SAVES_ITSELF) && field.value;
+    if (typed === saved && !isAdding) location.reload();
   }, 500);
 });
 
@@ -88,9 +106,17 @@ addEventListener("storage", ({ key }) => {
 });
 document.addEventListener("htmx:beforeRequest", (event) => { if (isOutdated) event.preventDefault(); });
 
-// Edit buttons: show a row's form, and put the row back with Escape
+// Edit buttons: show a row's form. Cancel and Escape put the row back.
+
+function stopEditing(row) {
+  if (!row) return;
+  row.querySelector(".change").reset();
+  row.classList.remove("editing");
+  row.querySelector(".edit").focus();
+}
 
 document.addEventListener("click", ({ target }) => {
+  if (target.matches(".cancel")) stopEditing(target.closest(".editing"));
   if (!target.matches(".edit")) return;
   const row = target.closest(".editable");
   row.classList.add("editing");
@@ -98,11 +124,7 @@ document.addEventListener("click", ({ target }) => {
 });
 
 document.addEventListener("keydown", ({ key, target }) => {
-  const row = key === "Escape" && target.closest(".editing");
-  if (!row) return;
-  row.querySelector(".change").reset();
-  row.classList.remove("editing");
-  row.querySelector(".edit").focus();
+  if (key === "Escape") stopEditing(target.closest(".editing"));
 });
 
 // Keep your place when part of a page is replaced: open lists stay open,
@@ -184,7 +206,7 @@ document.addEventListener("submit", (event) => {
   const plan = `/day/${thisDay()}/plan`;
   const [address, list, values, added] = {
     plan: [plan, `#plan:has([hx-post="${plan}"])`, { text: title }, "Added to today"],
-    task: ["/tasks", "#tasks", {}, "Added to your tasks"],
+    task: ["/tasks", "#tasks", { quick: !find("#tasks") }, "Added to your tasks"],
     note: ["/notes", null, { quick: true }, "Added to your notes"],
   }[submitter.value];
   form.dataset.added = added;

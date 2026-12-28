@@ -10,8 +10,7 @@
 #plan .change { flex-wrap: wrap; gap: 0 1rem; }
 #plan .change .add { flex: 1 0 100%; }
 #plan .change label { color: var(--soft); }
-#plan .change :is([type="date"], select) { padding: .6rem 0; color: var(--ink); }
-#plan .change .quiet { margin-left: auto; }
+#plan .change :is([type="date"], select) { padding-block: .6rem; color: var(--ink); }
 #plan .change p { flex: 1 0 100%; color: var(--soft); font-size: .875rem; }
 
 .events { margin-top: .5rem; }
@@ -21,15 +20,16 @@
 .suggestions { margin-top: .75rem; color: var(--soft); }
 .suggestions button { display: block; padding: .3rem 0; color: var(--ink); overflow-wrap: anywhere; }
 .suggestions time { color: var(--soft); }
-.suggestions button:hover { color: var(--colour); }
+.suggestions button:hover { color: var(--colour-text); }
 
 .habits { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 4px; }
 .habit { padding: .7rem .75rem; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat var(--level-0); font-weight: 580; overflow-wrap: anywhere; transition: background-size var(--quick) var(--cut), color var(--quick); }
+.habit:not(.done):hover { background-color: var(--level-1); }
 .habit.done { background-size: 100% 100%; color: #fff; }
 
 .ratings { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: -.75rem; color: var(--soft); }
 .ratings div { display: flex; align-items: center; gap: 4px; }
-.ratings span { padding-right: .5rem; }
+.ratings span { width: 3.75rem; }
 .ratings div label { position: relative; width: 1.6rem; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; transition: background var(--quick); }
 .ratings div label:hover { background: var(--level-1); }
 .ratings div label:has(:checked) { background: var(--colour); color: #fff; }
@@ -46,12 +46,14 @@
   .habits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .habit { padding: .85rem .75rem; }
   .ratings { display: grid; gap: .75rem; margin-top: -.5rem; }
+  .ratings span { width: auto; }
   .ratings div { display: grid; grid-template-columns: 4rem repeat(5, minmax(0, 1fr)); }
   .ratings div label { width: auto; padding: .7rem 0; }
   .sleep { display: flex; align-items: center; }
   .sleep input { width: 4rem; margin: 0 .5rem 0 1.6rem; padding: .6rem 0; }
 }
 @media (hover: none) {
+  .habit:not(.done):hover { background-color: var(--level-0); }
   #plan .actions { position: static; padding: 0; }
   #plan .editing { flex-wrap: wrap; row-gap: 0; }
   #plan .editing > .change { display: contents; }

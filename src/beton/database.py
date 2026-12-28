@@ -3,6 +3,7 @@
 import sqlite3
 import unicodedata
 from collections.abc import Iterator
+from contextlib import closing
 from datetime import date
 from functools import cache
 from pathlib import Path
@@ -24,7 +25,6 @@ opening = Lock()
 def open_database(folder: Path):
     """Open the database in a folder, creating it the first time."""
     folder.mkdir(parents=True, exist_ok=True)
-    back_up(folder)
     engine = create_engine(f"sqlite:///{folder / 'beton.db'}")
     event.listen(engine, "connect", lambda opened, _: opened.create_function("plain", 1, plain))
     SQLModel.metadata.create_all(engine)
@@ -44,7 +44,7 @@ def back_up(folder: Path) -> None:
     if not database.exists() or copy.exists():
         return
     copy.parent.mkdir(exist_ok=True)
-    with sqlite3.connect(database) as source, sqlite3.connect(copy) as target:
+    with closing(sqlite3.connect(database)) as source, closing(sqlite3.connect(copy)) as target:
         source.backup(target)
     for old in sorted(copy.parent.glob("*.db"))[:-BACKUPS_KEPT]:
         old.unlink()
@@ -52,6 +52,7 @@ def back_up(folder: Path) -> None:
 
 def get_session() -> Iterator[Session]:
     with opening:  # only one request may create the database
+        back_up(data_dir())
         engine = open_database(data_dir())
     with Session(engine) as session:
         yield session

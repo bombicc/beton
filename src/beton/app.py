@@ -1,5 +1,6 @@
 """The web application."""
 
+import mimetypes
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -25,6 +26,8 @@ from beton.routes import (
     welcome,
 )
 from beton.templating import render
+
+mimetypes.add_type("text/javascript", ".js")  # some Windows computers call it plain text
 
 app = FastAPI(title="Beton", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")

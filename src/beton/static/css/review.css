@@ -3,7 +3,7 @@
 body { display: block; }
 #menu { display: none; }
 .review { display: flex; flex-direction: column; gap: 1.75rem; max-width: 46rem; min-height: 100dvh; margin: 0 auto; padding: 8vh var(--gap); }
-.review header { display: flex; justify-content: space-between; color: var(--soft); }
+.review header { display: flex; justify-content: space-between; gap: .75rem; color: var(--soft); }
 .review header a { text-decoration: none; }
 .review h1 { white-space: normal; }
 .review nav { display: flex; align-items: center; gap: 1.5rem; margin-top: 1rem; }

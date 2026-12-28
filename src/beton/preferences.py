@@ -59,6 +59,16 @@ def read_preferences(text: bytes) -> Preferences:
 
 def save_preferences(preferences: Preferences) -> None:
     data_dir().mkdir(parents=True, exist_ok=True)
+    keep_broken_file()
     new = settings_file().with_suffix(".new")
     new.write_text(preferences.model_dump_json(indent=2), encoding="utf-8")
     new.replace(settings_file())  # in one go, so nobody reads half a file
+
+
+def keep_broken_file() -> None:
+    """After a typing mistake in the file, your settings are still in settings.broken.json."""
+    try:
+        if not is_first_start():
+            json.loads(settings_file().read_bytes())
+    except ValueError:
+        settings_file().replace(settings_file().with_suffix(".broken.json"))

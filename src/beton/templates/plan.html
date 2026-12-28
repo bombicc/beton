@@ -1,4 +1,4 @@
-{% from "macros.html" import actions, calendar_square, clock, event_links, short_date, week_items %}
+{% from "macros.html" import actions, calendar_square, clock, event_links, save, short_date, week_items %}
 {% import "examples.html" as examples %}
 
 <section id="plan" hx-target="#plan" hx-swap="outerHTML">
@@ -26,20 +26,21 @@
             </select>
           {% endif %}
           {% if rhythm %}<p>A new text or time also changes the days after. A new day moves only this one.</p>{% endif %}
-          <button class="quiet">Save</button>
+          {{ save() }}
         </form>
       </li>
     {% endfor %}
   </ul>
   {% if preferences.examples and plan_is_unused and day >= today() %}{{ examples.plan() }}{% endif %}
   {% set looks_back = day < today() or request.headers.get("HX-Current-URL", request.url.path).endswith("/plan") %}{# in the evening review #}
-  <form hx-post="/day/{{ day }}/plan">
+  <form id="add-to-{{ day }}" hx-post="/day/{{ day }}/plan" hx-preserve
+        hx-on::after-request="if (event.detail.successful) { this.reset(); this.elements.text.focus() }">
     <input id="add" class="add" name="text" required autocomplete="off" aria-label="Add to this day"
            placeholder="{{ 'Add something you did' if looks_back else 'Add something, like 18:00 Call mum' }}">
   </form>
   {% if unfinished %}
     <details id="unfinished" class="suggestions" {{ "open" if step == "tomorrow" }}>
-      <summary>{{ unfinished | length }} unfinished {{ "yesterday" if day == today() else "today" }}, pick one to plan it again</summary>
+      <summary>{{ unfinished | length }} unfinished {{ "since " ~ day_names[unfinished[0].day.weekday()] if unfinished[0].day < day_before else "yesterday" if day == today() else "today" }}, pick one to plan it again</summary>
       {% for item in unfinished %}<button hx-post="/day/{{ day }}/plan/again/{{ item.id }}">{{ item.title }}</button>{% endfor %}
     </details>
   {% endif %}

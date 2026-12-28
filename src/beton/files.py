@@ -29,7 +29,7 @@ def path_of(attachment: Attachment) -> Path:
 
 def new_name(name: str) -> str:
     """A name of our own to store a file under, so its original name can't cause trouble."""
-    return uuid4().hex + Path(name).suffix.lower()
+    return uuid4().hex + Path(name).suffix.lower()[:20]
 
 
 def is_picture(attachment: Attachment) -> bool:

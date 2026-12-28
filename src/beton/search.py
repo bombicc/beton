@@ -36,6 +36,8 @@ def search(database: Session, words: str) -> list[Result]:
 
     Each links to its exact place. "#found" is the text field with the words, see app.js.
     """
+    if not plain(words).split():
+        return []
     disabled = load_preferences().disabled_modules
 
     def matches(table, *columns):
