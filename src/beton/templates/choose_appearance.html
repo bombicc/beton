@@ -13,4 +13,5 @@
 <form id="appearance" hx-post="/settings/appearance" hx-trigger="change" hx-swap="none" hx-sync="this:queue all">
   {{ choices("theme", "Theme", [("system", "Match Mac"), ("light", "Light"), ("dark", "Dark")]) }}
   {{ choices("colour", "Colour", [("cobalt", "Cobalt"), ("rust", "Rust"), ("moss", "Moss")]) }}
+  {{ choices("start", "Start screen", [("on", "Every day and after a break"), ("off", "Off")]) }}
 </form>

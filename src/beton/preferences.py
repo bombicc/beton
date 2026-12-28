@@ -11,6 +11,7 @@ from pydantic import BaseModel
 class Appearance(BaseModel):
     theme: Literal["system", "light", "dark"] = "system"
     colour: Literal["cobalt", "rust", "moss"] = "cobalt"
+    start: Literal["on", "off"] = "on"
 
 
 class Preferences(Appearance):
