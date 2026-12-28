@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date
+from urllib.parse import quote
 
 from sqlmodel import Session, func, or_, select
 
@@ -31,7 +32,10 @@ class Result:
 
 
 def search(database: Session, words: str) -> list[Result]:
-    """The newest matches first, then those of coming days and without a date."""
+    """The newest matches first, then those of coming days and without a date.
+
+    Each links to its exact place. "#found" is the text field with the words, see app.js.
+    """
     disabled = load_preferences().disabled_modules
 
     def matches(table, *columns):
@@ -43,15 +47,15 @@ def search(database: Session, words: str) -> list[Result]:
         return database.exec(select(table).where(*for_each_word))
 
     results = [
-        Result("Journal", snippet(page.text, words), f"/day/{page.day}", page.day)
+        Result("Journal", snippet(page.text, words), f"/day/{page.day}#found", page.day)
         for page in matches(JournalPage, JournalPage.text)
     ]
     results += [
-        Result("Review", snippet(answer.text, words), f"/day/{answer.day}", answer.day)
+        Result("Review", snippet(answer.text, words), answer_link(answer), answer.day)
         for answer in matches(ReviewAnswer, ReviewAnswer.text)
     ]
     results += [
-        Result("Plan", item.title, f"/day/{item.day}", item.day)
+        Result("Plan", item.title, f"/day/{item.day}#item-{item.id}", item.day)
         for item in matches(PlanItem, PlanItem.title)
     ]
     if "tasks" not in disabled:
@@ -68,20 +72,26 @@ def search(database: Session, words: str) -> list[Result]:
             Application.notes,
         )
         results += [
-            Result("Job", f"{job.company} {job.role}", f"/jobs/{job.id}", job.applied_on)
+            Result("Job", f"{job.company} {job.role}", f"/jobs/{job.id}#found", job.applied_on)
             for job in matches(Application, *columns)
         ]
     if "learning" not in disabled:
         results += [
-            Result("Learning", resource.title, "/learning", resource.finished_on)
+            Result(
+                "Learning",
+                resource.title,
+                f"/learning#resource-{resource.id}",
+                resource.finished_on,
+            )
             for resource in matches(Resource, Resource.title)
         ]
         results += [
-            Result("Learning", topic.name, "/learning") for topic in matches(Topic, Topic.name)
+            Result("Learning", topic.name, f"/learning#topic-{topic.id}")
+            for topic in matches(Topic, Topic.name)
         ]
     if "notes" not in disabled:
         results += [
-            Result("Note", describe(note, words), f"/notes/{note.id}", note.changed.date())
+            Result("Note", describe(note, words), f"/notes/{note.id}#found", note.changed.date())
             for note in matches(Note, Note.title, Note.text)
         ]
     today = date.today()
@@ -90,6 +100,10 @@ def search(database: Session, words: str) -> list[Result]:
         reverse=True,
     )
     return results[:MOST_RESULTS]
+
+
+def answer_link(answer: ReviewAnswer) -> str:
+    return f"/day/{answer.day}#answer-{quote(answer.question)}"
 
 
 def describe(note: Note, words: str) -> str:

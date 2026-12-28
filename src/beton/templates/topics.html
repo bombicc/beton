@@ -3,7 +3,7 @@
 <div id="topics" hx-target="#topics" hx-swap="outerHTML">
   {% for topic in topics %}
     <section>
-      <header class="editable">
+      <header id="topic-{{ topic.id }}" class="editable">
         <h2>{{ topic.name }}</h2>
         {{ actions(topic.name, "/learning/%d" % topic.id, "Remove “%s” and everything in it? This can't be undone." % topic.name) }}
         <form class="change" hx-put="/learning/{{ topic.id }}">
@@ -14,7 +14,7 @@
       <div>
         <ul class="rows">
           {% for resource in resources[topic.id] %}
-            <li class="editable">
+            <li id="resource-{{ resource.id }}" class="editable">
               {% if is_web_link(resource.link) %}<a href="{{ resource.link }}" target="_blank" rel="noreferrer">{{ resource.title }}</a>
               {% else %}<span>{{ resource.title }}</span>{% endif %}
               {% if resource.finished_on %}

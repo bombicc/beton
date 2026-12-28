@@ -67,7 +67,7 @@ def test_search_finds_titles_and_texts_while_the_module_is_on(client):
     for words in ("interview", "strengths", "strengths interview"):
         page = client.post("/search", data={"words": words}).text
         assert "<small>Note</small>" in page
-        assert 'href="/notes/1"' in page
+        assert 'href="/notes/1#found"' in page
 
     client.post("/settings/modules/notes")
     assert client.get("/notes/1").status_code == 404

@@ -17,7 +17,7 @@
   </section>
 
   {% if answers %}
-    <section class="answers">{% for answer in answers %}<h2>{{ answer.question }}</h2><p>{{ answer.text }}</p>{% endfor %}</section>
+    <section class="answers">{% for answer in answers %}<h2>{{ answer.question }}</h2><p id="answer-{{ answer.question }}">{{ answer.text }}</p>{% endfor %}</section>
   {% endif %}
 
   {% if day <= today() %}

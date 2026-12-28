@@ -4,6 +4,7 @@ import subprocess
 from datetime import date
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import quote
 from zipfile import ZipFile
 
 import pytest
@@ -136,3 +137,29 @@ def test_previews_fall_back_to_the_photo(client):
     assert client.get("/files/1/preview").content == b"not a picture"
     upload(client, "letter.pdf")
     assert client.get("/files/2/preview").status_code == 404
+
+
+def test_results_lead_to_the_exact_place(client):
+    client.post(f"/day/{TODAY}/plan", data={"text": "River walk"})
+    client.post("/tasks", data={"title": "River map"})
+    client.post("/learning", data={"name": "Rivers"})
+    client.post("/learning/1/resources", data={"title": "River atlas"})
+    client.put(f"/review/{TODAY}/answers", data={"question": "What went well?", "text": "River"})
+    results = client.post("/search", data={"words": "river"}).text
+    for page, place in [
+        (f"/day/{TODAY}", "item-1"),
+        (f"/day/{TODAY}", "answer-What went well?"),
+        ("/tasks", "task-1"),
+        ("/learning", "topic-1"),
+        ("/learning", "resource-1"),
+    ]:
+        assert f'href="{page}#{quote(place)}"' in results
+        assert f'id="{place}"' in client.get(page).text
+
+
+def test_every_finished_task_can_be_found(client):
+    for number in range(1, 41):
+        client.post("/tasks", data={"title": "Water the plants"})
+        client.post(f"/tasks/{number}/done")
+    page = client.get("/tasks").text
+    assert all(f'id="task-{number}"' in page for number in range(1, 41))
