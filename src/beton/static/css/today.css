@@ -53,6 +53,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 .week ul span { overflow-wrap: anywhere; }
 .week .done span { color: var(--soft); text-decoration: line-through; }
 
+.look-back { align-self: end; margin: .7rem var(--gap) -1.95rem 0; z-index: 1; font-size: .875rem; font-weight: 560; text-decoration: none; }
 .legend { display: flex; align-items: center; gap: 4px; padding: .8rem 0 1rem; color: var(--soft); font-size: .8125rem; }
 .legend i { width: 1.1rem; height: .7rem; background: var(--fill); }
 .legend i:first-of-type { margin-left: .4rem; }
@@ -127,6 +128,7 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   #calendar header { position: static; gap: 0 1rem; padding: 0 0 .5rem; }
   #calendar h2 { flex-basis: 100%; font-size: 2.25rem; }
   .tools { margin: 0; }
+  .look-back { margin: .6rem 0 .4rem; }
   #calendar .tools [aria-pressed="true"], #calendar :is(.wall, .week) ~ .legend { display: none; }
   .wall { grid-auto-rows: max(3rem, 9cqi); }
   .square small { position: absolute; clip-path: inset(50%); }

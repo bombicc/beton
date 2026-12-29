@@ -1,4 +1,4 @@
-{% from "macros.html" import calendar_header %}
+{% from "macros.html" import calendar_header, look_back %}
 {{ calendar_header(year, "Year", year - 1, year + 1, near) }}
 <div class="year">
   {% for squares in months %}
@@ -10,4 +10,5 @@
     </button>
   {% endfor %}
 </div>
+{{ look_back(story, year | string) }}
 {% include "legend.html" %}

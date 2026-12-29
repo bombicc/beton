@@ -32,7 +32,11 @@ class Square:
             return "today"
         if self.day > date.today():
             return "ahead"
-        return f"level-{min(ceil(self.done * DARKEST / self.full_day), DARKEST)}"
+        return f"level-{self.level}"
+
+    @property
+    def level(self) -> int:
+        return min(ceil(self.done * DARKEST / self.full_day), DARKEST)
 
     @property
     def label(self) -> str:

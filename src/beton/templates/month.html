@@ -1,4 +1,4 @@
-{% from "macros.html" import calendar_header, calendar_square %}
+{% from "macros.html" import calendar_header, calendar_square, look_back %}
 {% set back = "%d/%d" % ((year, month - 1) if month > 1 else (year - 1, 12)) %}
 {% set next = "%d/%d" % ((year, month + 1) if month < 12 else (year + 1, 1)) %}
 {{ calendar_header(month_names[month] ~ ("" if year == today().year else " " ~ year), "Month", back, next, near) }}
@@ -6,4 +6,5 @@
 <div class="wall">
   {% for square in squares %}{{ calendar_square(square) }}{% endfor %}
 </div>
+{{ look_back(story, month_names[month]) }}
 {% include "legend.html" %}

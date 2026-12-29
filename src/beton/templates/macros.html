@@ -54,3 +54,8 @@
   </div>
 </header>
 {% endmacro %}
+
+{# The way to a story. `shown` is the title of the calendar above it. #}
+{% macro look_back(story, shown) %}
+{% if story %}<a class="quiet look-back" href="{{ story.path }}">Look back{% if story.title != shown %} on {{ story.title }}{% endif %}</a>{% endif %}
+{% endmacro %}

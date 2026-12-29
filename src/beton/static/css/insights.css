@@ -74,3 +74,19 @@ polyline { fill: none; stroke: var(--colour); stroke-width: 2px; vector-effect: 
   .bars-by-day span { bottom: auto; top: -4.6rem; }
   td :is(strong, small) { display: block; }
 }
+
+/* Look back: the first screen of each story as its cover */
+.covers { display: flex; align-items: start; gap: 4px; }
+.covers a { container-type: inline-size; display: flex; flex-direction: column; justify-content: center; flex: 0 1 9.5rem; aspect-ratio: 9 / 16; overflow: clip; background: var(--panel); color: #fff; text-decoration: none; transition: background var(--quick); }
+.covers a:hover { background: var(--colour); }
+.covers b { padding-left: 6cqi; font-size: min(72cqi, 150cqi / var(--letters)); font-weight: 680; line-height: .84; letter-spacing: -.06em; transition: color var(--quick); }
+.covers .month b { font-size: min(34cqi, 160cqi / var(--letters)); line-height: .98; }
+.covers .year b + b, .covers .month b:nth-child(2) { color: var(--colour); }
+.covers .all { background: var(--colour); }
+.covers .all:hover { background: var(--panel); }
+.covers .month b:nth-child(1) { color: color-mix(in oklab, var(--colour) 62%, #000); }
+.covers .month b:nth-child(3) { color: color-mix(in oklab, var(--colour) 70%, #fff); }
+.covers .month b:nth-child(4) { color: color-mix(in oklab, var(--colour) 48%, #fff); }
+.covers .month b:nth-child(5) { color: color-mix(in oklab, var(--colour) 26%, #fff); }
+.covers a:hover b { color: #fff; }
+@media (max-width: 44em) { .covers { flex-wrap: wrap; } .covers a { flex-basis: calc((100% - 8px) / 3); } }  /* month, year and all time next to each other */
