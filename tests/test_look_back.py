@@ -113,7 +113,8 @@ def test_habits_ratings_sleep_and_what_goes_together(database):
 def test_leaves_out_modules_that_are_off(database):
     day = date(2025, 5, 1)
     do(database, day)
-    database.add(HabitCheck(day=day, habit="Read"))
+    for number in range(3):
+        database.add(HabitCheck(day=day + timedelta(days=number), habit="Read"))
     database.add(Application(company="Company", applied_on=day))
     database.commit()
     assert {"habits", "jobs"} <= story(database, MAY).keys()
@@ -147,8 +148,8 @@ def test_all_time_starts_on_your_first_day(client, database):
 def test_a_year_counts_from_the_day_you_began(database):
     do(database, date(2025, 12, 30))
     screens = story(database, YEAR)
-    assert screens["days"]["of"] == 2
-    assert screens["wall"]["levels"][-3:] == [None, 1, 0]
+    assert screens["wall"]["levels"] == [1, 0]
+    assert [bar["label"] for bar in screens["done"]["bars"]] == ["December"]
 
 
 def test_dates_of_all_time_have_their_year(database):
@@ -179,13 +180,9 @@ def test_insights_has_a_cover_for_month_year_and_all_time(client, database):
     assert places == sorted(places)
 
 
-def test_days_to_come_have_no_shade(database):
-    today = date.today()
-    do(database, today)
-    levels = story(database, Period(today.year))["wall"]["levels"]
-    first = date(today.year, 1, 1)
-    assert levels[(today - first).days] == 1
-    assert levels[(today - first).days + 1 :] == [None] * (date(today.year, 12, 31) - today).days
+def test_a_month_is_whole_but_other_days_have_no_shade(database):
+    do(database, date(2025, 5, 30))
+    assert story(database, MAY)["wall"]["levels"] == [None] * 29 + [1, 0]
 
 
 def test_the_future_has_no_page(client, database):
@@ -205,15 +202,47 @@ def test_links_appear_once_something_is_done(client, database):
     assert f'href="/look-back/{today.year}"' in client.get(f"/calendar/{today.year}").text
 
 
-def test_averages_bridge_a_gap_but_not_the_days_to_come():
+def test_averages_bridge_a_gap_but_stop_after_the_last_value():
     values = {date(2025, 5, 1): 2, date(2025, 5, 3): 4}
-    averages = look_back.averages_of(values, MAY, reach=1)
+    averages = look_back.averages_of(values, MAY.days, reach=1)
     assert averages[:3] == [2, 3, 4]
     assert averages[3:] == [None] * 28
 
 
-def test_a_week_in_a_year_starts_with_its_first_day():
-    weeks = look_back.steps(YEAR)
+def test_a_year_has_a_point_for_each_week():
+    weeks = look_back.steps(YEAR.days)
     assert weeks[0][0] == date(2025, 1, 1)
     assert sum(len(week) for week in weeks) == 365
     assert weeks[1][0] - weeks[0][0] == timedelta(days=7)
+
+
+def test_too_little_is_not_called_strong_or_busiest(database):
+    today = date.today()
+    do(database, today, times=2)
+    database.add(HabitCheck(day=today, habit="Read"))
+    database.commit()
+    assert list(story(database, Period(today.year))) == ["opening", "done", "wall"]
+
+
+def test_a_finished_month_is_offered_for_a_week(database):
+    do(database, date(2025, 5, 20))
+    do(database, date(2025, 6, 1))
+    june = Period(2025, 6)
+    assert look_back.under_calendar(database, june, today=date(2025, 6, 7)) == MAY
+    assert look_back.under_calendar(database, june, today=date(2025, 6, 8)) == june
+    assert look_back.under_calendar(database, MAY, today=date(2025, 6, 7)) == MAY
+
+
+def test_last_year_has_no_cover_when_it_only_has_last_month(database, monkeypatch):
+    class NewYear(date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 1, 9)
+
+    monkeypatch.setattr(look_back, "date", NewYear)
+    do(database, date(2025, 12, 28))
+    do(database, date(2026, 1, 2))
+    titles = [period.title for period in look_back.covers(database)]
+    assert titles == ["January", "2026", "All time", "December"]
+    do(database, date(2025, 11, 28))
+    assert look_back.covers(database)[-1].title == "2025"

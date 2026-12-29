@@ -6,5 +6,5 @@
 <div class="wall">
   {% for square in squares %}{{ calendar_square(square) }}{% endfor %}
 </div>
-{{ look_back("%d/%d" % (year, month), squares) }}
+{{ look_back(story, month_names[month]) }}
 {% include "legend.html" %}

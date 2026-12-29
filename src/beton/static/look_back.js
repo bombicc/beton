@@ -79,11 +79,13 @@ if (canvas) {
   }
 
   // A large number or name with a line or two below it. Returns where they end.
-  function headline(words, lines, colour, { most = 460, top = 210, soft = colour } = {}) {
+  // While it counts, `now` is written in the size of the final number, so nothing jumps.
+  function headline(words, lines, colour, { now = words, most = 460, top = 210, soft = colour } = {}) {
     const size = Math.min(most, most * (WIDTH - 2 * EDGE) / widthOf(words, most));
     const base = top + size * .73;
-    write(words, EDGE - size * .03, base, size, colour, { room: WIDTH });
+    setFont(size);
     const below = base + Math.max(96, context.measureText(words).actualBoundingBoxDescent + 64);  // a comma or a "p" needs room
+    write(now, EDGE - size * .03, base, size, colour, { room: WIDTH });
     lines.forEach((line, row) => write(line, EDGE, below + row * 72, 60, soft, { style: [620, -.04] }));
     return below + (lines.length - 1) * 72 + 30;
   }
@@ -147,7 +149,7 @@ if (canvas) {
     days(screen, progress) {
       paint(COLOUR);
       sign(WHITE);
-      const top = headline(number(Math.round(screen.count * progress)), [`of ${screen.of} ${days(screen.of)} with something done`], WHITE, { most: 560 }) + 50;
+      const top = headline(number(screen.count), [`of ${screen.of} days with something done`], WHITE, { now: number(Math.round(screen.count * progress)), most: 560 }) + 50;
       const columns = columnsFor(screen.of, HEIGHT - top, 7);
       const rows = Math.ceil(screen.of / columns);
       const size = WIDTH / columns;
@@ -162,15 +164,15 @@ if (canvas) {
     done(screen, progress) {
       paint(WHITE);
       sign(INK);
-      const top = headline(number(Math.round(screen.count * progress)), [screen.count === 1 ? "thing done" : "things done"], INK) + 60;
+      const top = headline(number(screen.count), [screen.count === 1 ? "thing done" : "things done"], INK, { now: number(Math.round(screen.count * progress)) }) + 60;
       const most = Math.max(...screen.bars.map(({ value }) => value));
       const width = WIDTH / screen.bars.length;
       screen.bars.forEach(({ label, value }, place) => {
         const height = (HEIGHT - top - 40) * (value / most) * stagger(progress, place, screen.bars.length);
         const isBest = value === most;
         box(place * width, HEIGHT - height, width, height, isBest ? COLOUR : SHADES[place % 2 ? 1 : 2]);
-        if (height < 100 || isMonth) return;
-        write(label.length === 4 && Number(label) ? label : label.slice(0, 1), place * width + 14, HEIGHT - 34, 40, isBest ? WHITE : INK, { style: [640, -.03], room: width, silent: true });
+        if (height < 100 || width < 60) return;
+        write(Number(label) ? label : label.slice(0, 1), place * width + 14, HEIGHT - 34, 40, isBest ? WHITE : INK, { style: [640, -.03], room: width, silent: true });
         write(number(value), place * width + 14, HEIGHT - height + 46, 34, isBest ? WHITE : INK, { style: [640, -.04], room: width - 20, silent: true });
       });
     },
@@ -179,7 +181,7 @@ if (canvas) {
       paint(BLACK);
       sign(WHITE);
       const best = Math.max(...screen.values);
-      const top = headline(screen.name, ["is my best day of the week,", `with ${number(best)} things done on average`], WHITE, { most: 300, soft: "#a2a29f" }) + 60;
+      const top = headline(screen.name, ["is my busiest day of the week,", `with ${number(best)} things done on average`], WHITE, { most: 300, soft: "#a2a29f" }) + 60;
       const height = (HEIGHT - top) / 7;
       screen.values.forEach((value, place) => {
         const [y, isBest] = [top + place * height, value === best];
@@ -210,7 +212,7 @@ if (canvas) {
     streak(screen, progress) {
       paint(WHITE);
       sign(INK);
-      const top = headline(number(Math.max(1, Math.round(screen.count * progress))), ["days in a row", `${screen.first} to ${screen.last}`], COLOUR, { most: 560, soft: INK }) + 70;
+      const top = headline(number(screen.count), ["days in a row", `${screen.first} to ${screen.last}`], COLOUR, { now: number(Math.max(1, Math.round(screen.count * progress))), most: 560, soft: INK }) + 70;
       const columns = columnsFor(screen.count, HEIGHT - top, 3);
       const size = WIDTH / columns;
       const rows = Math.ceil(screen.count / columns);
@@ -219,7 +221,7 @@ if (canvas) {
         const row = Math.floor(place / columns);
         const column = row % 2 ? columns - 1 - (place % columns) : place % columns;
         const level = 1 + Math.floor(5 * place / screen.count);
-        box(column * size, top + row * height, size, height, SHADES[level]);
+        box(column * size, top + row * height, size - 4, height - 4, SHADES[level]);
       }
     },
 
@@ -243,7 +245,7 @@ if (canvas) {
     words(screen, progress) {
       paint(SHADES[1]);
       sign(INK);
-      const top = headline(number(Math.round(screen.count * progress)), [screen.days === 1 ? "words in my journal, on one day" : `words in my journal, on ${screen.days} days`], INK) + 80;
+      const top = headline(number(screen.count), [screen.days === 1 ? "words in my journal, on one day" : `words in my journal, on ${screen.days} days`], INK, { now: number(Math.round(screen.count * progress)) }) + 80;
       const step = (HEIGHT - 80 - top) / screen.lines.length;
       const most = Math.max(...screen.lines);
       screen.lines.forEach((count, line) => {  // like a written page: one line for each week or day
@@ -263,12 +265,10 @@ if (canvas) {
         const base = top + (place + 1) * height;
         const level = many === 1 ? 4 : [4, 3, 2, 1, 0][place];
         const seen = row.curve.map((value, step) => [step, value]).filter(([, value]) => value !== null);
-        const [lowest, highest] = [Math.min(...seen.map(([, value]) => value)), Math.max(...seen.map(([, value]) => value))];
         const [first, last] = [seen[0][0], seen.at(-1)[0]];
         const x = (step) => ((step - first) / (last - first || 1)) * WIDTH;
-        // The shape matters here, so it fills its band. The number next to its name says how high it is.
         const label = 96;  // the curve stays above its name
-        const y = (value) => base - (label + (height * .9 - label) * (value - lowest) / (highest - lowest || 1)) * progress;
+        const y = (value) => base - (label + (height * .95 - label) * (value - 1) / 4) * progress;  // from 1 to 5, for every rating
         for (const [from, to] of runs(seen)) {
           context.beginPath();
           context.moveTo(x(seen[from][0]), base + 1);
@@ -322,7 +322,7 @@ if (canvas) {
     jobs(screen, progress) {
       paint(DARK);
       sign(WHITE);
-      let top = headline(number(Math.round(screen.count * progress)), [screen.count === 1 ? "job application" : "job applications"], WHITE) + 66;
+      let top = headline(number(screen.count), [screen.count === 1 ? "job application" : "job applications"], WHITE, { now: number(Math.round(screen.count * progress)) }) + 66;
       const { count, replies, interviews, offers } = screen;
       const reached = [
         [offers, offers === 1 ? "offer" : "offers", WHITE],
@@ -375,7 +375,7 @@ if (canvas) {
       const base = HEIGHT - 72;
       write(title, 48, base, 250, WHITE, { room: 540 });
       write(number(screen.count), WIDTH - 48, base - 108, 100, WHITE, { right: true, room: 380 });
-      write(`${days(screen.count)} with something done`, WIDTH - 48, base - 56, 34, WHITE, { style: SMALL, right: true, room: 380 });
+      write(screen.count === 1 ? "thing done" : "things done", WIDTH - 48, base - 56, 34, WHITE, { style: SMALL, right: true, room: 380 });
       write("Made with Beton", WIDTH - 48, base, 30, "#a2a29f", { style: SMALL, right: true, room: 380, silent: true });
     },
   };
@@ -409,8 +409,8 @@ if (canvas) {
     find("#told").textContent = canvas.ariaLabel;
     find("#look-back").style.setProperty("--behind", behind);
     find("#look-back").style.setProperty("--on", [WHITE, SHADES[1]].includes(behind) ? INK : WHITE);
-    find("#earlier").disabled = shown === 0;
-    find("#later").disabled = shown === screens.length - 1;
+    find("#earlier").ariaDisabled = shown === 0;  // unlike disabled, this keeps the keyboard on the button
+    find("#later").ariaDisabled = shown === screens.length - 1;
     [...find("#progress").children].forEach((step, number) => step.classList.toggle("seen", number <= shown));
     if (isCalm.matches) return;
 
@@ -424,6 +424,17 @@ if (canvas) {
     frame = requestAnimationFrame(next);
   }
 
+  let saved;
+
+  function saySaved() {
+    const button = find("#save-picture");
+    button.style.minWidth = `${button.offsetWidth}px`;  // the other buttons stay where they are
+    button.textContent = "Saved";
+    find("#told").textContent = "Picture saved";
+    clearTimeout(saved);
+    saved = setTimeout(() => { button.textContent = "Save picture"; }, 1500);
+  }
+
   function savePicture() {
     cancelAnimationFrame(frame);
     draw(1);  // never half a screen
@@ -432,6 +443,7 @@ if (canvas) {
       link.href = URL.createObjectURL(picture);
       link.download = `${file}-${shown + 1}-${screens[shown].kind}.png`;
       link.click();
+      saySaved();
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     });
   }
@@ -440,6 +452,17 @@ if (canvas) {
     const { left, width } = canvas.getBoundingClientRect();
     show(shown + (clientX - left < width / 3 ? -1 : 1));
   });
+
+  // A swipe on a phone
+  let touched;
+  canvas.addEventListener("touchstart", ({ touches }) => { touched = touches.length === 1 ? touches[0].clientX : undefined; }, { passive: true });
+  canvas.addEventListener("touchend", (event) => {
+    const moved = event.changedTouches[0].clientX - (touched ?? NaN);
+    if (!(Math.abs(moved) > 40)) return;
+    event.preventDefault();  // it is not a tap as well
+    show(shown + (moved < 0 ? 1 : -1));
+  });
+
   find("#earlier").addEventListener("click", () => show(shown - 1));
   find("#later").addEventListener("click", () => show(shown + 1));
   find("#save-picture").addEventListener("click", savePicture);

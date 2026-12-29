@@ -55,7 +55,7 @@
 </header>
 {% endmacro %}
 
-{# The way to the story of a month or year, once something is done in it #}
-{% macro look_back(path, squares) %}
-{% if squares[0].day <= today() and squares | map(attribute="done") | sum %}<a class="quiet look-back" href="/look-back/{{ path }}">Look back</a>{% endif %}
+{# The way to a story. `shown` is the title of the calendar above it. #}
+{% macro look_back(story, shown) %}
+{% if story %}<a class="quiet look-back" href="{{ story.path }}">Look back{% if story.title != shown %} on {{ story.title }}{% endif %}</a>{% endif %}
 {% endmacro %}

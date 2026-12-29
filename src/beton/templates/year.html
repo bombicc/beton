@@ -10,5 +10,5 @@
     </button>
   {% endfor %}
 </div>
-{{ look_back(year, months | sum(start=[])) }}
+{{ look_back(story, year | string) }}
 {% include "legend.html" %}

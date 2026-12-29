@@ -22,7 +22,9 @@ from beton.insights import job_results, what_goes_together
 from beton.preferences import load_preferences
 from beton.tables import Goal, JournalPage, PlanItem, Resource, Task
 
-ENOUGH_DAYS = 7  # with something done, a rating or sleep, to say something about them
+ENOUGH_DAYS = 7  # with a rating or sleep, to say something about them
+ENOUGH_WEEKS = 2  # to compare weekdays
+FEWEST_DAYS = 3  # to count days, or to call a habit strong
 ENOUGH_WORDS = 50
 SHORTEST_STREAK = 3
 SMALLEST_FULL_DAY = 3  # things done
@@ -78,15 +80,30 @@ def covers(database: Session) -> list[Period]:
     began, today = first_day(database), date.today()
     if not began:
         return []
-    last_month = today.replace(day=1) - timedelta(days=1)
-    periods = [
-        Period(today.year, today.month),
-        Period(today.year),
-        Period(began=began),
-        Period(last_month.year, last_month.month),
-        Period(today.year - 1),
-    ]
-    return [period for period in periods if has_story(database, period)]
+    now = [Period(today.year, today.month), Period(today.year), Period(began=began)]
+    last_month, last_year = month_before(today), Period(today.year - 1)
+    before = [last_month]
+    if began < last_month.days[0]:  # or that year would tell the same as its last month
+        before.append(last_year)
+    return [period for period in now + before if has_story(database, period)]
+
+
+def month_before(day: date) -> Period:
+    last_day = day.replace(day=1) - timedelta(days=1)
+    return Period(last_day.year, last_day.month)
+
+
+def under_calendar(database: Session, period: Period, today: date | None = None) -> Period | None:
+    """The story to offer under a month or year of the calendar.
+
+    A month is ready to look back on when it is over, so for a week it takes the new month's place.
+    """
+    today = today or date.today()
+    if period == Period(today.year, today.month) and today.day <= 7:
+        finished = month_before(today)
+        if has_story(database, finished):
+            return finished
+    return period if has_story(database, period) else None
 
 
 def has_story(database: Session, period: Period) -> bool:
@@ -112,11 +129,11 @@ def tell_story(database: Session, period: Period) -> list[Screen]:
     ]
     if "habits" not in disabled:
         screens += [habits(database, days)]
-    screens += [words(database, days, period)]
+    screens += [words(database, days)]
     if "habits" not in disabled:
         screens += [
-            ratings(database, days, period),
-            sleep(database, days, period),
+            ratings(database, days),
+            sleep(database, days),
             together(database, days),
         ]
     if "jobs" not in disabled:
@@ -125,21 +142,24 @@ def tell_story(database: Session, period: Period) -> list[Screen]:
     return [screen for screen in screens if screen] + [wall(squares, period)]
 
 
-def days_with_something(squares: list[Square]) -> Screen:
+def days_with_something(squares: list[Square]) -> Screen | None:
+    if len(squares) < FEWEST_DAYS:
+        return None
     return {"kind": "days", "count": sum(1 for each in squares if each.done), "of": len(squares)}
 
 
 def things_done(squares: list[Square], period: Period) -> Screen:
     bars = [
         {"label": label, "value": sum(square.done for square in squares if square.day in days)}
-        for label, days in parts(period)
+        for label, days in parts([square.day for square in squares], period)
     ]
     return {"kind": "done", "count": sum(square.done for square in squares), "bars": bars}
 
 
 def best_weekday(squares: list[Square]) -> Screen | None:
     """The day of the week on which you do most, if one stands out."""
-    if sum(1 for square in squares if square.done) < ENOUGH_DAYS:
+    filled = sum(1 for square in squares if square.done)
+    if len(squares) < 7 * ENOUGH_WEEKS or filled < ENOUGH_DAYS:
         return None
     squares = squares[: len(squares) // 7 * 7]  # whole weeks, so every weekday counts equally often
     averages = [
@@ -189,10 +209,12 @@ def habits(database: Session, days: list[date]) -> Screen | None:
         rows.append({"name": habit, "days": [int(day in checked) for day in days]})
     rows = [row | {"count": sum(row["days"])} for row in rows if any(row["days"])]
     rows.sort(key=lambda row: row["count"], reverse=True)
-    return {"kind": "habits", "rows": rows[:MOST_ROWS]} if rows else None
+    if not rows or rows[0]["count"] < FEWEST_DAYS:
+        return None
+    return {"kind": "habits", "rows": rows[:MOST_ROWS]}
 
 
-def words(database: Session, days: list[date], period: Period) -> Screen | None:
+def words(database: Session, days: list[date]) -> Screen | None:
     """How much you wrote in your journal. Only the count, never the words."""
     pages = select(JournalPage).where(JournalPage.day.between(days[0], days[-1]))
     counts = {page.day: len(page.text.split()) for page in database.exec(pages)}
@@ -202,23 +224,23 @@ def words(database: Session, days: list[date], period: Period) -> Screen | None:
         "kind": "words",
         "count": sum(counts.values()),
         "days": sum(1 for count in counts.values() if count),
-        "lines": [sum(counts.get(day, 0) for day in days) for days in steps(period)],
+        "lines": [sum(counts.get(day, 0) for day in step) for step in steps(days)],
     }
 
 
-def ratings(database: Session, days: list[date], period: Period) -> Screen | None:
+def ratings(database: Session, days: list[date]) -> Screen | None:
     """How each of your ratings went up and down."""
     rows = []
     for rating in load_preferences().ratings:
         scores = only_in(scores_of(database, rating), days)
         if len(scores) >= ENOUGH_DAYS:
-            curve = averages_of(scores, period, reach=2)
+            curve = averages_of(scores, days, reach=2)
             average = round(mean(scores.values()), 1)
             rows.append({"name": rating, "average": average, "curve": curve})
     return {"kind": "ratings", "rows": rows[:MOST_ROWS]} if rows else None
 
 
-def sleep(database: Session, days: list[date], period: Period) -> Screen | None:
+def sleep(database: Session, days: list[date]) -> Screen | None:
     preferences = load_preferences()
     slept = only_in(hours_slept(database), days)
     if not preferences.sleep or len(slept) < ENOUGH_DAYS:
@@ -229,7 +251,7 @@ def sleep(database: Session, days: list[date], period: Period) -> Screen | None:
         "good": sum(1 for hours in slept.values() if hours >= preferences.good_sleep),
         "enough": preferences.good_sleep,
         "nights": len(slept),
-        "bars": averages_of(slept, period),
+        "bars": averages_of(slept, days),
     }
 
 
@@ -304,22 +326,26 @@ def fullest_month(squares: list[Square], period: Period) -> Screen | None:
 
 
 def wall(squares: list[Square], period: Period) -> Screen:
-    """The shade of every day. Days that are still to come, or before you began, have none."""
-    levels, days = {square.day: square.level for square in squares}, period.days
+    """The shade of every day since you began.
+
+    A month is always whole. Its days still to come, or before you began, have no shade.
+    """
+    levels = {square.day: square.level for square in squares}
+    days = period.days if period.month else list(levels)
     return {
         "kind": "wall",
-        "count": sum(1 for square in squares if square.done),
+        "count": sum(square.done for square in squares),
         "levels": [levels.get(day) for day in days],
         "weekday": days[0].weekday(),
     }
 
 
-def parts(period: Period) -> list[tuple[str, set[date]]]:
+def parts(days: list[date], period: Period) -> list[tuple[str, set[date]]]:
     """The days of a month, or the months of a year. All time can also have years."""
     if period.month:
-        return [(str(day.day), {day}) for day in period.days]
+        return [(str(day.day), {day}) for day in days]
     months, years = {}, {}
-    for day in period.days:
+    for day in days:
         months.setdefault((day.year, day.month), set()).add(day)
         years.setdefault(day.year, set()).add(day)
     if len(months) > MOST_MONTHS:
@@ -327,21 +353,20 @@ def parts(period: Period) -> list[tuple[str, set[date]]]:
     return [(month_name[month], days) for (_year, month), days in months.items()]
 
 
-def steps(period: Period) -> list[list[date]]:
+def steps(days: list[date]) -> list[list[date]]:
     """The days of a month, the weeks of a year, or as many pieces of all time."""
-    days = period.days
     size = ceil(len(days) / POINTS)
     return [days[start : start + size] for start in range(0, len(days), size)]
 
 
-def averages_of(values: dict[date, float], period: Period, reach: int = 0) -> list[float | None]:
+def averages_of(values: dict[date, float], days: list[date], reach: int = 0) -> list[float | None]:
     """The average of each step, together with the steps around it. None where there is nothing."""
-    groups = [[values[day] for day in days if day in values] for days in steps(period)]
+    groups = [[values[day] for day in step if day in values] for step in steps(days)]
     averages = []
     for number in range(len(groups)):
         around = groups[max(number - reach, 0) : number + reach + 1]
         near = [value for each in around for value in each]
-        # Days that are still to come stay empty, even close to today.
+        # After the last value there is nothing more to say.
         averages.append(round(mean(near), 2) if near and any(groups[number:]) else None)
     return averages
 

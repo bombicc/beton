@@ -20,6 +20,7 @@ from beton.calendar import (
 from beton.database import Database, find, is_unused, save_row
 from beton.files import get_attachments
 from beton.jobs import events_on
+from beton.look_back import Period, under_calendar
 from beton.preferences import change_preferences, is_first_start, load_preferences
 from beton.repeats import (
     came_back_on,
@@ -311,6 +312,7 @@ def get_year(database: Database, year: int) -> dict:
         "year": year,
         "months": [get_squares(database, days_in_month(year, number)) for number in range(1, 13)],
         "near": today_or_first(days_in_month(year, date.today().month)),
+        "story": under_calendar(database, Period(year)),
     }
 
 
@@ -322,6 +324,7 @@ def get_month(database: Database, year: int, month: int) -> dict:
         "month": month,
         "squares": get_squares(database, days),
         "near": today_or_first(days),
+        "story": under_calendar(database, Period(year, month)),
     }
 
 
