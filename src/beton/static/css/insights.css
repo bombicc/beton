@@ -18,13 +18,16 @@ main { --planned: color-mix(in oklab, var(--ink) 16%, var(--paper)); }
 .bars .track { width: 100%; height: .75rem; }
 .bars strong { font-weight: 580; font-variant-numeric: tabular-nums; text-align: right; }
 
-table { width: 100%; border-spacing: 0 2px; table-layout: fixed; }
+.wide { overflow-x: auto; }
+table { width: 100%; min-width: calc(7rem * (var(--columns) + 1)); border-spacing: 0 2px; table-layout: fixed; }
 th { padding-right: 1rem; font-weight: 450; text-align: left; overflow-wrap: anywhere; }
+th:first-child { position: sticky; left: 0; background: var(--paper); }  /* with many ratings, the table scrolls sideways */
 tr:first-child th { padding-bottom: .3rem; color: var(--soft); font-size: .875rem; }
 td { padding: .6rem .9rem; border-left: 2px solid var(--paper); background: var(--fill, var(--paper)); color: var(--text, var(--ink)); font-variant-numeric: tabular-nums; }
 td strong { margin-right: .6rem; font-size: 1.125rem; font-weight: 640; }
+td :is(strong, small) { display: inline-block; }
 td small { font-size: .875rem; }
-.worse { box-shadow: inset 0 0 0 2px var(--ink); }
+.lower { box-shadow: inset 0 0 0 2px var(--ink); }
 td:not([class]) { box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); }
 
 /* Over time: small graphs to choose from, and the chosen one large below them */
@@ -59,14 +62,15 @@ polyline { fill: none; stroke: var(--colour); stroke-width: 2px; vector-effect: 
 .dates small { color: var(--soft); font-size: .8125rem; }
 
 @media (max-width: 66em) {
+  td { padding-inline: .7rem; }
   .columns:has(li:nth-child(8)) li:not(:nth-child(3n)) small { visibility: hidden; }  /* too many dates */
 }
 @media (max-width: 44em) {
+  table { min-width: calc(5.5rem * (var(--columns) + 1)); }
   .bars li { grid-template-columns: 9rem 1fr 3rem; }
   .cards { display: flex; overflow-x: auto; }
   .cards label { flex: none; width: 8.5rem; }
   #graph p { width: 100%; }
   .bars-by-day span { bottom: auto; top: -4.6rem; }
-  td { padding-inline: .7rem; }
   td :is(strong, small) { display: block; }
 }

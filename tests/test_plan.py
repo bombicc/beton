@@ -81,7 +81,7 @@ def test_the_review_offers_what_is_unfinished_today(client):
 def test_saves_that_overlap_do_not_fail(client):
     with ThreadPoolExecutor() as pool:
         saves = pool.map(
-            lambda mood: client.put(f"/day/{TODAY}/ratings", data={"mood": mood}), [1, 2, 3, 4] * 5
+            lambda hours: client.put(f"/day/{TODAY}/sleep", data={"hours": hours}), [6, 7, 8, 9] * 5
         )
     assert {save.status_code for save in saves} == {204}
 

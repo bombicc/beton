@@ -1,4 +1,4 @@
-{# A list of short texts from the preferences. `name` is "habits" or "questions". #}
+{# A list of short texts from the preferences. `name` is "habits", "ratings" or "questions". #}
 {% set kind = name | trim("s") %}
 <div id="{{ name }}" hx-target="this" hx-swap="outerHTML" hx-sync="closest main:queue all">
   <form hx-put="/settings/{{ name }}" hx-trigger="change, submit, moved" hx-swap="none">

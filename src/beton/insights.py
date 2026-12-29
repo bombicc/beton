@@ -9,9 +9,10 @@ from statistics import mean, median
 
 from sqlmodel import Session, func, select
 
+from beton.habits import days_checked, done_or_not, hours_slept, scores_of
 from beton.jobs import is_later
 from beton.preferences import load_preferences
-from beton.tables import Application, DayRating, HabitCheck, PlanItem, StageChange
+from beton.tables import Application, PlanItem, StageChange
 
 WEEKS = 12
 ENOUGH_DAYS = 10  # fewer than this on either side says nothing
@@ -45,8 +46,8 @@ class Difference:
 
     @property
     def shade(self) -> str:
-        """Darker for a bigger change. What goes with worse days has no colour."""
-        return "worse" if self.change < 0 else f"level-{min(ceil(self.change * 3), 5)}"
+        """Darker for a bigger change. Lower numbers have no colour."""
+        return "lower" if self.change < 0 else f"level-{min(ceil(self.change * 3), 5)}"
 
 
 def make_bars(values: dict[str, float], longest: float | None = None) -> list[Bar]:
@@ -130,42 +131,30 @@ def job_results(database: Session) -> tuple[list[Bar], int | None]:
     return (bars if applied else []), (round(median(waits)) if waits else None)
 
 
-def what_goes_with_mood(database: Session) -> dict[str, dict[str, Difference]]:
-    """How mood and energy differ on days with good sleep and with each habit, over 90 days.
+def what_goes_together(database: Session) -> dict[str, dict[str, Difference]]:
+    """How your ratings differ on days with good sleep and with each habit, over 90 days.
 
     What makes no clear difference is left out, and the biggest difference comes first.
     """
-    start = date.today() - timedelta(days=90)
-    ratings = database.exec(select(DayRating).where(DayRating.day >= start)).all()
-    checks = database.exec(
-        select(HabitCheck.day, HabitCheck.habit).where(HabitCheck.day >= start)
-    ).all()
-
-    preferences = load_preferences()
+    preferences, start = load_preferences(), date.today() - timedelta(days=90)
     enough, groups = preferences.good_sleep, {}
     if preferences.sleep:
-        groups[f"{enough} hours of sleep or more"] = {
-            rating.day: rating.sleep >= enough for rating in ratings if rating.sleep is not None
-        }
+        slept = hours_slept(database)
+        groups[f"{enough} hours of sleep or more"] = {day: slept[day] >= enough for day in slept}
     for habit in preferences.habits:
-        done_on = {day for day, name in checks if name == habit}
-        groups[habit] = {
-            rating.day: rating.day in done_on
-            for rating in ratings
-            if done_on and rating.day >= min(done_on)  # days before the habit began don't count
-        }
+        groups[habit] = done_or_not(days_checked(database, habit))
 
     comparisons = {}
-    for name in [name for name in preferences.ratings if name != "sleep"]:
-        scores = {rating.day: getattr(rating, name) for rating in ratings if getattr(rating, name)}
+    for rating in preferences.ratings:
+        scores = {day: score for day, score in scores_of(database, rating).items() if day >= start}
         for group, days in groups.items():
-            with_it = [score for day, score in scores.items() if days.get(day) is True]
-            without = [score for day, score in scores.items() if days.get(day) is False]
+            with_it = [score for day, score in scores.items() if days.get(day) == 1]
+            without = [score for day, score in scores.items() if days.get(day) == 0]
             if min(len(with_it), len(without)) < ENOUGH_DAYS:
                 continue
             if abs(mean(with_it) - mean(without)) >= CLEAR_DIFFERENCE:
                 averages = [round(float(mean(scores)), 1) for scores in (with_it, without)]
-                comparisons.setdefault(group, {})[name.capitalize()] = Difference(*averages)
+                comparisons.setdefault(group, {})[rating] = Difference(*averages)
 
     def biggest(group: str) -> float:
         return max(abs(difference.change) for difference in comparisons[group].values())

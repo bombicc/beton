@@ -2,8 +2,9 @@ from datetime import date, timedelta
 
 import pytest
 
+from beton.habits import done_or_not
 from beton.preferences import change_preferences
-from beton.trends import HABIT, RATING, Trend, done_or_not
+from beton.trends import HABIT, RATING, Trend
 
 TODAY = date.today()
 
@@ -24,16 +25,18 @@ def names(client, span="month"):
 
 def test_everything_you_use_has_its_own_graph(client):
     habits = ["Read", "Call mum & dad", "Zazen", "No sugar", "Piano"]
-    change_preferences(habits=habits, energy=False)
+    change_preferences(habits=habits, ratings=["Mood"])
     for habit in habits[:4]:
         tick(client, habit, 0, 1)
-    client.put(f"/day/{TODAY}/ratings", data={"mood": 4, "sleep": 7.5})
+    client.put(f"/day/{TODAY}/rating", data={"rating": "Mood", "score": 4})
+    client.put(f"/day/{TODAY}/sleep", data={"hours": 7.5})
     assert names(client) == ["Mood", "Slept", "Read", "Call mum &amp; dad", "Zazen", "No sugar"]
 
 
 def test_the_one_you_pick_is_shown_large(client):
     tick(client, "Read", 0)
-    client.put(f"/day/{TODAY}/ratings", data={"mood": 4, "sleep": 7.5})
+    client.put(f"/day/{TODAY}/rating", data={"rating": "Mood", "score": 4})
+    client.put(f"/day/{TODAY}/sleep", data={"hours": 7.5})
     large = {
         "": "<h3>Mood</h3>",
         "sleep": "7.5 hours on average",
@@ -45,7 +48,7 @@ def test_the_one_you_pick_is_shown_large(client):
 
 
 def test_a_longer_span_shows_older_days(client):
-    client.put(f"/day/{days_ago(60)}/ratings", data={"mood": 2})
+    client.put(f"/day/{days_ago(60)}/rating", data={"rating": "Mood", "score": 2})
     assert names(client) == []
     assert f"/day/{days_ago(60)}" in client.get("/insights/trends/quarter").text
     assert names(client, "year") == ["Mood"]

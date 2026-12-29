@@ -21,6 +21,7 @@ from beton.preferences import (
     settings_file,
 )
 from beton.tables import Attachment
+from beton.upgrade import upgrade_export
 
 SAFETY_COPIES_KEPT = 5
 LONGEST_TEXT = 200_000_000  # bytes, more than a lifetime of writing
@@ -93,6 +94,7 @@ def read_rows(text: bytes) -> Rows:
     tables = json.loads(text)
     if "journalpage" not in tables:
         raise ValueError("not a journal")
+    upgrade_export(tables)
     models = {model.__tablename__: model for model in SQLModel.__subclasses__()}
     for name, rows in tables.items():
         if name not in models or any(row.keys() - models[name].model_fields for row in rows):

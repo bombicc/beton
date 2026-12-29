@@ -14,11 +14,11 @@ It all lives on your own computer. No account, no cloud, nobody reading over you
 | **Your week**. Drag today's problems to Thursday | **Jobs**, from Saved to, hopefully, Offer |
 | ![Seven days with their plans and interviews](docs/week.png) | ![Job applications in columns from Saved to Offer](docs/jobs.png) |
 | **Insights** into what you really finish | **Habits**, and how you felt |
-| ![Charts of finished plans, best weekdays and what goes with a good day](docs/insights.png) | ![Thirty days of habits and moods as strips of colour](docs/habits.png) |
+| ![Charts of finished plans, best weekdays and what goes together](docs/insights.png) | ![Thirty days of habits and moods as strips of colour](docs/habits.png) |
 | **Photos**, month by month | **A start screen** for a calm morning |
 | ![Pictures sorted by month](docs/photos.png) | ![A large clock over the blurred calendar](docs/start.png) |
 
-Also inside: tasks, notes, courses, an evening review, and a search that jumps to the exact word. Switch off what you don't need, and make the rest yours: any colour you like, bigger text, your own habits, questions and order.
+Also inside: tasks, goals, notes, courses, an evening review, and a search that jumps to the exact word. Switch off what you don't need, and make the rest yours: any colour you like, bigger text, your own habits, ratings, questions and order.
 
 ## Get it
 

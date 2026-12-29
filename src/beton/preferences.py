@@ -9,6 +9,8 @@ from typing import Literal
 from platformdirs import user_data_path
 from pydantic import BaseModel, Field, ValidationError
 
+from beton.upgrade import upgrade_settings
+
 
 class Choices(BaseModel):
     """Everything on the settings screen that is one switch or one choice."""
@@ -20,8 +22,6 @@ class Choices(BaseModel):
     clock: Literal["24", "12"] = "24"
     examples: bool = False
 
-    mood: bool = True
-    energy: bool = True
     sleep: bool = True
     good_sleep: int = Field(7, ge=1, le=24)  # hours
     full_day: int = Field(5, ge=1, le=99)  # finished things that make a day darkest
@@ -40,11 +40,8 @@ class Preferences(Choices):
     disabled_modules: set[str] = set()
     order: list[str] = []  # of the modules in the menu
     habits: list[str] = ["Read", "Exercise"]
+    ratings: list[str] = ["Mood", "Energy"]
     questions: list[str] = ["What went well?", "What was hard?", "What did you learn?"]
-
-    @property
-    def ratings(self) -> list[str]:
-        return [name for name in ("mood", "energy", "sleep") if getattr(self, name)]
 
 
 changing = Lock()
@@ -73,14 +70,12 @@ def load_preferences() -> Preferences:
 def read_preferences(text: bytes) -> Preferences:
     """Read saved settings, with the default for any that are not valid."""
     try:
-        values = json.loads(text)
+        values = upgrade_settings(dict(json.loads(text)))
         return Preferences.model_validate(values)
     except ValidationError as error:
-        if not isinstance(values, dict):
-            return Preferences()
         wrong = {problem["loc"][0] for problem in error.errors()}
         return Preferences(**{key: value for key, value in values.items() if key not in wrong})
-    except ValueError:  # not even JSON
+    except (TypeError, ValueError):  # not settings at all
         return Preferences()
 
 

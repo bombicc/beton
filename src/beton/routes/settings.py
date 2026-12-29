@@ -9,13 +9,15 @@ from fastapi import Path as PathParameter
 
 from beton.database import Database
 from beton.export import get_safety_copies
-from beton.habits import rename_habit
+from beton.habits import rename
 from beton.preferences import Choices, change_preferences, data_dir, load_preferences
+from beton.tables import HabitCheck, Score
 from beton.templating import render
 
 router = APIRouter(prefix="/settings")
 
-ListName = Literal["habits", "questions"]
+ListName = Literal["habits", "ratings", "questions"]
+RENAMED = {"habits": HabitCheck.habit, "ratings": Score.rating}  # where their days are
 ARROW = Path(__file__).parent.parent / "static" / "cursors" / "cobalt.svg"
 
 
@@ -40,7 +42,7 @@ def change_choices(choices: Annotated[Choices, Form()]):
 
 @router.post("/defaults")
 def restore_defaults():
-    """The choices go back to how Beton started. Modules, habits and questions stay."""
+    """The choices go back to how Beton started. Modules and lists stay."""
     change_preferences(**Choices().model_dump())
     return Response(headers={"HX-Refresh": "true"})
 
@@ -69,13 +71,13 @@ def change_entries(
     name: ListName,
     entry: Annotated[list[str], Form(default_factory=list)],
 ):
-    """Save the whole list. If one habit has another text, it was renamed."""
-    before, after = load_preferences().habits, [text.strip() for text in entry]
+    """Save the whole list. If one habit or rating has another text, it was renamed."""
+    before, after = getattr(load_preferences(), name), [text.strip() for text in entry]
     changed = [pair for pair in zip(before, after, strict=False) if pair[0] != pair[1]]
-    if name == "habits" and len(before) == len(after) and len(changed) == 1:
+    if name in RENAMED and len(before) == len(after) and len(changed) == 1:
         [(old, new)] = changed
         if new and new not in before:
-            rename_habit(database, old, new)
+            rename(database, RENAMED[name], old, new)
     return save_entries(request, name, entry)
 
 

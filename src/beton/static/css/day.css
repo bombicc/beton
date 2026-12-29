@@ -27,15 +27,17 @@
 .habit:not(.done):hover { background-color: var(--level-1); }
 .habit.done { background-size: 100% 100%; color: #fff; }
 
-.ratings { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: -.75rem; color: var(--soft); }
-.ratings div { display: flex; align-items: center; gap: 4px; }
-.ratings span { width: 3.75rem; }
-.ratings div label { position: relative; width: 1.6rem; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; transition: background var(--quick); }
-.ratings div label:hover { background: var(--level-1); }
-.ratings div label:has(:checked) { background: var(--colour); color: #fff; }
-.ratings div label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ratings { display: grid; grid-template-columns: fit-content(50%) repeat(5, 1.6rem); gap: .6rem 4px; margin-top: -.75rem; color: var(--soft); }
+.ratings form { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.ratings form > :is(div, label) { display: contents; }
+.ratings span { padding-right: .75rem; overflow-wrap: anywhere; }
+.ratings label:has([type="radio"]) { position: relative; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; transition: background var(--quick); }
+.ratings label:has([type="radio"]):hover { background: var(--level-1); }
+.ratings label:has(:checked) { background: var(--colour); color: #fff; }
+.ratings label:has([type="radio"]:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .ratings [type="radio"] { position: absolute; appearance: none; }
-.sleep input { width: 2.25rem; border-bottom: 1px solid var(--line); outline: 0; color: var(--ink); text-align: center; appearance: textfield; }
+.sleep input { grid-column: 2 / 4; border-bottom: 1px solid var(--line); outline: 0; color: var(--ink); text-align: center; appearance: textfield; }
+.sleep small { grid-column: 4 / -1; padding-left: .3rem; font-size: inherit; }
 .sleep input::-webkit-inner-spin-button { appearance: none; }
 .sleep input:focus { border-color: var(--colour); }
 
@@ -45,12 +47,9 @@
   #plan .change select { flex: 1 0 48%; }
   .habits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .habit { padding: .85rem .75rem; }
-  .ratings { display: grid; gap: .75rem; margin-top: -.5rem; }
-  .ratings span { width: auto; }
-  .ratings div { display: grid; grid-template-columns: 4rem repeat(5, minmax(0, 1fr)); }
-  .ratings div label { width: auto; padding: .7rem 0; }
-  .sleep { display: flex; align-items: center; }
-  .sleep input { width: 4rem; margin: 0 .5rem 0 1.6rem; padding: .6rem 0; }
+  .ratings { grid-template-columns: fit-content(40%) repeat(5, minmax(0, 1fr)); row-gap: .75rem; margin-top: -.5rem; }
+  .ratings label:has([type="radio"]) { padding: .7rem 0; }
+  .sleep input { padding: .6rem 0; }
 }
 @media (hover: none) {
   .habit:not(.done):hover { background-color: var(--level-0); }

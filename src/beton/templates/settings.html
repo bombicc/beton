@@ -12,6 +12,7 @@
     <a href="#look">Look</a>
     <a href="#your-day">Your day</a>
     <a href="#your-habits" class="with-habits">Habits</a>
+    <a href="#your-ratings" class="with-habits">Ratings</a>
     <a href="#review">Evening review</a>
     <a href="#start-screen">Start screen</a>
     <a href="#data">Your data</a>
@@ -39,8 +40,6 @@
     </header>
     {% call options() %}
       <div class="with-habits">
-        {{ switch("mood", "Mood", "A number from 1 to 5.") }}
-        {{ switch("energy", "Energy", "A number from 1 to 5.") }}
         {{ switch("sleep", "Slept", "For how many hours.") }}
         {{ choice("good_sleep", "Enough sleep, in hours", [(6, "6"), (7, "7"), (8, "8"), (9, "9")], "Insights compares your days with this.") }}
       </div>
@@ -56,6 +55,14 @@
     {% with name = "habits" %}{% include "entries.html" %}{% endwith %}
   </section>
 
+  <section id="your-ratings" class="with-habits">
+    <header>
+      <h2>Ratings</h2>
+      <p>A number from 1 to 5 for each day, for anything you like, such as stress or focus. They appear below your habits, and you rename them the same way. Click a chosen number again to clear it.</p>
+    </header>
+    {% with name = "ratings" %}{% include "entries.html" %}{% endwith %}
+  </section>
+
   <section id="review">
     <header>
       <h2>Evening review</h2>
@@ -64,7 +71,7 @@
     <div>
       {% call options() %}
         {{ switch("review_plan", "What did you do?", "Tick off your plan and add what else you did.") }}
-        <div class="with-habits">{{ switch("review_habits", "How was it?", "Habits, mood, energy and sleep.") }}</div>
+        <div class="with-habits">{{ switch("review_habits", "How was it?", "Habits, ratings and sleep.") }}</div>
         {{ switch("review_questions", "Look back", "Your answers to the questions below.") }}
         {{ switch("review_tomorrow", "What's next?", "Plan the next day.") }}
       {% endcall %}
@@ -121,6 +128,6 @@
     </div>
   </section>
 
-  <button class="quiet" hx-post="/settings/defaults" hx-confirm="Go back to the defaults? This changes the look, the ratings, the steps of the review and the start screen. Your modules, habits, questions and everything you wrote stay.">Back to the defaults</button>
+  <button class="quiet" hx-post="/settings/defaults" hx-confirm="Go back to the defaults? This changes the look, your day, the steps of the review and the start screen. Your modules, habits, ratings, questions and everything you wrote stay.">Back to the defaults</button>
 </main>
 {% endblock %}

@@ -30,7 +30,7 @@ def show_insights(request: Request, database: Database):
         weekdays=insights.by_weekday(plans),
         jobs=jobs,
         reply_days=reply_days,
-        comparisons=insights.what_goes_with_mood(database),
+        comparisons=insights.what_goes_together(database),
         **trends_of(database, "month"),
     )
 

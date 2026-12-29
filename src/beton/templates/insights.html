@@ -50,9 +50,9 @@
 
   {% if comparisons and "habits" not in preferences.disabled_modules %}
     <section>
-      <header><h2>What goes with a good day</h2><p>Average rating out of 5 over the last 90 days, next to the days without. It shows what happened together, not what caused it. Habits without a clear difference are left out.</p></header>
-      {% set ratings = preferences.ratings | reject("eq", "sleep") | map("capitalize") | list %}
-      <table>
+      <header><h2>What goes together</h2><p>Average rating over the last 90 days, next to the days without. In colour it is higher, in an outline lower. It shows what happened together, not what caused it. Habits without a clear difference are left out.</p></header>
+      {% set ratings = preferences.ratings %}
+      <div class="wide" role="region" aria-label="What goes together" tabindex="0"><table style="--columns: {{ ratings | length }}">
         <tr><th scope="col">On days with</th>{% for rating in ratings %}<th scope="col">{{ rating }}</th>{% endfor %}</tr>
         {% for name, differences in comparisons.items() %}
           <tr>
@@ -64,7 +64,7 @@
             {% endfor %}
           </tr>
         {% endfor %}
-      </table>
+      </table></div>
     </section>
   {% endif %}
 

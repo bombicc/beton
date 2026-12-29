@@ -1,13 +1,18 @@
-{% if preferences.ratings %}
-<form class="ratings" hx-put="/day/{{ day }}/ratings" hx-trigger="change, submit" hx-swap="none" hx-sync="this:replace">
-  {% for name in preferences.ratings if name != "sleep" %}
-    <div role="radiogroup" aria-label="{{ name | capitalize }}">
-      <span>{{ name | capitalize }}</span>
-      {% for number in range(1, 6) %}<label><input type="radio" name="{{ name }}" value="{{ number }}" {{ "checked" if number == rating[name] }}>{{ number }}</label>{% endfor %}
-    </div>
+{% if preferences.ratings or preferences.sleep %}
+<div class="ratings" hx-swap="none">
+  {% for rating in preferences.ratings %}
+    <form hx-put="/day/{{ day }}/rating" hx-trigger="change, submit" hx-sync="this:replace">
+      <input type="hidden" name="rating" value="{{ rating }}">
+      <div role="radiogroup" aria-label="{{ rating }}">
+        <span>{{ rating }}</span>
+        {% for number in range(1, 6) %}<label><input type="radio" name="score" value="{{ number }}" {{ "checked" if number == scores[rating] }}>{{ number }}</label>{% endfor %}
+      </div>
+    </form>
   {% endfor %}
   {% if preferences.sleep %}
-    <label class="sleep">Slept <input type="number" name="sleep" min="0" max="24" step="any" value="{{ '%g' % rating.sleep if rating.sleep is not none }}" placeholder="0"> hours</label>
+    <form class="sleep" hx-put="/day/{{ day }}/sleep" hx-trigger="change, submit" hx-sync="this:replace">
+      <label><span>Slept</span> <input type="number" name="hours" min="0" max="24" step="any" value="{{ '%g' % slept if slept is not none }}" placeholder="0"><small>hours</small></label>
+    </form>
   {% endif %}
-</form>
+</div>
 {% endif %}
