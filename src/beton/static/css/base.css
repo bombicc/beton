@@ -37,7 +37,7 @@ h1, #calendar h2 {
   margin: 0 0 -.2em -.04em;
   padding: .02em .06em .2em .04em;
   overflow: clip;
-  font-size: clamp(3rem, 5vw, 4.5rem);
+  font-size: min(clamp(3rem, 5vw, 4.5rem), max(2.25rem, 12dvh));
   font-weight: 680;
   line-height: .85;
   letter-spacing: -.055em;
@@ -45,11 +45,11 @@ h1, #calendar h2 {
 }
 h2, h3 { font-size: .9375rem; font-weight: 640; }
 
-/* Menu: the page you are on is its title */
-#menu { position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: var(--gap); background: var(--panel); }
-#menu a { padding: .1rem 0; color: #a2a29f; font-size: 1.75rem; font-weight: 620; line-height: 1.12; letter-spacing: -.045em; text-decoration: none; transition: color var(--quick); }
+/* Menu: the page you are on is its title. In a short window its words shrink, and then it scrolls. */
+#menu { position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: var(--gap); overflow: hidden auto; background: var(--panel); }
+#menu a { padding: .1rem 0; color: #a2a29f; font-size: clamp(1.125rem, 5.4dvh, 1.75rem); font-weight: 620; line-height: 1.12; letter-spacing: -.045em; text-decoration: none; transition: color var(--quick); }
 #menu a:is(:hover, [aria-current]) { color: #fff; }
-#menu a[aria-current] { margin-left: -.04em; padding: 0 0 .1em; font-size: calc((var(--menu) - 2 * var(--gap)) / 3.5); font-weight: 680; line-height: .95; letter-spacing: -.065em; }
+#menu a[aria-current] { margin-left: -.04em; padding: 0 0 .1em; font-size: min((var(--menu) - 2 * var(--gap)) / 3.5, max(3rem, 14dvh)); font-weight: 680; line-height: .95; letter-spacing: -.065em; }
 .switches { display: flex; justify-content: space-between; gap: 1.25rem; margin: auto 0 .6rem; font-weight: 580; }
 #sleep { color: #a2a29f; transition: color var(--quick); }
 #sleep:hover { color: #fff; }
@@ -170,7 +170,7 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
   body { display: block; }
   .page { padding: var(--gap) var(--gap) 5rem; }
 
-  #menu { z-index: 5; flex-direction: row; align-items: center; gap: 1.25rem; height: auto; padding: .35rem var(--gap); }
+  #menu { z-index: 5; flex-direction: row; align-items: center; gap: 1.25rem; height: auto; padding: .35rem var(--gap); overflow: visible; }
   #menu a, #menu a[aria-current], #more { margin: 0; padding: .5rem 0; font-size: 1.25rem; font-weight: 620; line-height: 1.2; letter-spacing: -.04em; }
   #more { display: block; order: 2; color: #a2a29f; }
   #add-anything { display: block; order: 1; margin: 0 0 0 auto; padding: .5rem 1.1rem; }

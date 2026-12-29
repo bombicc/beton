@@ -1,7 +1,7 @@
 /* Evening review: the steps take the place of the menu, and the one you are at is the title. */
 
 #menu { display: none; }
-#steps { view-transition-name: menu; position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: var(--gap); background: var(--panel); color: #a2a29f; }
+#steps { view-transition-name: menu; position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: var(--gap); overflow: hidden auto; background: var(--panel); color: #a2a29f; }
 #steps p { display: none; }  /* only where the other steps are not shown */
 #steps a { padding: .1rem 0; font-size: 1.75rem; font-weight: 620; line-height: 1.12; letter-spacing: -.045em; text-decoration: none; transition: color var(--quick); }
 #steps a:is(:hover, [aria-current]) { color: #fff; }

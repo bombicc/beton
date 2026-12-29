@@ -403,6 +403,9 @@ if (calendar) {
     if (detail.target.id === "day" && detail.requestConfig.elt !== detail.target) find("#day h1").scrollIntoView({ block: "nearest" });
   });
 
+  // In a short window the calendar scrolls, so start at the open day.
+  if (calendar.scrollHeight > calendar.clientHeight) calendar.querySelector(".open")?.scrollIntoView({ block: "nearest" });
+
   // "Week" and "Month" go to the open day, if the calendar shows it.
   document.addEventListener("htmx:configRequest", ({ detail }) => {
     const isInYear = find(".year") && find("#calendar h2").textContent === openDay().slice(0, 4);
