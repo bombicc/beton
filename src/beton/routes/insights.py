@@ -6,7 +6,7 @@ from fastapi import APIRouter, Request
 
 from beton import insights
 from beton.database import Database, is_unused
-from beton.look_back import covers
+from beton.look_back import covers, days_to_go
 from beton.tables import PlanItem
 from beton.templating import render
 from beton.trends import get_trends, some_dates
@@ -33,6 +33,7 @@ def show_insights(request: Request, database: Database):
         reply_days=reply_days,
         comparisons=insights.what_goes_together(database),
         covers=covers(database),
+        days_to_go=days_to_go(database),
         **trends_of(database, "month"),
     )
 

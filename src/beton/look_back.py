@@ -22,6 +22,7 @@ from beton.insights import job_results, what_goes_together
 from beton.preferences import load_preferences
 from beton.tables import Goal, JournalPage, PlanItem, Resource, Task
 
+DAYS_TO_START = 7  # with something done, before Look back is offered
 ENOUGH_DAYS = 7  # with a rating or sleep, to say something about them
 ENOUGH_WEEKS = 2  # to compare weekdays
 FEWEST_DAYS = 3  # to count days, or to call a habit strong
@@ -75,11 +76,18 @@ def first_day(database: Session) -> date | None:
     return database.exec(done).one()
 
 
+def days_to_go(database: Session) -> int:
+    """How many more days with something done it takes before Look back is offered."""
+    days = select(func.count(PlanItem.day.distinct()))
+    done = database.exec(days.where(PlanItem.done, PlanItem.day <= date.today())).one()
+    return max(DAYS_TO_START - done, 0)
+
+
 def covers(database: Session) -> list[Period]:
     """This month, this year and all time, then the month and the year before."""
-    began, today = first_day(database), date.today()
-    if not began:
+    if days_to_go(database):
         return []
+    began, today = first_day(database), date.today()
     now = [Period(today.year, today.month), Period(today.year), Period(began=began)]
     last_month, last_year = month_before(today), Period(today.year - 1)
     before = [last_month]
@@ -98,6 +106,8 @@ def under_calendar(database: Session, period: Period, today: date | None = None)
 
     A month is ready to look back on when it is over, so for a week it takes the new month's place.
     """
+    if days_to_go(database):
+        return None
     today = today or date.today()
     if period == Period(today.year, today.month) and today.day <= 7:
         finished = month_before(today)

@@ -14,18 +14,6 @@
 <main class="page">
   {% include "summary.html" %}
 
-  {% if covers %}
-    <section>
-      <header><h2>Look back</h2><p>Your month, your year and all time as a story, with pictures to keep or share.</p></header>
-      <div class="covers">
-        {% for period in covers %}
-          {% set words = [period.title[:2], period.title[2:]] if period.kind == "year" else ["All", "time"] if period.kind == "all" else [period.title] * 6 %}
-          <a class="{{ period.kind }}" href="{{ period.path }}" aria-label="Look back on {{ period.title }}" style="--letters: {{ words | map("length") | max }}">{% for word in words %}<b>{{ word }}</b>{% endfor %}</a>
-        {% endfor %}
-      </div>
-    </section>
-  {% endif %}
-
   {% if has_finished %}
     <section>
       <header><h2>Done each week</h2><p><i class="key done"></i>Done <i class="key"></i>Planned</p></header>
@@ -45,7 +33,7 @@
     <section>
       <header><h2>Charts</h2></header>
       <div>
-        <p class="empty">They appear here once you tick things off in your plan. So does Look back, the story of your month, your year and all time.</p>
+        <p class="empty">They appear here once you tick things off in your plan.</p>
         {% if preferences.examples and plan_is_unused %}
           <div class="example" inert>{{ weekly([{"label": "Week 1", "done": 4, "planned": 9}, {"label": "Week 2", "done": 7, "planned": 9}, {"label": "Week 3", "done": 6, "planned": 10}, {"label": "Week 4", "done": 9, "planned": 11}, {"done": 12, "planned": 13}]) }}</div>
         {% endif %}
@@ -86,5 +74,19 @@
       {% include "trends.html" %}
     </section>
   {% endif %}
+
+  <section>
+    <header><h2>Look back</h2><p>Your month, your year and all time as a story, with pictures to keep or share.</p></header>
+    {% if days_to_go %}
+      <p class="empty">It starts after 7 days with something done in your plan. {{ days_to_go }} to go.</p>
+    {% else %}
+      <div class="covers">
+        {% for period in covers %}
+          {% set words = [period.title[:2], period.title[2:]] if period.kind == "year" else ["All", "time"] if period.kind == "all" else [period.title] * 6 %}
+          <a class="{{ period.kind }}" href="{{ period.path }}" aria-label="Look back on {{ period.title }}" style="--letters: {{ words | map("length") | max }}">{% for word in words %}<b>{{ word }}</b>{% endfor %}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
 </main>
 {% endblock %}

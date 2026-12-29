@@ -34,6 +34,11 @@ def do(database, day, times=1, done=True):
     database.commit()
 
 
+def do_on_days(database, first, count):
+    for number in range(count):
+        do(database, first + timedelta(days=number))
+
+
 def story(database, period):
     return {screen["kind"]: screen for screen in tell_story(database, period)}
 
@@ -173,6 +178,7 @@ def test_jobs_show_how_far_they_got(database):
 
 def test_insights_has_a_cover_for_month_year_and_all_time(client, database):
     today = date.today()
+    do_on_days(database, date(2020, 1, 1), 6)
     do(database, today)
     page = client.get("/insights").text
     links = [f"/look-back/{today.year}/{today.month}", f"/look-back/{today.year}", "/look-back/"]
@@ -192,11 +198,15 @@ def test_the_future_has_no_page(client, database):
     assert "look-back" not in client.get(f"/calendar/{year}").text
 
 
-def test_links_appear_once_something_is_done(client, database):
+def test_is_offered_after_seven_days_with_something_done(client, database):
     today = date.today()
     link = f"/look-back/{today.year}/{today.month}"
-    assert link not in client.get("/").text + client.get("/insights").text
-    do(database, today)
+    assert "7 to go" in client.get("/insights").text
+    do_on_days(database, date(2020, 1, 1), 5)
+    do(database, today, times=3)
+    assert "1 to go" in client.get("/insights").text
+    assert "/look-back/" not in client.get("/").text + client.get("/insights").text
+    do(database, date(2020, 1, 6))
     assert link in client.get("/").text
     assert link in client.get("/insights").text
     assert f'href="/look-back/{today.year}"' in client.get(f"/calendar/{today.year}").text
@@ -225,7 +235,7 @@ def test_too_little_is_not_called_strong_or_busiest(database):
 
 
 def test_a_finished_month_is_offered_for_a_week(database):
-    do(database, date(2025, 5, 20))
+    do_on_days(database, date(2025, 5, 20), 6)
     do(database, date(2025, 6, 1))
     june = Period(2025, 6)
     assert look_back.under_calendar(database, june, today=date(2025, 6, 7)) == MAY
@@ -240,7 +250,7 @@ def test_last_year_has_no_cover_when_it_only_has_last_month(database, monkeypatc
             return cls(2026, 1, 9)
 
     monkeypatch.setattr(look_back, "date", NewYear)
-    do(database, date(2025, 12, 28))
+    do_on_days(database, date(2025, 12, 20), 6)
     do(database, date(2026, 1, 2))
     titles = [period.title for period in look_back.covers(database)]
     assert titles == ["January", "2026", "All time", "December"]
