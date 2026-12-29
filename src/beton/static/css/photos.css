@@ -15,13 +15,18 @@
 .date { position: absolute; left: 0; bottom: 0; padding: .3rem .6rem; background: var(--paper); font-size: .875rem; font-weight: 560; text-decoration: none; transition: color var(--quick); }
 .date:hover { color: var(--colour-text); }
 
-/* One photo, large, in front of the blurred page */
-#viewer { --height: 64dvh; grid-template-columns: min(60rem, 100%); place-content: center; gap: 1rem; width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: var(--gap); border: 0; background: color-mix(in oklab, var(--paper) 65%, transparent); color: var(--ink); opacity: 0; backdrop-filter: blur(3rem); transition: opacity calc(2 * var(--quick)), display calc(2 * var(--quick)) allow-discrete, overlay calc(2 * var(--quick)) allow-discrete; }
-#viewer[open] { display: grid; opacity: 1; }
-@starting-style { #viewer[open] { opacity: 0; } }
+/* One photo, large. First the page behind it blurs, then the photo is there. It leaves the other way round. */
+#viewer { --height: 64dvh; grid-template-columns: min(60rem, 100%); place-content: center; gap: 1rem; width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: var(--gap); border: 0; background: transparent; color: var(--ink); outline: 0; backdrop-filter: blur(0); transition: calc(2 * var(--quick)) ease-out allow-discrete; transition-property: background, backdrop-filter, display, overlay; }
+#viewer[open] { display: grid; background: color-mix(in oklab, var(--paper) 70%, transparent); backdrop-filter: blur(.75rem); }
+#viewer > * { opacity: 0; transition: opacity var(--quick); }
+#viewer[open] > * { opacity: 1; transition-delay: var(--quick); }
+@starting-style {
+  #viewer[open] { background: transparent; backdrop-filter: blur(0); }
+  #viewer[open] > * { opacity: 0; }
+}
 #viewer::backdrop { background: none; }
 #viewer div { height: var(--height); overflow-y: auto; align-content: safe center; }  /* always as high, so the buttons stay in place */
-#viewer img { display: block; width: min(max(var(--height) * var(--shape), var(--height) * .45), 100%); margin: auto; aspect-ratio: var(--shape); background: center / cover; touch-action: pan-y pinch-zoom; }
+#viewer img { display: block; width: min(max(var(--height) * var(--shape), var(--height) * .45), 100%); margin: auto; aspect-ratio: var(--shape); background: var(--level-0); touch-action: pan-y pinch-zoom; }
 #viewer footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.25rem; font-weight: 560; }
 #viewer p { margin-right: auto; padding-right: 1rem; }
 #viewer span { margin-left: .4rem; font-weight: 450; }
