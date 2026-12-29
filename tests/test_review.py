@@ -35,7 +35,7 @@ def test_empty_steps_are_left_out(client):
     client.put("/settings/questions", data={})
     use_modules(client, without="habits")
     page = client.get(f"/review/{TODAY}/plan").text
-    assert "step 1 of 2" in page
+    assert "Step 1 of 2" in page
     assert f"/review/{TODAY}/tomorrow" in page
 
 
@@ -51,5 +51,5 @@ def test_adding_while_looking_back_counts_as_done(client):
 
 
 def test_old_days_have_nothing_left_to_plan(client):
-    assert "step 1 of 3" in client.get(f"/review/{TODAY - timedelta(days=9)}/plan").text
-    assert "step 1 of 4" in client.get(f"/review/{TODAY - timedelta(days=1)}/plan").text
+    assert "Step 1 of 3" in client.get(f"/review/{TODAY - timedelta(days=9)}/plan").text
+    assert "Step 1 of 4" in client.get(f"/review/{TODAY - timedelta(days=1)}/plan").text

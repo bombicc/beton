@@ -251,7 +251,7 @@ document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
 // Evening review: "Next" also adds what is still in the text field.
 
 document.addEventListener("click", (event) => {
-  const link = event.target.closest(".review a");
+  const link = event.target.closest(".review a, #steps a");
   const add = find("#add");
   if (!link || !add?.value.trim()) return;
   event.preventDefault();
