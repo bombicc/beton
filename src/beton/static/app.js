@@ -111,12 +111,48 @@ addEventListener("storage", ({ key }) => {
 });
 document.addEventListener("htmx:beforeRequest", (event) => { if (isOutdated) event.preventDefault(); });
 
+// What you open or add arrives softly. You see it from the first moment, so nothing waits for it.
+
+const isCalm = matchMedia("(prefers-reduced-motion: reduce)");
+
+function arrive(elements) {
+  if (isCalm.matches) return;
+  for (const element of elements) element.animate({ opacity: [.3, 1] }, { duration: 250, easing: "cubic-bezier(.2, .8, .2, 1)" });
+}
+
+// A large change, like Focus, moves the way a new page does.
+function changePage(change) {
+  if (isCalm.matches || !document.startViewTransition) return change();
+  document.documentElement.style.setProperty("--way", 0);
+  document.startViewTransition(change);
+}
+
+document.addEventListener("click", ({ target }) => {
+  const list = target.closest("summary")?.parentElement;
+  if (list) arrive([...list.children].slice(1));
+});
+
+const wholeParts = { calendar: "#calendar > :not(header)", day: "#day", graph: "#graph", trends: "#trends > :not(.tools)" };
+const rows = ":is(li, header, .job)[id]";
+let known;
+
+document.addEventListener("htmx:beforeSwap", () => {
+  known = new Set([...document.querySelectorAll(rows)].filter((row) => !row.matches(".editing")).map(({ id }) => id));
+});
+document.addEventListener("htmx:afterSwap", ({ detail }) => {
+  if (!known) return;  // htmx tells it for every new element, once is enough
+  const part = wholeParts[detail.target.id];
+  arrive([...document.querySelectorAll(part ?? rows)].filter(({ id }) => part || !known.has(id)));
+  known = undefined;
+});
+
 // Edit buttons: show a row's form. Cancel and Escape put the row back.
 
 function stopEditing(row) {
   if (!row) return;
   row.querySelector(".change").reset();
   row.classList.remove("editing");
+  arrive(row.children);
   row.querySelector(".edit").focus();
 }
 
@@ -125,6 +161,7 @@ document.addEventListener("click", ({ target }) => {
   if (!target.matches(".edit")) return;
   const row = target.closest(".editable");
   row.classList.add("editing");
+  arrive(row.querySelectorAll(".change > *"));
   row.querySelector(".change input").focus();
 });
 
@@ -143,8 +180,11 @@ document.addEventListener("htmx:beforeRequest", () => {
   byKeyboard = document.activeElement.matches(":focus-visible");
 });
 
-document.addEventListener("htmx:afterSettle", () => {
+document.addEventListener("htmx:afterSwap", () => {
   for (const id of openLists) document.getElementById(id)?.setAttribute("open", "");
+});
+
+document.addEventListener("htmx:afterSettle", () => {
   if (byKeyboard && document.activeElement === document.body) find("main .add")?.focus();
 });
 
@@ -207,6 +247,7 @@ function toggleMenu() {
   const isOpen = find("#menu").classList.toggle("open");
   find("#more").textContent = isOpen ? "Close" : "More";
   find("#more").ariaExpanded = isOpen;
+  arrive(find("#menu").children);
 }
 
 document.addEventListener("click", ({ target }) => {
@@ -372,8 +413,10 @@ function moveBy(days) {
   const target = new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
   const square = () => document.getElementById(`square-${target}`);
   const show = () => square()?.scrollIntoView({ block: "nearest" }); // a full week can be longer than the screen
-  if (!square() && !find(".week")) return location.assign(`/day/${target}`);
+  const isInYear = find(".year") && find("#calendar h2").textContent === target.slice(0, 4);
+  if (!square() && !find(".week") && !isInYear) return location.assign(`/day/${target}`);
   find("[data-open]").dataset.open = target; // so a second quick key press counts from here
+  if (isInYear) return loadDay(target);
   if (square()) {
     show();
     return square().click();
@@ -433,10 +476,10 @@ if (calendar) {
     if (!target.closest(".square")) target.closest(".week > li")?.querySelector(".square").click();
   });
 
-  document.addEventListener("click", ({ target }) => { if (target.id === "focus") toggleFocus(); });
+  document.addEventListener("click", ({ target }) => { if (target.id === "focus") changePage(toggleFocus); });
 
   document.addEventListener("keydown", (event) => {
-    if (document.body.classList.contains("focused")) return event.key === "Escape" && toggleFocus();
+    if (document.body.classList.contains("focused")) return event.key === "Escape" && changePage(toggleFocus);
     const row = find(".week") ? 1 : 7;
     const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row }[event.key];
     const isTyping = event.target.matches("input, select, textarea") && !event.target.matches("#add:placeholder-shown");
@@ -490,6 +533,7 @@ if (viewer) {
       button.disabled = !next;
       if (next) next.querySelector("img").loading = "eager";
     }
+    if (viewer.open) arrive([image]);
     if (document.activeElement.disabled) viewer.focus();  // or the arrow keys stop at the first and last
     if (!viewer.open) {
       viewer.showModal();

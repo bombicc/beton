@@ -4,7 +4,7 @@
   <form hx-put="/settings/{{ name }}" hx-trigger="change, submit, moved" hx-swap="none">
     <ul class="rows">
       {% for entry in preferences[name] %}
-        <li>
+        <li id="{{ name }}-{{ loop.index }}">
           <input class="add" name="entry" value="{{ entry }}" autocomplete="off" aria-label="{{ kind | capitalize }} {{ loop.index }}">
           <button type="button" class="quiet up" aria-label="Move {{ entry }} up">Up</button>
           <button type="button" class="quiet" hx-put="/settings/{{ name }}" hx-target="#{{ name }}" hx-swap="outerHTML"
