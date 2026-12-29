@@ -1,7 +1,43 @@
-.pictures a { display: block; text-decoration: none; }
-.pictures small { display: block; padding: .25rem 0 .75rem; color: var(--soft); font-size: .8125rem; font-variant-numeric: tabular-nums; transition: color var(--quick); }
-.pictures a:hover small { color: var(--ink); }
+/* Rows of whole photos. Each takes the width its shape needs, so a row is equally high and fills the page. */
+.pictures { --row: 8rem; --highest: 24rem; display: flex; flex-wrap: wrap; gap: 4px; }
+.pictures li { --ratio: clamp(.5, var(--shape), 3); position: relative; flex: var(--ratio) 1 calc(var(--ratio) * var(--row)); max-width: calc(var(--ratio) * var(--highest)); }
+.pictures [data-photo] { display: block; height: 100%; }
+.pictures img { display: block; width: 100%; height: 100%; aspect-ratio: var(--ratio); background: var(--level-0); object-fit: cover; object-position: 50% 35%; }
+.pictures .file { flex: 1 0 100%; max-width: none; padding: .6rem .7rem; background: var(--level-0); font-size: .875rem; overflow-wrap: anywhere; }
+.pictures .file a { text-decoration: none; }
+
+/* The page: photos from edge to edge, and a block of colour for every month */
+#photos { display: flex; flex-wrap: wrap; align-content: start; }
+#photos :is(section, .pictures) { --row: 14rem; --highest: 26rem; display: contents; }
+#photos header { flex: 1.35 1 18rem; display: flex; flex-direction: column; justify-content: end; min-height: 13rem; padding: 1rem 1.25rem; background: var(--colour); color: #fff; }
+#photos h2 { font-size: 3.75rem; font-weight: 680; line-height: .95; letter-spacing: -.055em; }
+#photos header p { margin-top: .5rem; font-weight: 560; }
+#photos .date { position: absolute; left: 0; bottom: 0; padding: .3rem .6rem; background: var(--paper); font-size: .875rem; font-weight: 560; text-decoration: none; transition: color var(--quick); }
+#photos .date:hover { color: var(--colour-text); }
+
+/* One photo, large. First the page behind it blurs, then the photo is there. It leaves the other way round. */
+#viewer { --height: 64dvh; grid-template-columns: min(60rem, 100%); place-content: center; gap: 1rem; width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: var(--gap); border: 0; background: transparent; color: var(--ink); outline: 0; backdrop-filter: blur(0); transition: calc(2 * var(--quick)) ease-out allow-discrete; transition-property: background, backdrop-filter, display, overlay; }
+#viewer[open] { display: grid; background: color-mix(in oklab, var(--paper) 70%, transparent); backdrop-filter: blur(.75rem); }
+#viewer > * { opacity: 0; transition: opacity var(--quick); }
+#viewer[open] > * { opacity: 1; transition-delay: var(--quick); }
+@starting-style {
+  #viewer[open] { background: transparent; backdrop-filter: blur(0); }
+  #viewer[open] > * { opacity: 0; }
+}
+#viewer::backdrop { background: none; }
+#viewer div { height: var(--height); overflow-y: auto; align-content: safe center; }  /* always as high, so the buttons stay in place */
+#viewer img { display: block; width: min(max(var(--height) * var(--shape), var(--height) * .45), 100%); margin: auto; aspect-ratio: var(--shape); background: var(--level-0); touch-action: pan-y pinch-zoom; }
+#viewer footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.25rem; font-weight: 560; }
+#viewer p { margin-right: auto; padding-right: 1rem; }
+#viewer span { margin-left: .4rem; font-weight: 450; }
+#viewer footer > :not(p) { padding: .5rem 0; text-decoration: none; transition: color var(--quick); }
+#viewer footer > :not(p):hover { color: var(--colour-text); }
+#viewer :disabled { opacity: .35; pointer-events: none; }
 
 @media (max-width: 44em) {
-  .pictures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #photos header { flex-basis: 100%; min-height: 8rem; }
+  #photos .pictures { --row: 8.5rem; --highest: 100rem; }
+  #viewer p { flex: 1 0 100%; }
+  #viewer footer > :not(p) { padding: .75rem 0; }
+  #viewer .close { margin-left: auto; }
 }

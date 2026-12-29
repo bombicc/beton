@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from beton.calendar import write_clock
-from beton.files import is_picture
+from beton.files import is_picture, shape_of
 from beton.links import is_web_link
 from beton.modules import modules_in_order
 from beton.preferences import load_preferences
@@ -22,6 +22,7 @@ templates.env.globals.update(
     clock=write_clock,
     evening=time(18),  # for examples of what you can type
     is_picture=is_picture,
+    shape_of=shape_of,
     is_web_link=is_web_link,
 )
 

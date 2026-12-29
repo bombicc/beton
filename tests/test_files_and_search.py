@@ -4,6 +4,7 @@ from io import BytesIO
 from urllib.parse import quote
 from zipfile import ZipFile
 
+import pytest
 from conftest import use_modules
 from PIL import ExifTags, Image
 
@@ -51,7 +52,7 @@ def test_photos_from_every_day_come_together(client):
     upload(client, "letter.pdf")
     upload(client, "phone.heic")
     page = client.get("/photos").text
-    assert "<b>2</b> photos on 2 days" in page
+    assert "2 photos on 2 days" in page
     assert page.index("March 2020") < page.index("newer.jpg") < page.index("February 2020")
     assert 'href="/day/2020-02-28"' in page
     assert "letter.pdf" not in page and "phone.heic" not in page
@@ -63,7 +64,7 @@ def test_photos_skip_missing_files(client):
     stored.unlink()
     upload(client, "beach.jpg")
     page = client.get("/photos").text
-    assert "<b>1</b> photo on 1 day<" in page
+    assert "1 photo on 1 day<" in page
     assert "lost.jpg" not in page
 
 
@@ -167,5 +168,18 @@ def test_previews_stand_upright(client):
     Image.new("RGB", (1200, 900)).save(photo, "JPEG", exif=sideways)
     upload(client, "tower.jpg", photo.getvalue())
     with Image.open(BytesIO(client.get("/files/1/preview").content)) as preview:
-        assert preview.size == (480, 640)
+        assert preview.size == (800, 1066)
         assert ExifTags.Base.Orientation not in preview.getexif()
+
+
+@pytest.mark.parametrize(
+    ("size", "turned", "shape"),
+    [((1200, 900), 1, 1.333), ((1200, 900), 6, 0.75), ((900, 90), 1, 10)],
+)
+def test_photos_keep_their_shape(client, size, turned, shape):
+    photo, exif = BytesIO(), Image.Exif()
+    exif[ExifTags.Base.Orientation] = turned
+    Image.new("RGB", size).save(photo, "JPEG", exif=exif)
+    upload(client, "tower.jpg", photo.getvalue())
+    for page in ("/", "/photos"):
+        assert f"--shape: {shape}" in client.get(page).text

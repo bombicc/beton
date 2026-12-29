@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 
 {% block title %}{{ day.day }} {{ month_names[day.month] }}{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/day.css"><link rel="stylesheet" href="/static/css/today.css">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/day.css"><link rel="stylesheet" href="/static/css/today.css"><link rel="stylesheet" href="/static/css/photos.css">{% endblock %}
 
 {% block content %}
 <section id="calendar" aria-label="Calendar" data-today="{{ today() }}"><a class="skip" href="#add">Skip the calendar</a>{% include view ~ ".html" %}</section>
 <main>
   <div id="day">{% include "day.html" %}</div>
 </main>
+{% include "viewer.html" %}
 {% endblock %}

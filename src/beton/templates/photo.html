@@ -1,0 +1,4 @@
+{# A picture that opens large. `picture` is its attachment. #}
+<a href="/files/{{ picture.id }}" data-photo="{{ day_names[picture.day.weekday()] }} {{ picture.day.day }} {{ month_names[picture.day.month] }}{% if picture.day.year != today().year %} {{ picture.day.year }}{% endif %}" data-day="/day/{{ picture.day }}">
+  <img src="/files/{{ picture.id }}/preview" alt="{{ picture.name }}" loading="lazy">
+</a>
