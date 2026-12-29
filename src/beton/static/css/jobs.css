@@ -17,8 +17,8 @@
 
 /* One application */
 .stages { display: flex; flex-wrap: wrap; gap: 4px; margin: 1.5rem 0 1.75rem; }
-.stages button { flex: 1; padding: .7rem 1.1rem; background: var(--level-0); font-weight: 580; transition: background var(--quick); }
-.stages button:hover { background: var(--level-1); }
+.stages button { flex: 1; padding: .7rem 1.1rem; background: var(--level-0); font-weight: 580; transition: background var(--quick), color var(--quick); }
+@media (hover: hover) { .stages button:hover { background: var(--level-1); } }
 .stages [aria-pressed="true"], .stages [aria-pressed="true"]:hover { background: var(--colour); color: #fff; }
 .hint { display: none; margin-top: .3rem; color: var(--ink); font-weight: 580; }
 :invalid + .hint { display: block; }

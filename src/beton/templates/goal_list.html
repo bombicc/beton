@@ -3,7 +3,7 @@
 <ul id="goals" class="rows" hx-target="#goals" hx-swap="outerHTML">
   {% for progress in goals %}
     {% set goal = progress.goal %}
-    <li class="editable {{ 'done' if progress.percent == 100 }}">
+    <li id="row-{{ goal.id }}" class="editable {{ 'done' if progress.percent == 100 }}">
       {% if progress.measured %}<span>{{ progress.title }}</span>
         <i class="track"><b style="width: {{ progress.percent }}%"></b></i>
         <strong>{{ progress.count }} of {{ goal.target }}</strong>

@@ -37,7 +37,8 @@ h1, #calendar h2 {
   margin: 0 0 -.2em -.04em;
   padding: .02em .06em .2em .04em;
   overflow: clip;
-  font-size: min(clamp(3rem, 5vw, 4.5rem), max(2.25rem, 12dvh));
+  --title: min(clamp(3rem, 5vw, 4.5rem), max(2.25rem, 12dvh));
+  font-size: var(--title);
   font-weight: 680;
   line-height: .85;
   letter-spacing: -.055em;
@@ -89,9 +90,9 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .quiet { position: relative; color: var(--soft); transition: color var(--quick), opacity var(--quick); }
 .quiet::after { content: ""; position: absolute; inset: -.45rem -.375rem; }  /* a click just beside the word counts too */
 /* Pointing at words you can click colours them */
-:is(.quiet, summary, select, .rows li > a, .page p a):hover { color: var(--colour-text); transition-duration: 0s; }
+@media (hover: hover) { :is(.quiet, summary, select, .rows li > a, .page p a):hover { color: var(--colour-text); transition-duration: 0s; } }
 .actions { display: flex; gap: .75rem; opacity: 0; transition: opacity var(--quick); }
-:is(li, header):hover > .actions, .actions:focus-within { opacity: 1; }
+:is(li, header):hover > .actions, .actions:focus-within { opacity: 1; transition-duration: 0s; }
 .add { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; }
 .add:focus { border-color: var(--colour); }
 
@@ -151,6 +152,9 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 /* Quick add */
 #quick { width: min(36rem, 100% - 2 * var(--gap)); margin: 18vh auto auto; padding: var(--gap); border: 0; border-top: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
 #quick::backdrop { background: color-mix(in oklab, var(--panel) 55%, transparent); }
+#quick, #quick::backdrop { opacity: 0; transition: var(--quick) allow-discrete; transition-property: opacity, display, overlay; }
+#quick[open], #quick[open]::backdrop { opacity: 1; }
+@starting-style { #quick[open], #quick[open]::backdrop { opacity: 0; } }
 #quick form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 #quick .add { font-size: 1.5rem; letter-spacing: -.02em; }
 #quick p { flex-basis: 100%; margin: .5rem 0 1rem; color: var(--soft); }

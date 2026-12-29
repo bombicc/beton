@@ -31,8 +31,8 @@
 .ratings form { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
 .ratings form > :is(div, label) { display: contents; }
 .ratings span { padding-right: .75rem; overflow-wrap: anywhere; }
-.ratings label:has([type="radio"]) { position: relative; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; transition: background var(--quick); }
-.ratings label:has([type="radio"]):hover { background: var(--level-1); }
+.ratings label:has([type="radio"]) { position: relative; padding: .15rem 0; background: var(--level-0); color: var(--ink); text-align: center; transition: background var(--quick), color var(--quick); }
+@media (hover: hover) { .ratings label:has([type="radio"]:not(:checked)):hover { background: var(--level-1); } }
 .ratings label:has(:checked) { background: var(--colour); color: #fff; }
 .ratings label:has([type="radio"]:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .ratings [type="radio"] { position: absolute; appearance: none; }

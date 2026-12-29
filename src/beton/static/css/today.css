@@ -33,7 +33,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 .square small { font-size: .8125rem; font-weight: 520; line-height: 1.2; }
 
 /* Week: a row for each day, with its plan next to it */
-#calendar:has(.week) h2 { flex-basis: 100%; font-size: min(3.25rem, 8cqi); }
+#calendar:has(.week) h2 { font-size: min(3.25rem, 6cqi); line-height: calc(.85 * var(--title)); }
 .weekday { display: none; }
 .week { flex: 1; display: grid; grid-auto-rows: 1fr; min-height: 0; padding: 0; border-bottom: 1px solid var(--line); overflow-y: auto; list-style: none; }
 .week > li { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); border-top: 1px solid var(--line); transition: background var(--quick); }

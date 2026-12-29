@@ -37,7 +37,7 @@ td:not([class]) { box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); }
 polyline { fill: none; stroke: var(--colour); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 3px; }
 .cards label { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; min-width: 0; padding: .6rem .75rem .75rem; background: var(--level-0); }
-.cards label:hover { background: var(--level-1); }
+@media (hover: hover) { .cards label:hover { background: var(--level-1); } }
 .cards label:has(:checked) { background: var(--colour); color: #fff; }
 .cards label:has(:checked) polyline { stroke: #fff; }
 .cards label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; z-index: 1; }

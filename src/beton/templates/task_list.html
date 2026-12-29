@@ -3,7 +3,7 @@
 
 {% macro row(task, done=false) %}
 <li id="task-{{ task.id }}" class="editable {{ 'done' if done }}">
-  <button id="tick-{{ task.id }}" class="tick" hx-post="/tasks/{{ task.id }}/done" aria-pressed="{{ 'true' if done else 'false' }}"><i></i><span>{{ task.title }}</span></button>
+  <button id="tick-{{ task.id }}" class="tick" hx-post="/tasks/{{ task.id }}/done" hx-swap="outerHTML swap:.2s" hx-on::before-on-load="this.closest('li').classList.toggle('done')" aria-pressed="{{ 'true' if done else 'false' }}"><i></i><span>{{ task.title }}</span></button>
   {{ caller() }}
   {{ actions(task.title, "/tasks/%d" % task.id) }}
   <form class="change" hx-put="/tasks/{{ task.id }}">
