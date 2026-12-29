@@ -434,3 +434,61 @@ if (calendar) {
     if (changed && !document.activeElement.matches("input, select, textarea")) location.assign("/");
   }, 30_000);
 }
+
+// Photos: a click shows one large. The arrow keys, a swipe or a click on it go to the next.
+
+const viewer = find("#viewer");
+
+if (viewer) {
+  const part = (selector) => viewer.querySelector(selector);
+  const large = part("img");
+  let shown, touched;
+
+  const near = (step) => {
+    const photos = [...document.querySelectorAll("[data-photo]")];
+    return photos[photos.indexOf(shown) + step];
+  };
+
+  function showPhoto(link) {
+    if (!link) return;
+    shown = link;
+    const photos = [...document.querySelectorAll("[data-photo]")];
+    const small = link.querySelector("img");
+    viewer.style.setProperty("--shape", link.closest("li").style.getPropertyValue("--shape"));
+    large.style.backgroundImage = `url("${small.src}")`;  // until the large one is there
+    large.src = part(".original").href = link.href;
+    large.alt = small.alt;
+    part("strong").textContent = link.dataset.photo;
+    part("span").textContent = `${photos.indexOf(link) + 1} of ${photos.length}`;
+    part(".day").href = link.dataset.day;
+    part(".day").hidden = !!link.closest("#files");  // it is open already
+    part(".remove").hidden = !link.closest("#files");
+    for (const button of viewer.querySelectorAll("[data-step]")) button.disabled = !near(+button.dataset.step);
+    if (!viewer.open) viewer.showModal();
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-photo]");
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    showPhoto(link);
+  });
+
+  viewer.addEventListener("pointerdown", ({ clientX }) => { touched = clientX; });
+  viewer.addEventListener("pointerup", ({ clientX, pointerType }) => {
+    const moved = clientX - touched;
+    if (pointerType === "touch" && Math.abs(moved) > 40) showPhoto(near(-Math.sign(moved)));
+  });
+  viewer.addEventListener("click", ({ target }) => {
+    if (target === large) showPhoto(near(1));
+    else if (target.dataset.step) showPhoto(near(+target.dataset.step));
+    else if (target.matches("#viewer, #viewer div, .close, .remove")) viewer.close();  // the first two are the space around it
+    if (target.matches(".remove")) shown.closest("li").querySelector("button").click();
+  });
+  viewer.addEventListener("keydown", (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step) return;
+    event.stopPropagation();  // the day behind it stays open
+    showPhoto(near(step));
+  });
+}

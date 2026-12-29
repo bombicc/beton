@@ -76,8 +76,6 @@ main { min-height: 0; }
 .journal .quiet { font-weight: 560; }
 
 #files:has(li) { margin-top: .75rem; }
-#files li { position: relative; aspect-ratio: 1; background: var(--level-0); overflow: hidden; }
-#files span { display: block; padding: .6rem .7rem; font-size: .875rem; overflow-wrap: anywhere; }
 #files button { position: absolute; right: 0; bottom: 0; padding: .2rem .5rem; background: var(--ink); color: var(--paper); font-size: .8125rem; opacity: 0; }
 #files li:hover button, #files button:focus-visible { opacity: 1; }
 
@@ -139,6 +137,7 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
 
 @media (hover: none) {
   .journal h2 { align-items: center; }
-  #files button { min-height: 2.75rem; padding: .5rem .7rem; opacity: 1; }
+  #files button { display: none; }  /* a photo has it when it is large */
+  #files .file button { display: block; min-height: 2.75rem; padding: .5rem .7rem; opacity: 1; }
   .square:not(.today):hover { background: var(--fill); }
 }

@@ -1,9 +1,8 @@
 <ul id="files" class="pictures">
   {% for attachment in attachments %}
-    <li>
-      <a href="/files/{{ attachment.id }}" {% if is_picture(attachment) %}target="_blank"{% endif %}>
-        {% if is_picture(attachment) %}<img src="/files/{{ attachment.id }}/preview" alt="{{ attachment.name }}" loading="lazy">{% else %}<span>{{ attachment.name }}</span>{% endif %}
-      </a>
+    <li {% if is_picture(attachment) %}style="--shape: {{ shape_of(attachment) }}"{% else %}class="file"{% endif %}>
+      {% if is_picture(attachment) %}{% with picture = attachment %}{% include "photo.html" %}{% endwith %}
+      {% else %}<a href="/files/{{ attachment.id }}">{{ attachment.name }}</a>{% endif %}
       <button hx-delete="/files/{{ attachment.id }}" hx-target="#files" hx-swap="outerHTML" hx-confirm="Remove {{ attachment.name }}? This can't be undone." aria-label="Remove {{ attachment.name }}">Remove</button>
     </li>
   {% endfor %}
