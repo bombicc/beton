@@ -22,7 +22,17 @@ Also inside: tasks, goals, notes, courses, an evening review, and a search that 
 
 ## Get it
 
-Install [git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/getting-started/installation/) and [just](https://just.systems/man/en/packages.html). On a Mac with [Homebrew](https://brew.sh), that's `brew install uv just`. Then:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), a small free tool that runs Python apps. Then:
+
+```sh
+uvx beton
+```
+
+That's it. Beton opens in your browser, on Mac, Linux and Windows. `Ctrl+C` stops it, and `uvx beton@latest` updates it. Your journal has its own folder, so an update never touches it.
+
+## Change it
+
+With [git](https://git-scm.com/downloads) and [just](https://just.systems/man/en/packages.html) next to uv:
 
 ```sh
 git clone https://github.com/Flacarel/beton.git
@@ -30,6 +40,6 @@ cd beton
 just run
 ```
 
-Works on Mac, Linux and Windows. `Ctrl+C` stops it, `git pull` updates it, and `just` lists the other commands.
+`just` lists the other commands.
 
 [MIT](LICENSE) licence. The font is Inter Tight, under the SIL Open Font License.

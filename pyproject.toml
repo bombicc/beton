@@ -17,6 +17,9 @@ dependencies = [
     "uvicorn>=0.32",
 ]
 
+[project.urls]
+Repository = "https://github.com/Flacarel/beton"
+
 [project.scripts]
 beton = "beton.__main__:main"
 
