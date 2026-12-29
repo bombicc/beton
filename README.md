@@ -18,7 +18,7 @@ It all lives on your own computer. No account, no cloud, nobody reading over you
 | **Photos**, month by month | **A start screen** for a calm morning |
 | ![Pictures sorted by month](docs/photos.png) | ![A large clock over the blurred calendar](docs/start.png) |
 
-Also inside: tasks, notes, courses, an evening review, and a search that jumps to the exact word. Switch off what you don't need, and make the rest yours: any colour you like, bigger text, your own habits, questions and order.
+Also inside: tasks, goals, notes, courses, an evening review, and a search that jumps to the exact word. Switch off what you don't need, and make the rest yours: any colour you like, bigger text, your own habits, ratings, questions and order.
 
 ## Get it
 
