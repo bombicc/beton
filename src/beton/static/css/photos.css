@@ -26,7 +26,8 @@
 }
 #viewer::backdrop { background: none; }
 #viewer div { height: var(--height); overflow-y: auto; align-content: safe center; }  /* always as high, so the buttons stay in place */
-#viewer img { display: block; width: min(max(var(--height) * var(--shape), var(--height) * .45), 100%); margin: auto; aspect-ratio: var(--shape); background: var(--level-0); touch-action: pan-y pinch-zoom; }
+#viewer img { display: block; width: min(max(var(--height) * var(--shape), var(--height) * .45), 100%); margin: auto; aspect-ratio: var(--shape); background: var(--level-0); }
+#viewer, #viewer :is(div, img) { touch-action: pan-y pinch-zoom; }  /* a swipe to the side is ours */
 #viewer footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.25rem; font-weight: 560; }
 #viewer p { margin-right: auto; padding-right: 1rem; }
 #viewer span { margin-left: .4rem; font-weight: 450; }

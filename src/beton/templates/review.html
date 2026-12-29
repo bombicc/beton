@@ -9,7 +9,7 @@
   {% for each in steps %}
     <a href="/review/{{ reviewed }}/{{ each }}" {% if each == step %}aria-current="step"{% endif %}><span style="view-transition-name: step-{{ each }}">{{ titles[each] }}</span></a>
   {% endfor %}
-  <a class="close" href="/day/{{ reviewed }}">Close</a>
+  <a class="close" href="/day/{{ reviewed }}"><span style="view-transition-name: step-close">Close</span></a>
 </nav>
 <main class="review">
   <header>

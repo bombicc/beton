@@ -67,6 +67,7 @@ addEventListener("pagehide", () => {
     const values = field.matches("form") ? keepOldDates(field, new FormData(field)) : new FormData();
     if (field.name) values.set(field.name, field.value);
     fetch(field.getAttribute("hx-put"), { method: "PUT", body: values, keepalive: true });
+    localStorage.setItem("changed", Date.now());
   }
 });
 
@@ -77,7 +78,11 @@ if (sessionStorage.getItem("savedLate")) {
 }
 
 // Going back must not show a page from before your last change.
-addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
+const opened = Date.now();
+addEventListener("pageshow", ({ persisted }) => {
+  if (persisted && Number(localStorage.getItem("changed")) > opened) location.reload();
+  if (persisted && find("#menu.open")) toggleMenu();
+});
 
 // Other open tabs show the change too, or their old text could be saved over the new one.
 // A tab with words that aren't saved yet stays as it is.
@@ -143,10 +148,19 @@ document.addEventListener("htmx:afterSettle", () => {
   if (byKeyboard && document.activeElement === document.body) find("main .add")?.focus();
 });
 
+// New colours are there all at once, or some parts would fade behind the rest.
+function changeColours(change) {
+  const { style } = document.documentElement;
+  style.setProperty("--quick", "0s");
+  change();
+  requestAnimationFrame(() => requestAnimationFrame(() => style.removeProperty("--quick")));
+}
+
 // Settings: apply appearance changes straight away, while htmx saves them.
 
 document.addEventListener("input", ({ target }) => {
   const page = document.documentElement;
+  if (["theme", "colour"].includes(target.name)) return changeColours(() => { page.dataset[target.name] = target.value; });
   if (target.closest("main") && target.name in page.dataset) {
     page.dataset[target.name] = target.type === "checkbox" ? target.checked : target.value;
   }
@@ -181,7 +195,7 @@ document.addEventListener("click", ({ target }) => {
   const systemIsDark = matchMedia("(prefers-color-scheme: dark)").matches;
   const isDark = page.dataset.theme === "system" ? systemIsDark : page.dataset.theme === "dark";
   const theme = isDark ? "light" : "dark";
-  page.dataset.theme = theme;
+  changeColours(() => { page.dataset.theme = theme; });
   const choice = find(`main [name="theme"][value="${theme}"]`);
   if (choice) choice.checked = true;
   htmx.ajax("POST", "/settings/choices", { swap: "none", values: { theme } });
@@ -196,7 +210,7 @@ function toggleMenu() {
 }
 
 document.addEventListener("click", ({ target }) => {
-  if (target.id === "more" || target.closest(".open :is(a, #sleep)")) toggleMenu();
+  if (target.id === "more" || target.closest(".open #sleep")) toggleMenu();
 });
 document.addEventListener("keydown", ({ key }) => { if (key === "Escape" && find("#menu.open")) toggleMenu(); });
 
@@ -487,7 +501,7 @@ if (viewer) {
     const link = event.target.closest("[data-photo]");
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    if (event.detail) link.blur();  // only the keyboard needs to come back to it
+    if (event.detail) link.blur();  // so closing the photo doesn't come back to it
     showPhoto(link);
   });
 
@@ -510,3 +524,13 @@ if (viewer) {
     showPhoto(near(step));
   });
 }
+
+// After a mouse click, the next key must not draw a ring around what you clicked. This runs after all other clicks.
+
+document.addEventListener("click", ({ detail }) => {
+  const clicked = document.activeElement;
+  if (!detail || !clicked.matches("a, button, summary")) return;  // the keyboard clicks with 0
+  const dialog = clicked.closest("dialog");
+  clicked.blur();
+  dialog?.focus();  // so it still hears the arrow keys
+});

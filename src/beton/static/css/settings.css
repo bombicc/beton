@@ -34,8 +34,8 @@ label.option:hover [role="switch"]:not(:checked) { background: var(--level-1); }
 
 /* Choices: one of a few, side by side */
 .choices { display: flex; flex-wrap: wrap; gap: 4px; }
-.choices label { position: relative; min-width: 3rem; padding: .5rem .9rem; background: var(--level-0); font-weight: 560; text-align: center; transition: background var(--quick); }
-.choices label:hover { background: var(--level-1); }
+.choices label { position: relative; min-width: 3rem; padding: .5rem .9rem; background: var(--level-0); font-weight: 560; text-align: center; transition: background var(--quick), color var(--quick); }
+@media (hover: hover) { .choices label:hover { background: var(--level-1); } }
 .choices label:has(:checked) { background: var(--colour); color: #fff; }
 .choices label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .choices [type="radio"] { position: absolute; appearance: none; }

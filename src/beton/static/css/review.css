@@ -34,7 +34,7 @@
 .review nav .button { margin-left: auto; padding-inline: 2.5rem; }
 
 @media (max-width: 66em) {
-  #steps { position: static; flex-flow: row wrap; justify-content: space-between; height: auto; gap: .75rem 1rem; padding: 1rem var(--gap); }
+  #steps { view-transition-name: none; position: static; flex-flow: row wrap; justify-content: space-between; height: auto; gap: .75rem 1rem; padding: 1rem var(--gap); }
   #steps p { display: block; }
   #steps a:not(.close, [aria-current]) { display: none; }
   #steps a[aria-current] { order: 1; flex: 1 0 100%; padding-top: 1.5rem; font-size: 3.25rem; }
