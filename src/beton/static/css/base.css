@@ -107,6 +107,7 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 .save { display: flex; gap: .75rem; margin-left: auto; }
 .editing > * { display: none; }
 .editing > .change { display: flex; }
+.gone, section:has(> .gone) { opacity: 0; transition: opacity var(--quick); }  /* just before a removed row leaves the list */
 
 /* What you clicked in Search */
 :is(li, p, header):target { --soft: var(--ink); background: var(--level-1); scroll-margin-top: 40vh; }
@@ -163,8 +164,9 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 #quick .quiet { margin-left: auto; padding-left: 1rem; }
 #menu #quick :focus-visible { outline-color: var(--colour); }
 
-.notice { position: fixed; bottom: var(--gap); left: 50%; z-index: 9; translate: -50%; padding: .8rem 1.1rem; background: var(--ink); color: var(--paper); font-weight: 560; }
+.notice { position: fixed; bottom: var(--gap); left: 50%; z-index: 9; translate: -50%; padding: .8rem 1.1rem; background: var(--ink); color: var(--paper); font-weight: 560; transition: opacity var(--quick); }
 .notice:empty { display: none; }
+@starting-style { .notice { opacity: 0; } }
 
 /* Small screens. The limits are in em, so that large browser text gets the smaller layout sooner:
    66em is about 1050 pixels, 44em about 700. */
