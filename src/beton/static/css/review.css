@@ -1,22 +1,53 @@
-/* Evening review: one step at a time, nothing else on the screen. */
+/* Evening review: the steps take the place of the menu, and the one you are at is the title. */
 
-body { display: block; }
 #menu { display: none; }
-.review { display: flex; flex-direction: column; gap: 1.75rem; max-width: 46rem; min-height: 100dvh; margin: 0 auto; padding: 8vh var(--gap); }
-.review header { display: flex; justify-content: space-between; gap: .75rem; color: var(--soft); }
-.review header a { text-decoration: none; }
-.review h1 { white-space: normal; }
-.review nav { display: flex; align-items: center; gap: 1.5rem; margin-top: 1rem; }
-.review nav a { text-decoration: none; }
-.review .ratings { margin: 0; }
-.question label { font-weight: 640; overflow-wrap: anywhere; }
-.question textarea { display: block; width: 100%; min-height: 4.5rem; padding: .4rem 0; border-bottom: 1px solid var(--line); outline: 0; font-size: 1.25rem; font-weight: 450; line-height: 1.45; resize: none; field-sizing: content; }
-.question textarea:focus { border-color: var(--colour); }
+#steps { view-transition-name: menu; position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: var(--gap); overflow: hidden auto; background: var(--panel); color: #a2a29f; }
+#steps p { display: none; }  /* only where the other steps are not shown */
+#steps a { padding: .1rem 0; font-size: 1.75rem; font-weight: 620; line-height: 1.12; letter-spacing: -.045em; text-decoration: none; transition: color var(--quick); }
+#steps a:is(:hover, [aria-current]) { color: #fff; }
+#steps a[aria-current] { margin-left: -.04em; padding: 0 0 .15em; font-size: calc((var(--menu) - 2 * var(--gap)) / 5); font-weight: 680; line-height: .92; letter-spacing: -.06em; text-wrap: balance; }
+#steps .close { margin-top: auto; }
+#steps :focus-visible { outline-color: #fff; }
 
+.review { display: flex; flex-direction: column; max-width: 64rem; min-height: 100dvh; padding: 2rem 2.5rem 0; }
+.review header { display: flex; align-items: baseline; gap: 1rem; }
+
+/* Every part has its name on the left, like on the other pages */
+:is(.review section, .question label) { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); gap: 0 2rem; padding: .9rem 0 2.25rem; border-top: 2px solid var(--ink); }
+.review :is(h2, label > strong) { font-size: 1.125rem; font-weight: 640; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.review #plan > * { grid-column: 2; }
+.review #plan h2 { grid-area: 1 / 1 / span 9; }
+.review #plan .date { display: none; }  /* it is above already */
+.review #plan h2 + .rows { margin-top: -.6rem; }
+.review .events { margin-top: 0; }
+
+.question textarea { width: 100%; min-height: 5.5rem; outline: 0; font-size: 1.25rem; font-weight: 450; line-height: 1.4; resize: none; field-sizing: content; }
+.question label:focus-within { border-color: var(--colour); }
+.review .habit { padding: 1rem; }
+.review .ratings { grid-template-columns: fit-content(50%) repeat(5, 4rem); row-gap: 4px; margin: 0; }
+.review .ratings label:has([type="radio"]) { padding: .75rem 0; }
+.review .sleep input { padding: .75rem 0; }
+
+/* Next is always in the same place */
+.review nav { position: sticky; bottom: 0; display: flex; align-items: center; margin-top: auto; padding: 1rem 0 var(--gap); background: var(--paper); }
+.review nav a { text-decoration: none; }
+.review nav .button { margin-left: auto; padding-inline: 2.5rem; }
+
+@media (max-width: 66em) {
+  #steps { position: static; flex-flow: row wrap; justify-content: space-between; height: auto; gap: .75rem 1rem; padding: 1rem var(--gap); }
+  #steps p { display: block; }
+  #steps a:not(.close, [aria-current]) { display: none; }
+  #steps a[aria-current] { order: 1; flex: 1 0 100%; padding-top: 1.5rem; font-size: 3.25rem; }
+  #steps .close { margin: 0; padding: 0; font-size: 1rem; letter-spacing: 0; line-height: inherit; }
+  .review { min-height: calc(100dvh - 8.5rem); padding: var(--gap) var(--gap) 0; }
+}
 @media (max-width: 44em) {
   body { padding-bottom: 0; }
-  .review { padding: 1rem var(--gap) calc(1rem + env(safe-area-inset-bottom)); }
-  .review header { align-items: center; }
-  .review nav { margin-top: auto; }
+  :is(.review section, .question label) { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .review #plan > *, .review #plan h2 { grid-area: auto; }
+  .review #plan { gap: 0; }
+  .review #plan h2 + .rows { margin-top: 0; }
+  .review .ratings { grid-template-columns: fit-content(40%) repeat(5, minmax(0, 1fr)); }
+  .review nav { gap: 1.5rem; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
   .review nav .button { flex: 1; padding: .9rem; text-align: center; }
 }

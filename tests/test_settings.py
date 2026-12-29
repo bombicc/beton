@@ -46,7 +46,7 @@ def test_review_steps_can_be_switched_off(client):
     assert f"/review/{TODAY}/questions" in client.get("/").text
     page = client.get(f"/review/{TODAY}/plan")
     assert page.url.path == f"/review/{TODAY}/questions"
-    assert "step 1 of 2" in page.text
+    assert "Step 1 of 2" in page.text
     choose(client, review_questions="false", review_tomorrow="false")
     assert "/review/" not in client.get("/").text
     assert client.get(f"/review/{TODAY}/plan").url.path == f"/day/{TODAY}"

@@ -251,7 +251,7 @@ document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
 // Evening review: "Next" also adds what is still in the text field.
 
 document.addEventListener("click", (event) => {
-  const link = event.target.closest(".review a");
+  const link = event.target.closest(".review a, #steps a");
   const add = find("#add");
   if (!link || !add?.value.trim()) return;
   event.preventDefault();
@@ -402,6 +402,9 @@ if (calendar) {
   document.addEventListener("htmx:afterSettle", ({ detail }) => {
     if (detail.target.id === "day" && detail.requestConfig.elt !== detail.target) find("#day h1").scrollIntoView({ block: "nearest" });
   });
+
+  // In a short window the calendar scrolls, so start at the open day.
+  if (calendar.scrollHeight > calendar.clientHeight) calendar.querySelector(".open")?.scrollIntoView({ block: "nearest" });
 
   // "Week" and "Month" go to the open day, if the calendar shows it.
   document.addEventListener("htmx:configRequest", ({ detail }) => {

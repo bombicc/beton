@@ -4,21 +4,32 @@
 {% block styles %}<link rel="stylesheet" href="/static/css/day.css"><link rel="stylesheet" href="/static/css/review.css">{% endblock %}
 
 {% block content %}
+<nav id="steps" aria-label="Evening review">
+  <p>Step {{ steps.index(step) + 1 }} of {{ steps | length }}</p>
+  {% for each in steps %}
+    <a href="/review/{{ reviewed }}/{{ each }}" {% if each == step %}aria-current="step"{% endif %}><span style="view-transition-name: step-{{ each }}">{{ titles[each] }}</span></a>
+  {% endfor %}
+  <a class="close" href="/day/{{ reviewed }}">Close</a>
+</nav>
 <main class="review">
   <header>
-    <p>{{ day_names[reviewed.weekday()] }} {{ reviewed.day }} {{ month_names[reviewed.month] }}, step {{ number }} of {{ count }}</p>
+    <h1 id="summary">{{ day_names[day.weekday()] }} {{ day.day }} {{ month_names[day.month] }}</h1>
     <span id="saved" role="status"></span>
-    <a class="quiet" href="/day/{{ reviewed }}">Close</a>
   </header>
-  <h1>{{ title }}</h1>
 
   {% if step == "habits" %}
-    {% include "habits_today.html" %}
+    {% if preferences.habits %}
+      <section>
+        <h2>Habits</h2>
+        <div class="habits">{% for habit in preferences.habits %}{% include "habit.html" %}{% endfor %}</div>
+      </section>
+    {% endif %}
+    {% if preferences.ratings or preferences.sleep %}<section><h2>Ratings</h2>{% include "ratings.html" %}</section>{% endif %}
   {% elif step == "questions" %}
     {% for question in preferences.questions %}
       <form class="question" hx-put="/review/{{ reviewed }}/answers" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
         <input type="hidden" name="question" value="{{ question }}">
-        <label>{{ question }}<textarea name="text">
+        <label><strong>{{ question }}</strong><textarea name="text">
 {{ answers[question] }}</textarea></label>
       </form>
     {% endfor %}

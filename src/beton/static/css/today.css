@@ -3,12 +3,12 @@
 body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); height: 100dvh; overflow: hidden; }
 
 /* Calendar */
-#calendar { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--gap) 0 0 var(--gap); }
-#calendar header { display: flex; flex-wrap: wrap; align-items: end; gap: 0 1.5rem; padding: 0 var(--gap) 1rem 0; }
+#calendar { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-left: var(--gap); overflow: hidden auto; scroll-padding: 7rem 0 1rem; }
+#calendar header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: end; gap: 0 1.5rem; padding: var(--gap) var(--gap) 1rem 0; background: var(--paper); }
 #calendar h2 { flex: 1 0 auto; }
 
 .weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-bottom: .45rem; color: var(--soft); font-size: .8125rem; }
-.wall { flex: 1; display: grid; grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(7, minmax(0, 1fr)); min-height: 0; }
+.wall { flex: 1 0 auto; display: grid; grid-auto-rows: minmax(clamp(4.25rem, 10cqi, 5.5rem), 1fr); grid-template-columns: repeat(7, minmax(0, 1fr)); }  /* never flat: a short window scrolls */
 
 .square {
   position: relative;
@@ -59,7 +59,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 .legend i:last-of-type { margin-right: .4rem; }
 
 /* Year */
-.year { flex: 1; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 1.5rem var(--gap); min-height: 0; }
+.year { flex: 1 0 auto; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 1.5rem var(--gap); min-height: 50cqi; }
 .year button { display: flex; flex-direction: column; gap: .45rem; font-weight: 620; transition: color var(--quick); }
 .year button:hover { color: var(--colour-text); }
 .year span { flex: 1; align-self: stretch; display: grid; grid-template: repeat(6, 1fr) / repeat(7, 1fr); gap: 2px; }
@@ -103,12 +103,17 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   .week time:not(:empty) { margin-right: .35rem; }
 }
 
+/* A short window: the days of a week are only as high as their plan */
+@media (max-height: 36em) {
+  .week { flex: 1 0 auto; grid-auto-rows: auto; }
+  @container (max-width: 36rem) { .square small { position: absolute; clip-path: inset(50%); } }
+}
+
 /* Tablets: the calendar and the open day stay side by side */
 @media (max-width: 66em) {
   body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); }
   #menu { grid-column: 1 / -1; }
   .focused main { grid-row: 1 / -1; }
-  #calendar { overflow: hidden auto; }
   .week { flex: 1 0 auto; grid-auto-rows: auto; }
   .wall { flex: none; grid-auto-rows: clamp(2.75rem, 11dvh, 7.5rem); }
   .year { min-height: 22rem; max-height: 36rem; gap: 1.5rem 1rem; }
@@ -119,11 +124,11 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 44em) {
   body { display: block; height: auto; overflow: auto; }
   #calendar { padding: 1rem var(--gap) 1px; }
-  #calendar header { gap: 0 1rem; padding: 0 0 .5rem; }
+  #calendar header { position: static; gap: 0 1rem; padding: 0 0 .5rem; }
   #calendar h2 { flex-basis: 100%; font-size: 2.25rem; }
   .tools { margin: 0; }
   #calendar .tools [aria-pressed="true"], #calendar :is(.wall, .week) ~ .legend { display: none; }
-  .wall { grid-auto-rows: 3rem; }
+  .wall { grid-auto-rows: max(3rem, 9cqi); }
   .square small { position: absolute; clip-path: inset(50%); }
   .week > li { min-height: 3.5rem; }
   .year { grid-template: none / repeat(3, minmax(0, 1fr)); gap: 1rem; max-height: none; }
