@@ -12,8 +12,8 @@
 #photos header { flex: 1.35 1 18rem; display: flex; flex-direction: column; justify-content: end; min-height: 13rem; padding: 1rem 1.25rem; background: var(--colour); color: #fff; }
 #photos h2 { font-size: 3.75rem; font-weight: 680; line-height: .95; letter-spacing: -.055em; }
 #photos header p { margin-top: .5rem; font-weight: 560; }
-.date { position: absolute; left: 0; bottom: 0; padding: .3rem .6rem; background: var(--paper); font-size: .875rem; font-weight: 560; text-decoration: none; transition: color var(--quick); }
-.date:hover { color: var(--colour-text); }
+#photos .date { position: absolute; left: 0; bottom: 0; padding: .3rem .6rem; background: var(--paper); font-size: .875rem; font-weight: 560; text-decoration: none; transition: color var(--quick); }
+#photos .date:hover { color: var(--colour-text); }
 
 /* One photo, large. First the page behind it blurs, then the photo is there. It leaves the other way round. */
 #viewer { --height: 64dvh; grid-template-columns: min(60rem, 100%); place-content: center; gap: 1rem; width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: var(--gap); border: 0; background: transparent; color: var(--ink); outline: 0; backdrop-filter: blur(0); transition: calc(2 * var(--quick)) ease-out allow-discrete; transition-property: background, backdrop-filter, display, overlay; }
