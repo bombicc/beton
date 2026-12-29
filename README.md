@@ -56,7 +56,7 @@ Your journal is a folder on your computer. Beton tells you which one each time i
 Besides uv you need [git](https://git-scm.com/downloads) and [just](https://just.systems/man/en/packages.html):
 
 ```sh
-git clone https://github.com/Flacarel/beton.git
+git clone https://github.com/bombicc/beton.git
 cd beton
 just run
 ```
