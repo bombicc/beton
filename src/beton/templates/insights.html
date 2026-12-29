@@ -14,6 +14,13 @@
 <main class="page">
   {% include "summary.html" %}
 
+  {% if periods %}
+    <section>
+      <header><h2>Look back</h2><p>A month or a year as a story, with pictures to keep or share.</p></header>
+      <div class="periods">{% for period in periods %}<a class="button" href="{{ period.path }}">{{ period.title }}</a>{% endfor %}</div>
+    </section>
+  {% endif %}
+
   {% if has_finished %}
     <section>
       <header><h2>Done each week</h2><p><i class="key done"></i>Done <i class="key"></i>Planned</p></header>

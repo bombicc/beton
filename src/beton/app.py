@@ -17,6 +17,7 @@ from beton.routes import (
     insights,
     jobs,
     learning,
+    look_back,
     notes,
     photos,
     review,
@@ -37,6 +38,7 @@ app.include_router(attachments.router)
 app.include_router(search.router)
 app.include_router(export.router)
 app.include_router(insights.router)
+app.include_router(look_back.router)
 app.include_router(review.router)
 app.include_router(settings.router)
 app.include_router(welcome.router)

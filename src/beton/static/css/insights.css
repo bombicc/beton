@@ -74,3 +74,7 @@ polyline { fill: none; stroke: var(--colour); stroke-width: 2px; vector-effect: 
   .bars-by-day span { bottom: auto; top: -4.6rem; }
   td :is(strong, small) { display: block; }
 }
+
+/* Look back */
+.periods { display: flex; flex-wrap: wrap; align-content: start; gap: 4px; }
+.periods .button { text-decoration: none; }

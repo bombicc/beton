@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
 
 from beton import insights
 from beton.database import Database, is_unused
+from beton.look_back import has_story, recent_periods
 from beton.tables import PlanItem
 from beton.templating import render
 from beton.trends import get_trends, some_dates
@@ -31,6 +32,7 @@ def show_insights(request: Request, database: Database):
         jobs=jobs,
         reply_days=reply_days,
         comparisons=insights.what_goes_together(database),
+        periods=[period for period in recent_periods() if has_story(database, period)],
         **trends_of(database, "month"),
     )
 

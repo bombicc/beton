@@ -102,9 +102,11 @@ def plan_followed(database: Session) -> int | None:
     return round(100 * done / planned) if planned else None
 
 
-def job_results(database: Session) -> tuple[list[Bar], int | None]:
-    """How far applications got, and the usual number of days until a reply."""
-    sent = select(Application).where(Application.applied_on.is_not(None))
+def job_results(
+    database: Session, first: date = date.min, last: date = date.max
+) -> tuple[list[Bar], int | None]:
+    """How far the applications sent in a time got, and the usual number of days until a reply."""
+    sent = select(Application).where(Application.applied_on.between(first, last))
     applied = database.exec(sent.where(Application.stage != "Saved")).all()
     stages = {job.id: job.stage for job in applied}
     changes = database.exec(select(StageChange).order_by(StageChange.id)).all()
@@ -131,12 +133,15 @@ def job_results(database: Session) -> tuple[list[Bar], int | None]:
     return (bars if applied else []), (round(median(waits)) if waits else None)
 
 
-def what_goes_together(database: Session) -> dict[str, dict[str, Difference]]:
-    """How your ratings differ on days with good sleep and with each habit, over 90 days.
+def what_goes_together(
+    database: Session, first: date | None = None, last: date = date.max
+) -> dict[str, dict[str, Difference]]:
+    """How your ratings differ on days with good sleep and with each habit.
 
+    Looks at the last 90 days, or at the time you ask for.
     What makes no clear difference is left out, and the biggest difference comes first.
     """
-    preferences, start = load_preferences(), date.today() - timedelta(days=90)
+    preferences, first = load_preferences(), first or date.today() - timedelta(days=90)
     enough, groups = preferences.good_sleep, {}
     if preferences.sleep:
         slept = hours_slept(database)
@@ -146,7 +151,8 @@ def what_goes_together(database: Session) -> dict[str, dict[str, Difference]]:
 
     comparisons = {}
     for rating in preferences.ratings:
-        scores = {day: score for day, score in scores_of(database, rating).items() if day >= start}
+        scores = scores_of(database, rating)
+        scores = {day: score for day, score in scores.items() if first <= day <= last}
         for group, days in groups.items():
             with_it = [score for day, score in scores.items() if days.get(day) == 1]
             without = [score for day, score in scores.items() if days.get(day) == 0]

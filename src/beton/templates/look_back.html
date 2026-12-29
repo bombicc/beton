@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Look back on {{ period.title }}{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="/static/css/look_back.css">
+<script src="/static/look_back.js" type="module"></script>
+{% endblock %}
+
+{% block content %}
+<main id="look-back">
+  {% if screens %}
+    <canvas width="1080" height="1920" role="img" data-title="{{ period.title }}" data-year="{{ period.year }}" data-file="beton-{{ period.path.split("/")[2:] | join("-") }}"></canvas>
+    <script id="screens" type="application/json">{{ screens | tojson }}</script>
+    <ol id="progress" aria-hidden="true">{% for screen in screens %}<li></li>{% endfor %}</ol>
+  {% else %}
+    <p>Nothing to look back on in {{ period.title }} yet. Tick something off in your plan, and it starts here.</p>
+  {% endif %}
+  <footer>
+    {% if screens %}
+      <button id="earlier">Back</button>
+      <button id="later">Next</button>
+      <button id="save-picture">Save picture</button>
+    {% endif %}
+    <a id="leave" href="/day/{{ period.past_days[-1] }}">Close</a>
+  </footer>
+  <p id="told" class="hidden" role="status"></p>
+</main>
+{% endblock %}
