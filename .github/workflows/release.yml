@@ -19,7 +19,8 @@ jobs:
         run: test "$GITHUB_REF_NAME" = "v$(uv version --short)"
       - name: PyPI needs full links in the README
         run: |
-          sed -i "s|](docs/|](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/docs/|g" README.md
+          pictures="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/docs/"
+          sed -i -e "s|](docs/|]($pictures|g" -e "s|\"docs/|\"$pictures|g" README.md
           sed -i "s|](LICENSE)|](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/LICENSE)|" README.md
       - run: uv build
       - name: Test the package itself

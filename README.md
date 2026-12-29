@@ -2,44 +2,67 @@
 
 **Your day on one page. Your year on one wall.**
 
-![The calendar next to the open day, with its plan, journal and habits](docs/today.png)
+Plan your day, tick things off, write down how it went. Every day becomes a square on your wall. Do nothing and it stays grey. Finish a lot and it turns deep blue.
 
-Every day is a square. Do nothing and it stays grey. Do a lot and it turns deep blue.
-
-It all lives on your own computer. No account, no cloud, nobody reading over your shoulder.
-
-| **Your year**, all at once | **Dark mode**, for night owls |
-|---|---|
-| ![Twelve months of days in shades of blue](docs/year.png) | ![The same day in dark mode](docs/today-dark.png) |
-| **Your week**. Drag today's problems to Thursday | **Jobs**, from Saved to, hopefully, Offer |
-| ![Seven days with their plans and interviews](docs/week.png) | ![Job applications in columns from Saved to Offer](docs/jobs.png) |
-| **Insights** into what you really finish | **Habits**, and how you felt |
-| ![Charts of finished plans, best weekdays and what goes together](docs/insights.png) | ![Thirty days of habits and moods as strips of colour](docs/habits.png) |
-| **Photos**, month by month | **A start screen** for a calm morning |
-| ![Pictures sorted by month](docs/photos.png) | ![A large clock over the blurred calendar](docs/start.png) |
-
-Also inside: tasks, goals, notes, courses, an evening review, and a search that jumps to the exact word. Switch off what you don't need, and make the rest yours: any colour you like, bigger text, your own habits, ratings, questions and order.
-
-## Get it
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), a small free tool that runs Python apps. Then:
+Beton is a private journal and planner on your own computer. No account, no cloud.
 
 ```sh
 uvx beton
 ```
 
-That's it. Beton opens in your browser, on Mac, Linux and Windows. `Ctrl+C` stops it, and `uvx beton@latest` updates it. Your journal has its own folder, so an update never touches it.
+This needs [uv](https://docs.astral.sh/uv/getting-started/installation/), a small free tool. Beton then opens in your browser, on Mac, Linux and Windows.
+
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/today-dark.png">
+  <img src="docs/today.png" alt="A month of blue squares next to today, with its plan, its journal and a photo of two coffees">
+</picture></p>
+
+## Look back
+
+On which day do you get the most done? Is your mood better when you sleep more? Look back turns your month, your year or all time into a story, like Spotify Wrapped for your life. It starts after seven days with something done. Only you get to see it, unless you save a picture and show it off.
+
+![Three pictures from Look back: the busiest day of the week, a better mood after enough sleep, and a whole year as a wall of blue squares](docs/look-back.png)
+
+## Every coffee counts
+
+Add photos to any day and find them all in one place. This journal is mostly coffee.
+
+![Photos of coffee, sorted by month](docs/photos.jpg)
+
+## Plan it, do it, see how it went
+
+See your whole year on one screen, here in dark mode. Or open the week and drag today's problems to Thursday.
+
+<p>
+  <img src="docs/year-dark.png" width="408" alt="Twelve months of days in shades of blue on black">
+  <img src="docs/week.png" width="408" alt="Seven days with their plans and an interview">
+</p>
+
+Insights compares what you planned with what you really did. Habits shows your streaks, your mood and your sleep.
+
+<p>
+  <img src="docs/insights.png" width="408" alt="Charts of what was planned and done, and of the best weekdays">
+  <img src="docs/habits.png" width="408" alt="Thirty days of habits, moods and sleep as strips of colour">
+</p>
+
+Also inside: tasks, job applications, goals, notes, courses, an evening review, and a search that jumps to the exact word. Don't need something? Switch it off. The colour, habits, ratings and evening questions are yours to choose.
+
+## It stays yours
+
+Your journal is a folder on your computer, and Beton never sends it anywhere. There is no password either, so lock your computer. Want to leave? Export puts everything in one zip, photos included.
+
+Press `Ctrl+C` in the terminal to stop Beton. Run `uvx beton@latest` to get the newest version. Your journal stays as it is.
 
 ## Change it
 
-With [git](https://git-scm.com/downloads) and [just](https://just.systems/man/en/packages.html) next to uv:
+Want to work on the code? Besides uv you need [git](https://git-scm.com/downloads) and [just](https://just.systems/man/en/packages.html):
 
 ```sh
-git clone https://github.com/Flacarel/beton.git
+git clone https://github.com/bombicc/beton.git
 cd beton
 just run
 ```
 
-`just` lists the other commands.
+This opens your real journal, unless you set `BETON_DATA_DIR` to another folder. `just` lists the other commands.
 
 [MIT](LICENSE) licence. The font is Inter Tight, under the SIL Open Font License.

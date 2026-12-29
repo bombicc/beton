@@ -76,6 +76,9 @@ main { min-height: 0; }
 .journal h2 { display: flex; gap: .75rem; margin-bottom: .35rem; }
 .journal .quiet { font-weight: 560; }
 
+@supports (field-sizing: content) {  /* where the text field grows by itself, a photo comes right after the last line */
+  body:not(.focused) .journal:has(#files li) #text { flex: none; min-height: 0; }
+}
 #files:has(li) { margin-top: .75rem; }
 #files button { position: absolute; right: 0; bottom: 0; padding: .2rem .5rem; background: var(--ink); color: var(--paper); font-size: .8125rem; opacity: 0; }
 #files li:hover button, #files button:focus-visible { opacity: 1; }
