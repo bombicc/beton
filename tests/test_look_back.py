@@ -7,7 +7,16 @@ from beton import look_back
 from beton.database import open_database
 from beton.look_back import Period, tell_story
 from beton.preferences import change_preferences, data_dir
-from beton.tables import Application, HabitCheck, JournalPage, PlanItem, Score, Sleep, Task
+from beton.tables import (
+    Application,
+    HabitCheck,
+    JournalPage,
+    PlanItem,
+    Score,
+    Sleep,
+    StageChange,
+    Task,
+)
 
 MAY = Period(2025, 5)
 YEAR = Period(2025)
@@ -121,6 +130,53 @@ def test_never_shows_what_you_wrote(client, database):
     page = client.get("/look-back/2025/5").text
     assert '"count": 60' in page
     assert not [word for word in ("Private", "Secret") if word in page]
+
+
+def test_all_time_starts_on_your_first_day(client, database):
+    began = date.today() - timedelta(days=800)
+    do(database, began)
+    do(database, date.today(), times=2)
+    screens = story(database, Period(began=look_back.first_day(database)))
+    assert (screens["days"]["count"], screens["days"]["of"]) == (2, 801)
+    assert len(screens["wall"]["levels"]) == 801
+    bars = {bar["label"]: bar["value"] for bar in screens["done"]["bars"]}
+    assert (bars[str(began.year)], sum(bars.values())) == (1, 3)
+    assert "All time" in client.get("/look-back").text
+
+
+def test_a_year_counts_from_the_day_you_began(database):
+    do(database, date(2025, 12, 30))
+    screens = story(database, YEAR)
+    assert screens["days"]["of"] == 2
+    assert screens["wall"]["levels"][-3:] == [None, 1, 0]
+
+
+def test_dates_of_all_time_have_their_year(database):
+    do(database, date(2025, 5, 20), times=4)
+    do(database, date(2025, 6, 20))
+    screens = story(database, Period(began=date(2025, 5, 20)))
+    assert screens["day"]["date"] == "20 May 2025"
+    assert screens["month"]["name"] == "May 2025"
+
+
+def test_jobs_show_how_far_they_got(database):
+    day = date(2025, 5, 1)
+    do(database, day)
+    for number, stage in enumerate(["Applied", "Interview"], 1):
+        database.add(Application(id=number, company="Company", stage=stage, applied_on=day))
+        database.add(StageChange(application_id=number, stage=stage, day=day + timedelta(days=4)))
+    database.commit()
+    jobs = story(database, MAY)["jobs"]
+    assert (jobs["count"], jobs["replies"], jobs["interviews"], jobs["offers"]) == (2, 1, 1, 0)
+
+
+def test_insights_has_a_cover_for_month_year_and_all_time(client, database):
+    today = date.today()
+    do(database, today)
+    page = client.get("/insights").text
+    links = [f"/look-back/{today.year}/{today.month}", f"/look-back/{today.year}", "/look-back/"]
+    places = [page.index(f'href="{link}"') for link in links]
+    assert places == sorted(places)
 
 
 def test_days_to_come_have_no_shade(database):

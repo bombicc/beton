@@ -1,13 +1,20 @@
-"""A month or a year as a story to click through, and to save as pictures."""
+"""A month, a year or all time as a story to click through, and to save as pictures."""
+
+from datetime import date
 
 from fastapi import APIRouter, HTTPException, Request
 
 from beton.database import Database
-from beton.look_back import Period, tell_story
+from beton.look_back import Period, first_day, tell_story
 from beton.routes.today import Month, Year
 from beton.templating import render
 
 router = APIRouter(prefix="/look-back")
+
+
+@router.get("/")
+def show_all(request: Request, database: Database):
+    return show(request, database, Period(began=first_day(database) or date.today()))
 
 
 @router.get("/{year}")

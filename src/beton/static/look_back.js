@@ -1,4 +1,4 @@
-// Look back: draws your month or year, one screen at a time. The numbers come from look_back.py.
+// Look back: draws your month, your year or all time, one screen at a time. The numbers come from look_back.py.
 // Everything is drawn in one picture, so what you save is exactly what you see.
 
 const find = (selector) => document.querySelector(selector);
@@ -6,8 +6,8 @@ const canvas = find("#look-back canvas");
 
 if (canvas) {
   const screens = JSON.parse(find("#screens").textContent);
-  const { title, year, file } = canvas.dataset;
-  const isMonth = title !== year;
+  const { kind, title, year, file } = canvas.dataset;
+  const isMonth = kind === "month";
   const context = canvas.getContext("2d");
   const [WIDTH, HEIGHT, EDGE] = [canvas.width, canvas.height, 60];
   const [BLACK, INK, WHITE] = ["#101010", "#121212", "#ffffff"];
@@ -94,6 +94,13 @@ if (canvas) {
 
   const onShade = (level) => (level > 3 ? WHITE : INK);
 
+  // The fewest columns with which this many squares fit in a height
+  function columnsFor(count, room, least = 1) {
+    let columns = least;
+    while (Math.ceil(count / columns) * (WIDTH / columns) > room) columns++;
+    return columns;
+  }
+
   function drawWall(screen, { top, bottom, columns, left = 0, width = WIDTH, still, progress = 1, numbers = false }) {
     const offset = columns === 7 ? screen.weekday : 0;
     const rows = Math.ceil((screen.levels.length + offset) / columns);
@@ -111,8 +118,13 @@ if (canvas) {
 
   const DRAW = {
     opening(_screen, progress) {
-      paint(BLACK);
-      if (isMonth) {
+      paint(kind === "all" ? COLOUR : BLACK);
+      if (kind === "all") {
+        const size = Math.min(520, 520 * (WIDTH - 2 * EDGE) / widthOf("time", 520));
+        const rise = (1 - progress) * 120;
+        write("All", EDGE - size * .03, 900, size, WHITE, { room: WIDTH });
+        write("time", EDGE - size * .03, 900 + size * .84 + rise, size, WHITE, { room: WIDTH });
+      } else if (kind === "month") {
         const size = Math.min(330, 330 * (WIDTH - 2 * EDGE) / widthOf(title, 330));
         const step = Math.min(size * .86, 290);
         const lines = Math.floor(1480 / step);
@@ -128,7 +140,7 @@ if (canvas) {
         write(year.slice(2), 30, 190 + size * 1.46 + rise, size, COLOUR, { room: WIDTH, silent: true });
         spoken.push(year);
       }
-      write(isMonth ? "My month, one square a day." : "My year, one square a day.", EDGE, 1835, 60, WHITE, { style: [620, -.04], room: 700 });
+      write({ month: "My month, one square a day.", year: "My year, one square a day.", all: "All my days, one square each." }[kind], EDGE, 1835, 60, WHITE, { style: [620, -.04], room: 700 });
       write("Made with Beton", WIDTH - EDGE, 1835, 30, WHITE, { style: SMALL, right: true, silent: true, room: 400 });
     },
 
@@ -136,7 +148,7 @@ if (canvas) {
       paint(COLOUR);
       sign(WHITE);
       const top = headline(number(Math.round(screen.count * progress)), [`of ${screen.of} ${days(screen.of)} with something done`], WHITE, { most: 560 }) + 50;
-      const columns = screen.of > 31 ? 21 : 7;
+      const columns = columnsFor(screen.of, HEIGHT - top, 7);
       const rows = Math.ceil(screen.of / columns);
       const size = WIDTH / columns;
       const height = Math.min(size, (HEIGHT - top) / rows);
@@ -158,7 +170,7 @@ if (canvas) {
         const isBest = value === most;
         box(place * width, HEIGHT - height, width, height, isBest ? COLOUR : SHADES[place % 2 ? 1 : 2]);
         if (height < 100 || isMonth) return;
-        write(label.slice(0, 1), place * width + 14, HEIGHT - 34, 40, isBest ? WHITE : INK, { style: [640, -.03], room: width, silent: true });
+        write(label.length === 4 && Number(label) ? label : label.slice(0, 1), place * width + 14, HEIGHT - 34, 40, isBest ? WHITE : INK, { style: [640, -.03], room: width, silent: true });
         write(number(value), place * width + 14, HEIGHT - height + 46, 34, isBest ? WHITE : INK, { style: [640, -.04], room: width - 20, silent: true });
       });
     },
@@ -183,8 +195,7 @@ if (canvas) {
       sign(WHITE);
       const top = headline(screen.date, [`My fullest day, a ${screen.weekday}`, `with ${screen.count} things done`], WHITE, { most: 330 }) + 70;
       const room = HEIGHT - top;
-      let columns = 1;
-      while (Math.ceil(screen.count / columns) * (WIDTH / columns) > room) columns++;
+      const columns = columnsFor(screen.count, room);
       const size = WIDTH / columns;
       const height = room / Math.ceil(screen.count / columns);
       for (let place = 0; place < screen.count; place++) {
@@ -200,8 +211,7 @@ if (canvas) {
       paint(WHITE);
       sign(INK);
       const top = headline(number(Math.max(1, Math.round(screen.count * progress))), ["days in a row", `${screen.first} to ${screen.last}`], COLOUR, { most: 560, soft: INK }) + 70;
-      let columns = 3;
-      while (Math.ceil(screen.count / columns) * (WIDTH / columns) > HEIGHT - top) columns++;
+      const columns = columnsFor(screen.count, HEIGHT - top, 3);
       const size = WIDTH / columns;
       const rows = Math.ceil(screen.count / columns);
       const height = (HEIGHT - top) / rows;
@@ -294,34 +304,45 @@ if (canvas) {
     together(screen, progress) {
       paint(WHITE);
       sign(INK);
-      write("On days with", EDGE, 270, 60, INK, { style: [620, -.04] });
-      const size = write(screen.group, EDGE, 420, 170, COLOUR);
-      write(`my ${screen.rating.toLowerCase()} is higher`, EDGE, 420 + Math.max(90, size * .55), 60, INK, { style: [620, -.04] });
-      const [top, half] = [640, WIDTH / 2];
+      const line = { style: [640, -.045] };
+      write("On days with", EDGE, 300, 88, INK, line);
+      const size = write(screen.group, EDGE, 490, 210, COLOUR);
+      const below = 490 + Math.max(110, size * .6);
+      write(`my ${screen.rating.toLowerCase()} is higher`, EDGE, below, 88, INK, line);
+      const [top, half] = [below + 90, WIDTH / 2];
       [[screen.with, "with", COLOUR, WHITE], [screen.without, "without", SHADES[1], INK]].forEach(([value, words, colour, on], side) => {
-        const height = (HEIGHT - top) * (value / 5) * progress;
+        const height = (HEIGHT - top) * (value / screen.with) * progress;
         box(side * half, HEIGHT - height, half, height, colour);
         if (progress < .6) return;
-        write(number(value), side * half + 45, HEIGHT - height + 210, 220, on, { room: half - 80 });
-        write(words, side * half + 52, HEIGHT - 60, 56, on, { style: [640, -.045] });
+        write(number(value), side * half + 45, HEIGHT - 150, 290, on, { room: half - 80 });
+        write(words, side * half + 52, HEIGHT - 60, 64, on, line);
       });
     },
 
     jobs(screen, progress) {
       paint(DARK);
       sign(WHITE);
-      const [{ count }] = screen.rows;
-      const top = headline(number(Math.round(count * progress)), [count === 1 ? "job application" : "job applications"], WHITE) + 60;
-      const height = (HEIGHT - top) / screen.rows.length;
-      screen.rows.forEach((row, place) => {
-        const level = [1, 2, 3, 4][place];
-        const width = WIDTH * (row.count / count) * stagger(progress, place, screen.rows.length);
-        box(0, top + place * height, width, height, SHADES[level]);
-        const fits = width > 560;
-        const x = fits ? EDGE : width + 30;
-        const colour = fits ? onShade(level) : WHITE;
-        write(`${number(row.count)}  ${row.name}`, x, top + place * height + height / 2 + 26, 76, colour, { style: [650, -.05] });
-      });
+      let top = headline(number(Math.round(screen.count * progress)), [screen.count === 1 ? "job application" : "job applications"], WHITE) + 66;
+      const { count, replies, interviews, offers } = screen;
+      const reached = [
+        [offers, offers === 1 ? "offer" : "offers", WHITE],
+        [interviews, interviews === 1 ? "interview" : "interviews", SHADES[1]],
+        [replies, replies === 1 ? "reply" : "replies", SHADES[3]],
+      ].filter(([some]) => some);
+      let x = EDGE;
+      for (const [some, name, colour] of reached.toReversed()) {
+        box(x, top - 38, 40, 40, colour);
+        const words = `${number(some)} ${name}`;
+        write(words, x + 56, top, 52, WHITE, { style: [640, -.045] });
+        x += 56 + widthOf(words, 52, [640, -.045]) + 48;
+      }
+      top += reached.length ? 60 : -40;
+      const columns = columnsFor(count, HEIGHT - top);
+      const [size, height] = [WIDTH / columns, (HEIGHT - top) / Math.ceil(count / columns)];
+      for (let place = 0; place < count * progress; place++) {  // the ones that got furthest come first
+        const colour = reached.find(([some]) => place < some)?.[2] ?? COLOUR;
+        box((place % columns) * size, top + Math.floor(place / columns) * height, size - 6, height - 6, colour);
+      }
     },
 
     also(screen, progress) {
@@ -350,7 +371,7 @@ if (canvas) {
     wall(screen, progress) {
       paint(BLACK);
       const bottom = HEIGHT - 343;
-      drawWall(screen, { top: 0, bottom, columns: isMonth ? 7 : 16, still: "#232323", progress, numbers: isMonth });
+      drawWall(screen, { top: 0, bottom, columns: isMonth ? 7 : columnsFor(screen.levels.length, bottom), still: "#232323", progress, numbers: isMonth });
       const base = HEIGHT - 72;
       write(title, 48, base, 250, WHITE, { room: 540 });
       write(number(screen.count), WIDTH - 48, base - 108, 100, WHITE, { right: true, room: 380 });
@@ -435,4 +456,10 @@ if (canvas) {
   Promise.all([620, 680].map((weight) => document.fonts.load(`${weight} 100px "Inter Tight"`, letters))).finally(() => show(0));
 }
 
+// Close goes back to where you came from.
+find("#leave").addEventListener("click", (event) => {
+  if (!document.referrer.startsWith(location.origin)) return;
+  event.preventDefault();
+  history.back();
+});
 addEventListener("keydown", ({ key }) => { if (key === "Escape") find("#leave").click(); });

@@ -9,7 +9,7 @@
 {% block content %}
 <main id="look-back">
   {% if screens %}
-    <canvas width="1080" height="1920" role="img" data-title="{{ period.title }}" data-year="{{ period.year }}" data-file="beton-{{ period.path.split("/")[2:] | join("-") }}"></canvas>
+    <canvas width="1080" height="1920" role="img" data-kind="{{ period.kind }}" data-title="{{ period.title }}" data-year="{{ period.year or "" }}" data-file="beton-{{ period.title | lower | replace(" ", "-") }}{% if period.month %}-{{ period.year }}{% endif %}"></canvas>
     <script id="screens" type="application/json">{{ screens | tojson }}</script>
     <ol id="progress" aria-hidden="true">{% for screen in screens %}<li></li>{% endfor %}</ol>
   {% else %}
