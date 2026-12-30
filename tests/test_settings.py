@@ -33,17 +33,6 @@ def test_the_menu_follows_your_order(client):
     assert places == sorted(places)
 
 
-def test_review_steps_can_be_switched_off(client):
-    choose(client, review_plan="false", review_habits="false")
-    assert f"/review/{TODAY}/questions" in client.get("/").text
-    page = client.get(f"/review/{TODAY}/plan")
-    assert page.url.path == f"/review/{TODAY}/questions"
-    assert "Step 1 of 2" in page.text
-    choose(client, review_questions="false", review_tomorrow="false")
-    assert "/review/" not in client.get("/").text
-    assert client.get(f"/review/{TODAY}/plan").url.path == f"/day/{TODAY}"
-
-
 @pytest.mark.parametrize(("done", "full", "level"), [(1, 3, 2), (3, 3, 5), (4, 8, 3), (0, 8, 0)])
 def test_what_counts_as_a_full_day(done, full, level):
     assert Square(YESTERDAY, planned=9, done=done, full_day=full).style == f"level-{level}"

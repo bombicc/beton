@@ -57,3 +57,13 @@ def test_older_settings_keep_the_ratings_you_use(client):
     for old, ratings in [("{}", ["Mood", "Energy"]), ('{"energy": false}', ["Mood"]), ("[]", None)]:
         settings_file().write_text(old)
         assert load_preferences().ratings == (ratings or ["Mood", "Energy"])
+
+
+def test_a_review_without_steps_stays_away(client):
+    for old, review in [
+        ("{}", True),
+        ('{"review_questions": false}', True),
+        ('{"review_questions": false, "review_tomorrow": false}', False),
+    ]:
+        settings_file().write_text(old)
+        assert load_preferences().review == review

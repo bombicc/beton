@@ -1,53 +1,54 @@
-/* Evening review: the steps take the place of the menu, and the one you are at is the title. */
+/* Evening review: one calm page. Its name takes the place of the menu. */
 
 #menu { display: none; }
-#steps { view-transition-name: menu; position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: var(--gap); overflow: hidden auto; background: var(--panel); color: #a2a29f; }
-#steps p { display: none; }  /* only where the other steps are not shown */
-#steps a { padding: .1rem 0; font-size: 1.75rem; font-weight: 620; line-height: 1.12; letter-spacing: -.045em; text-decoration: none; transition: color var(--quick); }
-#steps a:is(:hover, [aria-current]) { color: #fff; }
-#steps a[aria-current] { margin-left: -.04em; padding: 0 0 .15em; font-size: calc((var(--menu) - 2 * var(--gap)) / 5); font-weight: 680; line-height: .92; letter-spacing: -.06em; text-wrap: balance; }
-#steps .close { margin-top: auto; }
-#steps :focus-visible { outline-color: #fff; }
+#panel { view-transition-name: menu; position: sticky; top: 0; display: flex; flex-direction: column; justify-content: space-between; height: 100dvh; padding: var(--gap); background: var(--panel); color: #fff; }
+#panel strong { margin-left: -.04em; font-size: calc((var(--menu) - 2 * var(--gap)) / 3.8); font-weight: 680; line-height: .92; letter-spacing: -.06em; }
+#panel a { color: #a2a29f; font-size: 1.75rem; font-weight: 620; line-height: 1.12; letter-spacing: -.045em; text-decoration: none; transition: color var(--quick); }
+#panel a:hover { color: #fff; }
+#panel :focus-visible { outline-color: #fff; }
 
 .review { display: flex; flex-direction: column; max-width: 64rem; min-height: 100dvh; padding: 2rem 2.5rem 0; }
 .review header { display: flex; align-items: baseline; gap: 1rem; }
 
 /* Every part has its name on the left, like on the other pages */
-:is(.review section, .question label) { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); gap: 0 2rem; padding: .9rem 0 2.25rem; border-top: 2px solid var(--ink); }
+#questions li, .review #plan { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); gap: 0 2rem; padding: .9rem 0 1.5rem; border-top: 2px solid var(--ink); }
+#questions li:focus-within { border-color: var(--colour); }
+#questions li.editing { display: flex; }
 .review :is(h2, label > strong) { font-size: 1.125rem; font-weight: 640; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+li:not(.editing) > .question, .question label { display: contents; }
+.question strong { grid-area: 1 / 1; }
+.question textarea { grid-area: 1 / 2 / span 2; width: 100%; min-height: 4.5rem; outline: 0; font-size: 1.25rem; font-weight: 450; line-height: 1.4; resize: none; field-sizing: content; }
+#questions .actions { grid-area: 2 / 1; }
+#questions .new-entry { margin-bottom: 2.25rem; border-top: 2px solid var(--ink); }
+
 .review #plan > * { grid-column: 2; }
 .review #plan h2 { grid-area: 1 / 1 / span 9; }
-.review #plan .date { display: none; }  /* it is above already */
+.review #plan .date { display: none; }
 .review #plan h2 + .rows { margin-top: -.6rem; }
 .review .events { margin-top: 0; }
 
-.question textarea { width: 100%; min-height: 5.5rem; outline: 0; font-size: 1.25rem; font-weight: 450; line-height: 1.4; resize: none; field-sizing: content; }
-.question label:focus-within { border-color: var(--colour); }
-.review .habit { padding: 1rem; }
-.review .ratings { grid-template-columns: fit-content(50%) repeat(5, 4rem); row-gap: 4px; margin: 0; }
-.review .ratings label:has([type="radio"]) { padding: .75rem 0; }
-.review .sleep input { padding: .75rem 0; }
-
-/* Next is always in the same place */
-.review nav { position: sticky; bottom: 0; display: flex; align-items: center; margin-top: auto; padding: 1rem 0 var(--gap); background: var(--paper); }
-.review nav a { text-decoration: none; }
-.review nav .button { margin-left: auto; padding-inline: 2.5rem; }
+/* Finish is always in the same place */
+.review nav { position: sticky; bottom: 0; display: flex; margin-top: auto; padding: 1rem 0 var(--gap); background: var(--paper); }
+.review nav .button { margin-left: auto; padding-inline: 2.5rem; text-decoration: none; }
 
 @media (max-width: 66em) {
-  #steps { view-transition-name: none; position: static; flex-flow: row wrap; justify-content: space-between; height: auto; gap: .75rem 1rem; padding: 1rem var(--gap); }
-  #steps p { display: block; }
-  #steps a:not(.close, [aria-current]) { display: none; }
-  #steps a[aria-current] { order: 1; flex: 1 0 100%; padding-top: 1.5rem; font-size: 3.25rem; }
-  #steps .close { margin: 0; padding: 0; font-size: 1rem; letter-spacing: 0; line-height: inherit; }
-  .review { min-height: calc(100dvh - 8.5rem); padding: var(--gap) var(--gap) 0; }
+  #panel { view-transition-name: none; position: static; flex-direction: row; align-items: baseline; height: auto; padding: 1.25rem var(--gap); }
+  #panel strong { font-size: 2.25rem; }
+  #panel a { font-size: 1rem; letter-spacing: 0; }
+  .review { min-height: calc(100dvh - 4.5rem); padding: var(--gap) var(--gap) 0; }
 }
 @media (max-width: 44em) {
   body { padding-bottom: 0; }
-  :is(.review section, .question label) { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
-  .review #plan > *, .review #plan h2 { grid-area: auto; }
+  #questions li, .review #plan { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; }
+  .question strong { align-self: center; }
+  .question textarea { grid-area: 2 / 1 / auto / -1; }
+  #questions .actions { grid-area: 1 / 2; }
+  #questions li.editing { flex-wrap: wrap; }
+  #questions .editing > .change { display: contents; }
+  #questions .editing .add { flex: 1 0 100%; }
+  .review #plan > *, .review #plan h2 { grid-area: auto; grid-column: 1 / -1; }
   .review #plan { gap: 0; }
   .review #plan h2 + .rows { margin-top: 0; }
-  .review .ratings { grid-template-columns: fit-content(40%) repeat(5, minmax(0, 1fr)); }
-  .review nav { gap: 1.5rem; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  .review nav { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
   .review nav .button { flex: 1; padding: .9rem; text-align: center; }
 }

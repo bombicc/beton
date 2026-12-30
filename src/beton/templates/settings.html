@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% from "controls.html" import choice, options, switch with context %}
-{% import "lists.html" as lists with context %}
 
 {% block title %}Settings{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/settings.css">{% endblock %}
@@ -33,18 +32,9 @@
   <section id="review">
     <header>
       <h2>Evening review</h2>
-      <p>The steps that close your day, and the questions it asks. Without any step, its button is gone.</p>
+      <p>Your questions and tomorrow's plan, on one page.</p>
     </header>
-    <div>
-      {% call options() %}
-        {{ switch("review_plan", "What did you do?", "Tick off your plan and add what else you did.") }}
-        <div class="with-habits">{{ switch("review_habits", "How was it?", "Habits, ratings and sleep.") }}</div>
-        {{ switch("review_questions", "Look back", "Your answers to the questions below.") }}
-        {{ switch("review_tomorrow", "What's next?", "Plan the next day.") }}
-      {% endcall %}
-      <h3>Questions</h3>
-      {{ lists.whole("questions") }}
-    </div>
+    {% call options() %}{{ switch("review", "Close the day with it", "Its button is at the bottom of each day. You change the questions right there.") }}{% endcall %}
   </section>
 
   <section id="start-screen">
@@ -78,6 +68,6 @@
     </div>
   </section>
 
-  <button class="quiet" hx-post="/settings/defaults" hx-confirm="Go back to the defaults? This changes the look, the steps of the review, the start screen and when a day is full. Your modules, habits, ratings, questions and everything you wrote stay.">Back to the defaults</button>
+  <button class="quiet" hx-post="/settings/defaults" hx-confirm="Go back to the defaults? This changes the look, the evening review, the start screen and when a day is full. Your modules, habits, ratings, questions and everything you wrote stay.">Back to the defaults</button>
 </main>
 {% endblock %}

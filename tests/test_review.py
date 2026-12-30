@@ -1,22 +1,13 @@
 from datetime import date, timedelta
 
-from conftest import use_modules
-
-from beton.preferences import Preferences
-
 TODAY = date.today()
-
-
-def test_every_step_opens(client):
-    for step in ("plan", "habits", "questions", "tomorrow"):
-        assert client.get(f"/review/{TODAY}/{step}").status_code == 200
-    assert client.get(f"/review/{TODAY}/other").status_code == 422
+YESTERDAY = TODAY - timedelta(days=1)
 
 
 def test_answers_appear_on_the_day(client):
     answer = {"question": "What went well?", "text": "Finished the chapter"}
     assert client.put(f"/review/{TODAY}/answers", data=answer).status_code == 204
-    assert "Finished the chapter" in client.get(f"/review/{TODAY}/questions").text
+    assert "Finished the chapter" in client.get(f"/review/{TODAY}").text
     assert "Finished the chapter" in client.get("/").text
 
 
@@ -33,26 +24,28 @@ def test_answers_keep_the_order_of_the_questions(client):
     assert places == sorted(places)
 
 
-def test_empty_steps_are_left_out(client):
-    for question in Preferences().questions:
-        client.delete("/lists/questions", params={"entry": question})
-    use_modules(client, without="habits")
-    page = client.get(f"/review/{TODAY}/plan").text
-    assert "Step 1 of 2" in page
-    assert f"/review/{TODAY}/tomorrow" in page
-
-
 def test_own_questions(client):
     client.post("/lists/questions", data={"entry": "Who did you help?"})
-    assert "Who did you help?" in client.get(f"/review/{TODAY}/questions").text
+    assert "Who did you help?" in client.get(f"/review/{TODAY}").text
 
 
-def test_adding_while_looking_back_counts_as_done(client):
-    assert """hx-vals='{"done": true}'""" in client.get(f"/review/{TODAY}/plan").text
-    added = client.post(f"/day/{TODAY}/plan", data={"text": "Cooked dinner", "done": "true"})
-    assert "1 of 1 done" in added.text
+def test_a_corrected_question_takes_only_this_days_answer_along(client):
+    old, new = "What went well?", "What went really well?"
+    for day in (TODAY, YESTERDAY):
+        client.put(f"/review/{day}/answers", data={"question": old, "text": "The chapter"})
+    client.put("/lists/questions", data={"old": old, "new": new, "day": str(TODAY)})
+    assert "The chapter" in client.get(f"/review/{TODAY}").text
+    assert old not in client.get("/").text
+    assert old in client.get(f"/day/{YESTERDAY}").text
 
 
-def test_old_days_have_nothing_left_to_plan(client):
-    assert "Step 1 of 3" in client.get(f"/review/{TODAY - timedelta(days=9)}/plan").text
-    assert "Step 1 of 4" in client.get(f"/review/{TODAY - timedelta(days=1)}/plan").text
+def test_the_review_plans_tomorrow(client):
+    assert f"/day/{TODAY + timedelta(days=1)}/plan" in client.get(f"/review/{TODAY}").text
+    assert f"/day/{TODAY}/plan" in client.get(f"/review/{YESTERDAY}").text
+    assert "/plan" not in client.get(f"/review/{TODAY - timedelta(days=9)}").text
+
+
+def test_the_review_can_be_switched_off(client):
+    assert f"/review/{TODAY}" in client.get("/").text
+    client.post("/settings/choices", data={"review": "false"})
+    assert "/review/" not in client.get("/").text

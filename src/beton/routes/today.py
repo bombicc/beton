@@ -30,7 +30,6 @@ from beton.repeats import (
     repeats_on,
     skip_day,
 )
-from beton.review import available_steps
 from beton.tables import HabitCheck, JournalPage, PlanItem, ReviewAnswer, Score, Sleep, Task
 from beton.tasks import follow_plan, open_tasks, put_into_plan, task_of
 from beton.templating import render
@@ -62,7 +61,6 @@ def open_day(request: Request, database: Database, day: CalendarDay):
             "text": page.text if page else "",
             "attachments": get_attachments(database, day),
             "answers": given_answers(database, day),
-            "review_steps": available_steps(day),
             "still_up": day == date.today() and datetime.now().hour < 4,
         }
     )
@@ -93,11 +91,10 @@ def add_to_plan(
     database: Database,
     day: date,
     text: Annotated[str, Form()],
-    done: Annotated[bool, Form()] = False,
 ):
     """Add an item. On a past day it is something you did, so it is done already."""
     if item := read_plan(text, day):
-        item.done = done or day < date.today()
+        item.done = day < date.today()
         database.add(item)
         database.commit()
     return show_plan(request, database, day)

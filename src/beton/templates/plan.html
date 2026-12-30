@@ -3,7 +3,7 @@
 
 <section id="plan" hx-target="#plan" hx-swap="outerHTML">
   <p class="date"><span>{{ day.day }} {{ month_names[day.month] }}{{ "" if day.year == today().year else " " ~ day.year }}</span> <span>{{ square.label }}</span></p>
-  <h2>{{ "Today's plan" if day == today() else "Plan" if day > today() else "What you did" }}</h2>
+  <h2>{{ "Today's plan" if day == today() else "Tomorrow's plan" if day_before == today() else "Plan" if day > today() else "What you did" }}</h2>
   {% if events and "jobs" not in preferences.disabled_modules %}
     {{ event_links(events) }}
   {% endif %}
@@ -32,14 +32,13 @@
     {% endfor %}
   </ul>
   {% if preferences.examples and plan_is_unused and day >= today() %}{{ examples.plan() }}{% endif %}
-  {% set looks_back = day < today() or request.headers.get("HX-Current-URL", request.url.path).endswith("/plan") %}{# in the evening review #}
   <form id="add-to-{{ day }}" hx-post="/day/{{ day }}/plan" hx-preserve
         hx-on::after-request="if (event.detail.successful) { this.reset(); this.elements.text.focus() }">
     <input id="add" class="add" name="text" required autocomplete="off" aria-label="Add to this day"
-           placeholder="{{ 'Add something you did' if looks_back else 'Add something, like %s Call mum' % clock(evening) }}">
+           placeholder="{{ 'Add something you did' if day < today() else 'Add something, like %s Call mum' % clock(evening) }}">
   </form>
   {% if unfinished %}
-    <details id="unfinished" class="suggestions" {{ "open" if step == "tomorrow" }}>
+    <details id="unfinished" class="suggestions" {{ "open" if reviewed }}>
       <summary>{{ unfinished | length }} unfinished {{ "since " ~ day_names[unfinished[0].day.weekday()] if unfinished[0].day < day_before else "yesterday" if day == today() else "today" }}, pick one to plan it again</summary>
       {% for item in unfinished %}<button hx-post="/day/{{ day }}/plan/again/{{ item.id }}">{{ item.title }}</button>{% endfor %}
     </details>

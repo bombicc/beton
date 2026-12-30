@@ -75,7 +75,7 @@ def test_unfinished_items_wait_while_you_are_away(client):
 
 def test_the_review_offers_what_is_unfinished_today(client):
     client.post(f"/day/{TODAY}/plan", data={"text": "Gym"})
-    assert "1 unfinished today" in client.get(f"/review/{TODAY}/tomorrow").text
+    assert "1 unfinished today" in client.get(f"/review/{TODAY}").text
 
 
 def test_saves_that_overlap_do_not_fail(client):
