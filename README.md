@@ -1,10 +1,19 @@
-# Beton
+<h1><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/name-dark.png">
+  <img src="docs/name.png" width="370" alt="Beton">
+</picture></h1>
 
 **Your day on one page. Your year on one wall.**
 
 Plan your day, tick things off, write down how it went. Every day becomes a square on your wall. Do nothing and it stays grey. Finish a lot and it turns deep blue.
 
 Beton is a private journal and planner on your own computer. No account, no cloud.
+
+**[Try it in your browser](https://bombicc.github.io/beton/)** with somebody else's year. There is nothing to install.
+
+[![The website: days get painted blue, then Beton slides in and the gym gets ticked off](docs/demo.gif)](https://bombicc.github.io/beton/)
+
+Ready for your own year? Type this in a terminal:
 
 ```sh
 uvx beton
