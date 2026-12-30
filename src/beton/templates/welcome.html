@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-
+{% from "controls.html" import colour, options with context %}
 {% import "lists.html" as lists with context %}
 
 {% block title %}Welcome{% endblock %}
@@ -9,7 +9,7 @@
 <main class="page welcome">
   {% include "name.html" %}
   <h1>Welcome</h1>
-  <p>This is your private journal and planner. Everything you write stays on this computer. Pick what you need, and change your mind any time in Settings.</p>
+  <p>This is your private journal and planner. Everything you write stays on this computer. Pick what you need, and change your mind any time.</p>
   {% with label = "Used Beton before? Import your export" %}{% include "import.html" %}{% endwith %}
 
   <section>
@@ -30,25 +30,15 @@
 
   <section>
     <header>
-      <h2>Your look</h2>
-      <p>The colour fills your calendar, day by day.</p>
+      <h2>Your colour</h2>
+      <p>It fills your calendar, day by day.</p>
     </header>
-    {% include "choose_look.html" %}
+    {% call options() %}{{ colour() }}{% endcall %}
   </section>
 
-  <section>
-    <header><h2>How it works</h2></header>
-    <form method="post" action="/welcome">
-      <ul class="steps">
-        <li><strong>Plan</strong> <span>Type “{{ clock(evening) }} Call mum” and press Enter. Tick it off when it's done.</span></li>
-        <li><strong>Write</strong> <span>A few lines or a whole page. It's saved while you type.</span></li>
-        <li><strong>Change</strong> <span>Point at an item and choose Edit to correct it, repeat it or give it another day.</span></li>
-        <li><strong>Look back</strong> <span>The evening review closes your day in a few short steps.</span></li>
-        <li><strong>Aim</strong> <span>Set goals, like five applications a week. They fill in as you go.</span></li>
-      </ul>
-      <p>There is a guide in Settings if you ever get stuck.</p>
-      <button class="button">Start my first day</button>
-    </form>
-  </section>
+  <form class="begin" method="post" action="/welcome">
+    <button class="button">Start my first day</button>
+    <p>Stuck later? There is a guide in Settings.</p>
+  </form>
 </main>
 {% endblock %}

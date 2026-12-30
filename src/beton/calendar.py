@@ -27,9 +27,9 @@ class Square:
 
     @property
     def style(self) -> str:
-        """Today and coming days look special. Past days get bluer the more was done."""
+        """The more was done, the bluer. Today stays black until the first thing is."""
         if self.day == date.today():
-            return "today"
+            return f"today level-{self.level}" if self.done else "today"
         if self.day > date.today():
             return "ahead"
         return f"level-{self.level}"

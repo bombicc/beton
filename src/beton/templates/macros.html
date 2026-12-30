@@ -26,7 +26,8 @@
         hx-get="/day/{{ square.day }}" hx-target="#day" hx-push-url="true" hx-sync="#day:replace"
         {% if update %}hx-swap-oob="true"{% endif %}>
   <span class="weekday">{{ day_names[square.day.weekday()] }}</span> <b>{{ square.day.day }}</b> <span class="hidden">{{ month_names[square.day.month] }}</span>
-  {% if square.label %}<small {% if square.day < today() %}class="hidden"{% endif %}>{{ square.label }}</small>{% endif %}
+  {% if square.day == today() %}<small>Today</small> <span class="hidden">{{ square.label }}</span>
+  {% elif square.label %}<small {% if square.day < today() %}class="hidden"{% endif %}>{{ square.label }}</small>{% endif %}
 </button>
 {% endmacro %}
 

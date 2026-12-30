@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "controls.html" import choice, options, switch with context %}
+{% from "controls.html" import choice, colour, options, switch with context %}
 
 {% block title %}Settings{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/settings.css">{% endblock %}
@@ -21,12 +21,18 @@
       <h2>Modules</h2>
       <p>Switch off what you don't use. Anything you saved in it is kept. On a phone, the first two are always in reach.</p>
     </header>
-    {% include "choose_modules.html" %}
+    {% with can_move = true %}{% include "choose_modules.html" %}{% endwith %}
   </section>
 
   <section id="look">
     <header><h2>Look</h2></header>
-    {% include "choose_look.html" %}
+    {% call options() %}
+      {{ choice("theme", "Theme", [("system", "Automatic"), ("light", "Light"), ("dark", "Dark")]) }}
+      {{ colour() }}
+      {{ choice("size", "Text size", [("normal", "Normal"), ("large", "Large"), ("larger", "Larger")]) }}
+      {{ choice("clock", "Time", [("24", "18:00"), ("12", "6pm")], "You can type both.") }}
+      {{ switch("examples", "Examples", "Very faint examples on pages you haven't used yet.") }}
+    {% endcall %}
   </section>
 
   <section id="review">
