@@ -7,7 +7,7 @@ const HEADLINES = [
   "You said Monday. It’s Monday. Look at you.",
   "One day in, and you’ve already quit.",
   "You have done nothing since Monday. We both know it.",
-  "You’re not busy. You’re hiding.",
+  "You’re not busy. You’re scrolling.",
   "Five days. Name one thing you finished.",
   "You’ll do nothing today and call it rest.",
 ];
