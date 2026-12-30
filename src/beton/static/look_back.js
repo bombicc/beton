@@ -65,6 +65,18 @@ if (canvas) {
     context.fillRect(left, top, right - left, bottom - top);
   }
 
+  // "Made with" and the name, which ends at `right`
+  const name = [...document.querySelectorAll("#start .name path")].map((letter) => new Path2D(letter.getAttribute("d")));
+  function writeMadeWith(right, base, colour) {
+    write("Made with", right - 135, base, 30, colour, { style: SMALL, right: true, room: 260, silent: true });
+    context.save();
+    context.translate(right - 122, base - 22.5);
+    context.scale(2.31, 2.31);
+    context.fillStyle = colour;
+    for (const letter of name) context.fill(letter, "evenodd");
+    context.restore();
+  }
+
   let behind;
 
   function paint(colour) {
@@ -75,7 +87,7 @@ if (canvas) {
   // The line at the top of every screen: which time it is about, and where it comes from.
   function sign(colour) {
     write(isMonth ? `${title} ${year}` : title, EDGE, 130, 44, colour, { style: [640, -.04], silent: true });
-    write("Made with Beton", WIDTH - EDGE, 130, 30, colour, { style: SMALL, right: true, room: 400, silent: true });
+    writeMadeWith(WIDTH - EDGE, 130, colour);
   }
 
   // A large number or name with a line or two below it. Returns where they end.
@@ -142,8 +154,8 @@ if (canvas) {
         write(year.slice(2), 30, 190 + size * 1.46 + rise, size, COLOUR, { room: WIDTH, silent: true });
         spoken.push(year);
       }
-      write({ month: "My month, one square a day.", year: "My year, one square a day.", all: "All my days, one square each." }[kind], EDGE, 1835, 60, WHITE, { style: [620, -.04], room: 700 });
-      write("Made with Beton", WIDTH - EDGE, 1835, 30, WHITE, { style: SMALL, right: true, silent: true, room: 400 });
+      write({ month: "My month, one square a day.", year: "My year, one square a day.", all: "All my days, one square each." }[kind], EDGE, 1835, 60, WHITE, { style: [620, -.04], room: 660 });
+      writeMadeWith(WIDTH - EDGE, 1835, WHITE);
     },
 
     days(screen, progress) {
@@ -376,7 +388,7 @@ if (canvas) {
       write(title, 48, base, 250, WHITE, { room: 540 });
       write(number(screen.count), WIDTH - 48, base - 108, 100, WHITE, { right: true, room: 380 });
       write(screen.count === 1 ? "thing done" : "things done", WIDTH - 48, base - 56, 34, WHITE, { style: SMALL, right: true, room: 380 });
-      write("Made with Beton", WIDTH - 48, base, 30, "#a2a29f", { style: SMALL, right: true, room: 380, silent: true });
+      writeMadeWith(WIDTH - 48, base, "#a2a29f");
     },
   };
 
