@@ -74,6 +74,7 @@ label.option:hover [role="switch"]:not(:checked) { background: var(--level-1); }
 @media (hover: none) { .page .keyboard { display: none; } }
 
 /* Welcome */
+.welcome .name { display: block; height: 2.5rem; margin-bottom: 1.5rem; }
 .welcome > .import { margin: .75rem 0 0; }
 .welcome section:first-of-type { margin-top: 2rem; }
 .steps { margin-bottom: 1.75rem; }

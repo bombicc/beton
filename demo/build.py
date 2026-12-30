@@ -35,6 +35,7 @@ def main() -> None:
         file.write_text(ADDRESS.sub(APP, file.read_text("utf-8")), "utf-8")
     for name in PAGE:
         shutil.copy(HERE / name, SITE / name)
+    shutil.copy(HERE.parent / "docs" / "preview.png", SITE)  # for shared links
     with ZipFile(SITE / "beton.zip", "w", ZIP_DEFLATED) as archive:
         for package in PACKAGES:
             for file in metadata.files(package):

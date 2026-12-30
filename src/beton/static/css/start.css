@@ -30,6 +30,10 @@
 .away :is(.level-4, .level-5) { opacity: .6; }
 
 #start span { align-self: end; font-size: 1.5rem; font-weight: 600; letter-spacing: -.025em; }
+#start .name { align-self: end; height: 1.75rem; margin-bottom: 2rem; }
 #start time { font-size: min(18vw, 50vh); font-weight: 680; line-height: 1; letter-spacing: -.045em; }
 
-@media (max-width: 66em) { #start time { font-size: min(30vw, 50vh); } }
+@media (max-width: 66em) {
+  #start time { font-size: min(30vw, 50vh); }
+  #start .name { margin-bottom: 6rem; }  /* above the menu */
+}

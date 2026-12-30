@@ -5,6 +5,7 @@
 
 {% block content %}
 <main class="page welcome">
+  {% include "name.html" %}
   <h1>Welcome</h1>
   <p>This is your private journal and planner. Everything you write stays on this computer. Pick what you need, and change your mind any time in Settings.</p>
   {% with label = "Used Beton before? Import your export" %}{% include "import.html" %}{% endwith %}

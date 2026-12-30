@@ -91,7 +91,9 @@ def test_the_website_is_complete(tmp_path, monkeypatch):
     site = tmp_path / "site" / "beton"
     monkeypatch.setattr(build, "SITE", site)
     build.main()
-    text = "".join(file.read_text("utf-8") for file in site.glob("*.*") if file.suffix != ".zip")
+    text = "".join(
+        file.read_text("utf-8") for file in site.glob("*.*") if file.suffix not in {".zip", ".png"}
+    )
     for name in re.findall(
         r'(?:href|src|from|import|register\(|fetch\()[ =]?"(?:\./)?([\w/.-]+\.\w+)"', text
     ):
@@ -99,5 +101,6 @@ def test_the_website_is_complete(tmp_path, monkeypatch):
     for file in DEMO.glob("*.*"):
         if file.suffix in {".html", ".css", ".js", ".svg"}:
             assert (site / file.name).exists(), file.name
+    assert (site / "preview.png").exists()
     packed = ZipFile(site / "beton.zip").namelist()
     assert {"server.py", "journal.py", "beton/app.py", "fastapi/__init__.py"} <= set(packed)
