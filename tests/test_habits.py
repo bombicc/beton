@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 
+from beton.preferences import load_preferences
+
 TODAY = date.today()
 
 
@@ -60,45 +62,73 @@ def test_impossible_ratings_are_rejected(client):
 
 def test_your_own_ratings_are_like_any_other(client):
     for name in ("Stress", "Calm & <quiet>"):
-        client.post("/settings/ratings", data={"entry": name})
+        client.post("/lists/ratings", data={"entry": name})
         rate(client, name, 2)
     for page in ("/", "/habits", "/insights"):
         text = client.get(page).text
         assert "Stress" in text
         assert "Calm &amp; &lt;quiet&gt;" in text
-    client.put("/settings/ratings", data={"entry": ["Mood", "Energy"]})
+    client.delete("/lists/ratings", params={"entry": "Stress"})
     assert "Stress" not in client.get("/habits").text
+
+
+def rename(client, name, old, new):
+    return client.put(f"/lists/{name}", data={"old": old, "new": new})
 
 
 def test_a_renamed_rating_keeps_its_days(client):
     rate(client, "Mood", 4)
-    client.put("/settings/ratings", data={"entry": ["Feeling", "Energy"]})
-    page = client.get("/habits").text
+    page = rename(client, "ratings", "Mood", "Feeling").text
     assert "4 of 5" in page
     assert "Mood" not in page
 
 
-def test_a_renamed_habit_keeps_its_days(client):
-    client.put("/settings/habits", data={"entry": ["Raed", "Swim"]})
-    for ago in range(3):
-        client.post(f"/day/{TODAY - timedelta(days=ago)}/habit", data={"habit": "Raed"})
-    client.put("/settings/habits", data={"entry": ["Read", "Swim"]})
-    assert "3 days in a row" in client.get("/habits").text
-    client.put("/settings/habits", data={"entry": ["Swim", "Read"]})  # another order is no rename
-    assert "3 days in a row" in client.get("/habits").text
+def test_a_renamed_habit_keeps_its_days_and_its_place(client):
+    check(client, 0, 1, 2)
+    assert "3 days in a row" in rename(client, "habits", "Read", "Books").text
+    assert load_preferences().habits == ["Books", "Exercise"]
+
+
+def test_two_habits_cannot_get_the_same_name(client):
+    check(client, 0)
+    for answer in (
+        rename(client, "habits", "Exercise", " Read "),
+        client.post("/lists/habits", data={"entry": "Read"}),
+    ):
+        assert "You already have" in answer.headers["HX-Trigger"]
+    assert load_preferences().habits == ["Read", "Exercise"]
+    assert "1 day" in client.get("/habits").text
 
 
 def test_a_name_used_before_gets_the_days_of_both(client):
-    for habit, ago in [("Run", 0), ("Run", 1), ("Jog", 1), ("Jog", 2)]:
-        client.post(f"/day/{TODAY - timedelta(days=ago)}/habit", data={"habit": habit})
-    client.put("/settings/habits", data={"entry": ["Run"]})
-    client.put("/settings/habits", data={"entry": ["Jog"]})
-    assert "3 days in a row" in client.get("/habits").text
+    check(client, 0, 1)
+    client.post(f"/day/{TODAY - timedelta(days=2)}/habit", data={"habit": "Jog"})
+    assert "3 days in a row" in rename(client, "habits", "Read", "Jog").text
 
 
-def test_replacing_the_whole_list_moves_no_days(client):
-    client.put("/settings/habits", data={"entry": ["Read", "Swim"]})
-    client.post(f"/day/{TODAY}/habit", data={"habit": "Read"})
-    client.put("/settings/habits", data={"entry": ["Draw", "Walk"]})
-    client.put("/settings/habits", data={"entry": ["Read"]})
-    assert "1 day" in client.get("/habits").text
+def test_a_removed_habit_comes_back_with_its_days(client):
+    check(client, 0, 1)
+    page = client.delete("/lists/habits", params={"entry": "Read"}).text
+    assert "2 days in a row" not in page
+    assert "2 days in a row" in client.post("/lists/habits", data={"entry": "Read"}).text
+
+
+def test_the_order_is_yours(client):
+    client.post("/lists/habits", data={"entry": "Swim"})
+    client.post("/lists/habits/up", data={"entry": "Swim"})
+    assert load_preferences().habits == ["Read", "Swim", "Exercise"]
+    for odd in ("Read", "Gone"):  # the first one, and one that another tab removed
+        client.post("/lists/habits/up", data={"entry": odd})
+    assert load_preferences().habits == ["Read", "Swim", "Exercise"]
+
+
+def test_what_is_enough_sleep(client):
+    assert 'value="9"' in client.put("/habits/sleep", data={"hours": 9}).text
+    assert client.put("/habits/sleep", data={"hours": 0}).status_code == 422
+
+
+def test_sleep_that_is_removed_keeps_its_hours(client):
+    sleep(client, 8)
+    assert "8 hours" not in client.delete("/habits/sleep").text
+    assert 'name="hours"' not in client.get("/").text
+    assert "8 hours" in client.post("/habits/sleep").text

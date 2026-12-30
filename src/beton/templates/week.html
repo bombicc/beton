@@ -18,4 +18,4 @@
     </li>
   {% endfor %}
 </ol>
-{% include "legend.html" %}
+{% with shown = "week/%s" % first %}{% include "legend.html" %}{% endwith %}

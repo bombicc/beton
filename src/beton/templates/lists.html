@@ -1,0 +1,33 @@
+{# The lists that are yours: "habits", "ratings" and "questions". Import with context, for the preferences. #}
+{% from "macros.html" import actions, save %}
+
+{# Edit, Up and Remove for one of them, and the form that Edit opens. #}
+{% macro tools(list, entry, question="") %}
+{% call actions(entry, "/lists/%s?entry=%s" % (list, entry | urlencode), question) %}
+  {% if entry != preferences[list][0] %}<button id="up-{{ list }}-{{ entry | urlencode }}" class="quiet" hx-post="/lists/{{ list }}/up" hx-vals='{{ {"entry": entry} | tojson }}' aria-label="Move {{ entry }} up">Up</button>{% endif %}
+{% endcall %}
+<form class="change" hx-put="/lists/{{ list }}">
+  <input class="add" name="new" value="{{ entry }}" required autocomplete="off" aria-label="Name">
+  <input type="hidden" name="old" value="{{ entry }}">
+  {{ save() }}
+</form>
+{% endmacro %}
+
+{% macro add(list) %}
+<form class="new-entry" hx-post="/lists/{{ list }}">
+  <input id="new-{{ list }}" class="add" name="entry" required autocomplete="off" placeholder="Add a {{ list | trim("s") }}" aria-label="New {{ list | trim("s") }}">
+  <button class="quiet">Add</button>
+</form>
+{% endmacro %}
+
+{# A whole list, one below the other. #}
+{% macro whole(list) %}
+<div id="{{ list }}" hx-target="this" hx-select="#{{ list }}" hx-swap="outerHTML">
+  <ul class="rows">
+    {% for entry in preferences[list] %}
+      <li id="{{ list }}-{{ entry | urlencode }}" class="editable"><span>{{ entry }}</span>{{ tools(list, entry) }}</li>
+    {% endfor %}
+  </ul>
+  {{ add(list) }}
+</div>
+{% endmacro %}

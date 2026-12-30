@@ -1,1 +1,6 @@
-<p class="legend">Nothing done {% for level in range(6) %}<i class="level-{{ level }}"></i>{% endfor %} {{ preferences.full_day }} or more done</p>
+{# `shown` is the address of the calendar above it, which gets new shades. #}
+<p class="legend">Nothing done {% for level in range(6) %}<i class="level-{{ level }}"></i>{% endfor %}
+  <select name="full_day" aria-label="How much makes a day darkest" title="How much makes a day darkest" hx-post="/settings/choices" hx-swap="none"
+          hx-on::after-request="htmx.ajax('GET', '/calendar/{{ shown }}', '#calendar')">
+    {% for number in [3, 5, 8, 12, preferences.full_day] | unique | sort %}<option {{ "selected" if number == preferences.full_day }}>{{ number }}</option>{% endfor %}
+  </select> or more done</p>

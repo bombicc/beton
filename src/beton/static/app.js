@@ -198,7 +198,7 @@ document.addEventListener("htmx:afterSwap", () => {
 });
 
 document.addEventListener("htmx:afterSettle", () => {
-  if (byKeyboard && document.activeElement === document.body) find("main .add")?.focus();
+  if (byKeyboard && document.activeElement === document.body) find("main .add:not(.change *)")?.focus();
 });
 
 // New colours are there all at once, or some parts would fade behind the rest.
@@ -233,7 +233,7 @@ document.addEventListener("htmx:afterSettle", ({ target }) => {
 
 document.addEventListener("click", ({ target }) => {
   if (!target.matches(".up")) return;
-  const row = target.closest("li, .option");
+  const row = target.closest(".option");
   row.previousElementSibling.before(row);
   const isFirst = !row.previousElementSibling;  // there it has no button
   (isFirst ? row.nextElementSibling.querySelector(".up") : target).focus();
@@ -312,9 +312,15 @@ document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
   target.reset();
   find("#quick").close();
   if (detail.xhr.status === 204 && detail.pathInfo.requestPath === location.pathname) return location.reload();  // Notes
-  find("#added").textContent = target.dataset.added;
-  setTimeout(() => { find("#added").textContent = ""; }, 3000);
+  tell(target.dataset.added);
 });
+
+function tell(text) {
+  find("#added").textContent = text;
+  setTimeout(() => { find("#added").textContent = ""; }, 3000);
+}
+
+document.addEventListener("tell", ({ detail }) => tell(detail.value));  // Beton answered with something to say
 
 // Evening review: "Next" also adds what is still in the text field.
 

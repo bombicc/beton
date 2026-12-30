@@ -1,7 +1,8 @@
-{# Edit and Remove for a row. `question` is asked before removing. #}
+{# Edit and Remove for a row. `question` is asked before removing. A caller can add something in between. #}
 {% macro actions(name, address, question="") %}
 <div class="actions">
   <button type="button" class="quiet edit" aria-label="Edit {{ name }}">Edit</button>
+  {% if caller %}{{ caller() }}{% endif %}
   <button class="quiet" hx-delete="{{ address }}" hx-swap="outerHTML swap:.15s" hx-on::before-on-load="this.closest('.editable').classList.add('gone')" hx-confirm="{{ question or "Remove “" ~ name ~ "”?" }}" aria-label="Remove {{ name }}">Remove</button>
 </div>
 {% endmacro %}

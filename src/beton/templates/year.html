@@ -11,4 +11,4 @@
   {% endfor %}
 </div>
 {{ look_back(story, year | string) }}
-{% include "legend.html" %}
+{% with shown = year %}{% include "legend.html" %}{% endwith %}

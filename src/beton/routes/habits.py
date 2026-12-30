@@ -1,10 +1,13 @@
 """The habits page."""
 
-from fastapi import APIRouter, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Form, Request
+from fastapi.responses import RedirectResponse
 
 from beton.database import Database, is_unused
 from beton.habits import count_streak, days_checked, habit_row, rating_rows
-from beton.preferences import load_preferences
+from beton.preferences import change_preferences, load_preferences
 from beton.tables import HabitCheck, Score, Sleep
 from beton.templating import render
 
@@ -27,6 +30,27 @@ def habits(request: Request, database: Database):
         habits_are_unused=is_unused(database, HabitCheck),
         ratings_are_unused=is_unused(database, Score) and is_unused(database, Sleep),
     )
+
+
+@router.post("/sleep")
+def add_sleep():
+    return change_sleep(sleep=True)
+
+
+@router.put("/sleep")
+def choose_enough_sleep(hours: Annotated[int, Form(ge=1, le=24)]):
+    """Insights compares your nights with this."""
+    return change_sleep(good_sleep=hours)
+
+
+@router.delete("/sleep")
+def remove_sleep():
+    return change_sleep(sleep=False)
+
+
+def change_sleep(**changes):
+    change_preferences(**changes)
+    return RedirectResponse("/habits", status_code=303)
 
 
 def summarise(longest: int) -> tuple[int, str]:

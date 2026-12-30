@@ -1,29 +1,29 @@
 """The settings screen. Every change is saved immediately."""
 
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Form, Request, Response
 from fastapi import Path as PathParameter
 
-from beton.database import Database
 from beton.export import get_safety_copies
-from beton.habits import rename
-from beton.preferences import Choices, change_preferences, data_dir, load_preferences
-from beton.tables import HabitCheck, Score
+from beton.preferences import Choices, change_preferences, data_dir
 from beton.templating import render
 
 router = APIRouter(prefix="/settings")
 
-ListName = Literal["habits", "ratings", "questions"]
-RENAMED = {"habits": HabitCheck.habit, "ratings": Score.rating}  # where their days are
 ARROW = Path(__file__).parent.parent / "static" / "cursors" / "cobalt.svg"
 
 
 @router.get("")
 def settings(request: Request):
     return render(request, "settings.html", safety_copies=get_safety_copies(), data_dir=data_dir())
+
+
+@router.get("/guide")
+def guide(request: Request):
+    return render(request, "guide.html")
 
 
 @router.get("/arrow/{colour}.svg")
@@ -58,35 +58,3 @@ def change_modules(
     change_preferences(order=order, disabled_modules=set(order) - set(enabled))
     page = urlsplit(request.headers.get("hx-current-url", "/settings"))
     return render(request, "menu.html", path=page.path)
-
-
-@router.post("/{name}")
-def add_entry(request: Request, name: ListName, entry: Annotated[str, Form()]):
-    return save_entries(request, name, [*getattr(load_preferences(), name), entry])
-
-
-@router.put("/{name}")
-def change_entries(
-    request: Request,
-    database: Database,
-    name: ListName,
-    entry: Annotated[list[str], Form(default_factory=list)],
-):
-    """Save the whole list. If one habit or rating has another text, it was renamed."""
-    before, after = getattr(load_preferences(), name), [text.strip() for text in entry]
-    changed = [pair for pair in zip(before, after, strict=False) if pair[0] != pair[1]]
-    if name in RENAMED and len(before) == len(after) and len(changed) == 1:
-        [(old, new)] = changed
-        if new and new not in before:
-            rename(database, RENAMED[name], old, new)
-    return save_entries(request, name, entry)
-
-
-def save_entries(request: Request, name: ListName, entries: list[str]):
-    """Save a list without blanks or repeats, and show it again if there were any."""
-    kept = list(dict.fromkeys(entry.strip() for entry in entries if entry.strip()))
-    change_preferences(**{name: kept})
-    page = render(request, "entries.html", name=name)
-    if len(kept) < len(entries):
-        page.headers.update({"HX-Retarget": f"#{name}", "HX-Reswap": "outerHTML"})
-    return page

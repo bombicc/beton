@@ -1,17 +1,20 @@
 {% extends "base.html" %}
-{% from "macros.html" import short_date %}
+{% from "macros.html" import actions, save, short_date %}
 {% import "examples.html" as examples %}
+{% import "lists.html" as lists with context %}
 
 {% block title %}Habits{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/habits.css">{% endblock %}
 
+{# One habit or rating. A caller adds what can be changed about it. #}
 {% macro strip(name, cells, note="") %}
-<li>
+<li id="strip-{{ name | urlencode }}" class="editable">
   <strong>{{ name }}</strong>
   <span class="strip">
     {% for cell in cells %}<a class="level-{{ cell.level }}" href="/day/{{ cell.day }}" title="{{ short_date(cell.day) }}: {{ cell.label }}" aria-label="{{ name }}, {{ short_date(cell.day) }}: {{ cell.label }}"></a>{% endfor %}
   </span>
   <small>{{ note }}</small>
+  {{ caller() }}
 </li>
 {% endmacro %}
 
@@ -23,29 +26,50 @@
 <main class="page">
   {% include "summary.html" %}
 
-  <section>
-    <header>
-      <h2>Last 30 days</h2>
-      <p>You tick habits below your journal and choose them in <a href="/settings#habits">Settings</a>. Every square opens its day.</p>
-    </header>
-    {% if preferences.examples and habits_are_unused %}{{ examples.strips({"Read": "444044440444404444444044444444", "Exercise": "400400404004004040040040400404"}) }}
-    {% else %}<ul class="strips">
-      {% for habit, (streak, cells) in habits.items() %}
-        {{ strip(habit, cells, "" if not streak else "1 day" if streak == 1 else streak ~ " days in a row") }}
-        {% if loop.last %}{{ dates(cells) }}{% endif %}
-      {% else %}
-        <li><p>No habits yet. Add some in <a href="/settings#habits">Settings</a>.</p></li>
-      {% endfor %}
-    </ul>{% endif %}
-  </section>
+  {% set kept = " Its days are kept, and come back if you add it again." %}
+  <div id="lists" hx-target="this" hx-select="#lists" hx-select-oob="#summary" hx-swap="outerHTML">
+    <section>
+      <header>
+        <h2>Last 30 days</h2>
+        <p>Tick your habits off below your journal. Every square opens its day.</p>
+      </header>
+      <div>
+        <ul class="strips">
+          {% for habit, (streak, cells) in habits.items() %}
+            {% call strip(habit, cells, "" if not streak else "1 day" if streak == 1 else streak ~ " days in a row") %}{{ lists.tools("habits", habit, "Remove “" ~ habit ~ "”?" ~ kept) }}{% endcall %}
+            {% if loop.last %}{{ dates(cells) }}{% endif %}
+          {% endfor %}
+        </ul>
+        {{ lists.add("habits") }}
+        {% if preferences.examples and habits_are_unused %}{{ examples.strips({"Swim": "444044440444404444044444044444", "Draw": "400400404004404004040040400404"}) }}{% endif %}
+      </div>
+    </section>
 
-  <section>
-    <header>
-      <h2>How you felt</h2>
-      <p>The stronger the colour, the higher the number. You choose what to rate in <a href="/settings#your-ratings">Settings</a>.</p>
-    </header>
-    {% if preferences.examples and ratings_are_unused %}{{ examples.strips({"Mood": "324354233454323445345334544354", "Slept": "233214432343221344323443213344"}) }}
-    {% else %}<ul class="strips">{% for name, cells in ratings %}{{ strip(name, cells) }}{% if loop.last %}{{ dates(cells) }}{% endif %}{% else %}<li><p>No ratings yet. Add some in <a href="/settings#your-ratings">Settings</a>.</p></li>{% endfor %}</ul>{% endif %}
-  </section>
+    <section>
+      <header>
+        <h2>How you felt</h2>
+        <p>Rate your days from 1 to 5, for anything you like, such as stress or focus. The stronger the colour, the higher the number.</p>
+      </header>
+      <div>
+        <ul class="strips">
+          {% for name, cells in ratings %}
+            {% call strip(name, cells) %}
+              {% if loop.last and preferences.sleep %}
+                {{ actions("Slept", "/habits/sleep", "Remove “Slept”?" ~ kept) }}
+                <form class="change" hx-put="/habits/sleep">
+                  <label>Enough sleep <input class="hours" type="number" name="hours" value="{{ preferences.good_sleep }}" min="1" max="24" required> hours</label>
+                  {{ save() }}
+                </form>
+              {% else %}{{ lists.tools("ratings", name, "Remove “" ~ name ~ "”?" ~ kept) }}{% endif %}
+            {% endcall %}
+            {% if loop.last %}{{ dates(cells) }}{% endif %}
+          {% endfor %}
+        </ul>
+        {{ lists.add("ratings") }}
+        {% if not preferences.sleep %}<button class="quiet" hx-post="/habits/sleep">Add how long you slept</button>{% endif %}
+        {% if preferences.examples and ratings_are_unused %}{{ examples.strips({"Focus": "324354233454323445345334544354", "Calm": "233214432343221344323443213344"}) }}{% endif %}
+      </div>
+    </section>
+  </div>
 </main>
 {% endblock %}
