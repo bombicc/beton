@@ -35,8 +35,9 @@ def draw_arrow(colour: Annotated[str, PathParameter(pattern="^[0-9a-f]{6}$")]):
 
 
 @router.post("/choices")
-def change_choices(choices: Annotated[Choices, Form()]):
-    change_preferences(**choices.model_dump(exclude_unset=True))
+async def change_choices(request: Request, choices: Annotated[Choices, Form()]):
+    sent = await request.form()  # some versions of FastAPI fill in the rest
+    change_preferences(**choices.model_dump(include=set(sent)))
     return Response(status_code=204)
 
 
