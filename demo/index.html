@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-colour="cobalt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A free, private journal and planner that runs on your own computer. Try it right here.">
+  <title>Beton: your day on one page, your year on one wall</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="preload" href="app/static/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="first.css">
+  <script src="first.js" type="module"></script>
+</head>
+<body>
+<section id="first">
+  <main id="year">
+    <div id="wall" tabindex="0" role="application" aria-label="A year of days. Move with the arrow keys, press space to get something done."></div>
+    <div class="headline"><h1></h1></div>
+    <div class="headline on-dark" aria-hidden="true"><h1></h1></div>
+  </main>
+  <div class="offer">
+    <p id="count">A normal year, over by January.
+Paint the rest.</p>
+    <div class="act">
+      <div>
+        <button id="go">Stop reading. Try it.</button>
+        <p id="status" class="small" role="status"></p>
+      </div>
+      <div class="computer">
+        <button class="command" aria-label="Copy uvx beton"><code>uvx beton</code><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sheets" d="M8 8h13v13H8zM16 8V3H3v13h5"/><path class="tick" d="M3 13l6 6L21 5"/></svg></button>
+        <p class="small" id="copied" role="status" hidden>Copied. Paste it in a terminal.</p>
+        <p class="small" id="needs">Or start your own. Needs <a target="_blank" href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>.</p>
+      </div>
+      <div class="phone">
+        <p>Your own Beton needs a computer.</p>
+        <button class="send">Send yourself the link</button>
+      </div>
+    </div>
+    <p id="about">A free journal and planner for Mac, Linux and Windows.<br>No account, no cloud: your journal is a folder on your computer.</p>
+    <p id="star" class="small">Too busy to try it? <a target="_blank" href="https://github.com/bombicc/beton">Give it a star on GitHub.</a> That counts as one thing done today.</p>
+    <p id="colours">
+      <span>Don’t like blue?</span>
+      <button data-pick="cobalt" aria-label="Cobalt" aria-pressed="true"></button>
+      <button data-pick="rust" aria-label="Rust" aria-pressed="false"></button>
+      <button data-pick="moss" aria-label="Moss" aria-pressed="false"></button>
+    </p>
+  </div>
+</section>
+<section id="demo" inert>
+  <div id="bar">
+    <p><span class="computer">This is somebody else’s year.</span> <b id="hint" role="status"></b></p>
+    <a class="computer" target="_blank" href="https://github.com/bombicc/beton">GitHub</a>
+    <button id="story">Look back at the year</button>
+    <button class="computer command" aria-label="Copy uvx beton"><code>uvx beton</code><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sheets" d="M8 8h13v13H8zM16 8V3H3v13h5"/><path class="tick" d="M3 13l6 6L21 5"/></svg></button>
+    <button class="phone send">Send link</button>
+  </div>
+  <div id="window"></div>
+</section>
+</body>
+</html>
