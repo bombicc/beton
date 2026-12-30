@@ -1,14 +1,15 @@
 {# The lists that are yours: "habits", "ratings" and "questions". Import with context, for the preferences. #}
 {% from "macros.html" import actions, save %}
 
-{# Edit, Up and Remove for one of them, and the form that Edit opens. #}
-{% macro tools(list, entry, question="") %}
+{# Edit, Up and Remove for one of them, and the form that Edit opens. `day` has the answer to a question. #}
+{% macro tools(list, entry, question="", day="") %}
 {% call actions(entry, "/lists/%s?entry=%s" % (list, entry | urlencode), question) %}
   {% if entry != preferences[list][0] %}<button id="up-{{ list }}-{{ entry | urlencode }}" class="quiet" hx-post="/lists/{{ list }}/up" hx-vals='{{ {"entry": entry} | tojson }}' aria-label="Move {{ entry }} up">Up</button>{% endif %}
 {% endcall %}
 <form class="change" hx-put="/lists/{{ list }}">
   <input class="add" name="new" value="{{ entry }}" required autocomplete="off" aria-label="Name">
   <input type="hidden" name="old" value="{{ entry }}">
+  {% if day %}<input type="hidden" name="day" value="{{ day }}">{% endif %}
   {{ save() }}
 </form>
 {% endmacro %}

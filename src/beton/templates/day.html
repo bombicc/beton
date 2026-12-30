@@ -17,14 +17,12 @@
   </section>
 
   {% if answers %}
-    <section class="answers">{% for answer in answers %}<h2>{{ answer.question }}</h2><p id="answer-{{ answer.question }}">{{ answer.text }}</p>{% endfor %}</section>
+    <section id="answers" class="answers">{% for answer in answers %}<h2>{{ answer.question }}{% if loop.first %} <a class="quiet" href="/review/{{ day }}">Edit</a>{% endif %}</h2><p id="answer-{{ answer.question }}">{{ answer.text }}</p>{% endfor %}</section>
   {% endif %}
 
   {% if day <= today() %}
     {% if "habits" not in preferences.disabled_modules %}{% include "habits_today.html" %}{% endif %}
-    {% if review_steps %}
-      {% if still_up %}<a class="quiet" href="/review/{{ day_before }}/plan">Still up? Review yesterday</a>{% endif %}
-      <a class="button" href="/review/{{ day }}/{{ review_steps[0] }}">{{ "Evening review" if day == today() else "Review this day" }}</a>
-    {% endif %}
+    {% if still_up %}<a class="quiet" href="/day/{{ day_before }}">Still up? Go back to yesterday</a>{% endif %}
+    {% if preferences.review %}<div class="closing"><a class="button" href="/review/{{ day }}">{{ "Evening review" if day == today() else "Review this day" }}</a></div>{% endif %}
   {% endif %}
 </div>

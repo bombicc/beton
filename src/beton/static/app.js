@@ -322,10 +322,10 @@ function tell(text) {
 
 document.addEventListener("tell", ({ detail }) => tell(detail.value));  // Beton answered with something to say
 
-// Evening review: "Next" also adds what is still in the text field.
+// Evening review: "Finish" also adds what is still in the text field.
 
 document.addEventListener("click", (event) => {
-  const link = event.target.closest(".review a, #steps a");
+  const link = event.target.closest(".review a, #panel a");
   const add = find("#add");
   if (!link || !add?.value.trim()) return;
   event.preventDefault();

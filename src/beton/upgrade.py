@@ -1,4 +1,7 @@
-"""Bring along what an older Beton saved, when mood and energy were the only ratings."""
+"""Bring along what an older Beton saved.
+
+Mood and energy were the only ratings, and the evening review had steps to switch off.
+"""
 
 from sqlalchemy import Connection, inspect, text
 
@@ -36,4 +39,5 @@ def upgrade_export(tables: dict[str, list[dict]]) -> None:
 
 def upgrade_settings(values: dict) -> dict:
     used = [rating for switch, rating in OLD_RATINGS.items() if values.get(switch, True)]
-    return {"ratings": used} | values
+    review = values.get("review_questions", True) or values.get("review_tomorrow", True)
+    return {"ratings": used, "review": review} | values

@@ -14,8 +14,6 @@
 /* What is only on one of the pages makes room first, so words never lie on top of each other. */
 ::view-transition-old(*):only-child { animation: leave .07s linear both; }
 ::view-transition-new(*):only-child { animation: arrive .26s .05s cubic-bezier(.2, .8, .2, 1) both; }
-::view-transition-old(step-plan) { display: none; }  /* two lines as the title, one line below it */
-::view-transition-new(step-plan) { animation: none; }
 #menu.open, #menu.open span { view-transition-name: none !important; }
 ::view-transition-old(root) { animation: leave .07s linear both; }
 ::view-transition-new(root) { animation: arrive .26s .05s cubic-bezier(.2, .8, .2, 1) both; }

@@ -1,49 +1,38 @@
 {% extends "base.html" %}
+{% import "lists.html" as lists with context %}
 
 {% block title %}Evening review{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/day.css"><link rel="stylesheet" href="/static/css/review.css">{% endblock %}
 
 {% block content %}
-<nav id="steps" aria-label="Evening review">
-  <p>Step {{ steps.index(step) + 1 }} of {{ steps | length }}</p>
-  {% for each in steps %}
-    <a href="/review/{{ reviewed }}/{{ each }}" {% if each == step %}aria-current="step"{% endif %}><span style="view-transition-name: step-{{ each }}">{{ titles[each] }}</span></a>
-  {% endfor %}
-  <a class="close" href="/day/{{ reviewed }}"><span style="view-transition-name: step-close">Close</span></a>
+<nav id="panel" aria-label="Evening review">
+  <strong>Evening review</strong>
+  <a href="/day/{{ reviewed }}">Close</a>
 </nav>
 <main class="review">
   <header>
-    <h1 id="summary">{{ day_names[day.weekday()] }} {{ day.day }} {{ month_names[day.month] }}</h1>
+    <h1 id="summary">{{ day_names[reviewed.weekday()] }} {{ reviewed.day }} {{ month_names[reviewed.month] }}</h1>
     <span id="saved" role="status"></span>
   </header>
 
-  {% if step == "habits" %}
-    {% if preferences.habits %}
-      <section>
-        <h2>Habits</h2>
-        <div class="habits">{% for habit in preferences.habits %}{% include "habit.html" %}{% endfor %}</div>
-      </section>
-    {% endif %}
-    {% if preferences.ratings or preferences.sleep %}<section><h2>Ratings</h2>{% include "ratings.html" %}</section>{% endif %}
-  {% elif step == "questions" %}
-    {% for question in preferences.questions %}
-      <form class="question" hx-put="/review/{{ reviewed }}/answers" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
-        <input type="hidden" name="question" value="{{ question }}">
-        <label><strong>{{ question }}</strong><textarea name="text">
+  <div id="questions" hx-target="this" hx-select="#questions" hx-swap="outerHTML">
+    <ul>
+      {% for question in preferences.questions %}
+        <li id="question-{{ question | urlencode }}" class="editable">
+          <form class="question" hx-put="/review/{{ reviewed }}/answers" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
+            <input type="hidden" name="question" value="{{ question }}">
+            <label><strong>{{ question }}</strong><textarea name="text">
 {{ answers[question] }}</textarea></label>
-      </form>
-    {% endfor %}
-  {% elif step == "plan" %}
-    {# What you add while looking back has already happened. #}
-    <div hx-vals='{"done": true}'>{% include "plan.html" %}</div>
-  {% else %}
-    {% include "plan.html" %}
-  {% endif %}
+          </form>
+          {{ lists.tools("questions", question, "Remove “" ~ question ~ "”? What you answered stays on its days.", day=reviewed) }}
+        </li>
+      {% endfor %}
+    </ul>
+    {{ lists.add("questions") }}
+  </div>
 
-  <nav>
-    {% if back %}<a class="quiet" href="/review/{{ reviewed }}/{{ back }}">Back</a>{% endif %}
-    {% if next %}<a class="button" href="/review/{{ reviewed }}/{{ next }}">Next</a>
-    {% else %}<a class="button" href="/day/{{ reviewed }}">Finish</a>{% endif %}
-  </nav>
+  {% if day %}{% include "plan.html" %}{% endif %}
+
+  <nav><a class="button" href="/day/{{ reviewed }}#answers">Finish</a></nav>
 </main>
 {% endblock %}

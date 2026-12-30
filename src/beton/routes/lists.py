@@ -4,16 +4,17 @@ You change them on the pages that use them, so every answer is that page again.
 """
 
 import json
+from datetime import date
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Form, Request, Response
 from fastapi.responses import RedirectResponse
 
-from beton.database import Database
+from beton.database import Database, save_row
 from beton.habits import rename
 from beton.preferences import change_preferences, load_preferences
-from beton.tables import HabitCheck, Score
+from beton.tables import HabitCheck, ReviewAnswer, Score
 
 router = APIRouter(prefix="/lists/{name}")
 
@@ -33,8 +34,18 @@ def add_entry(request: Request, name: ListName, entry: Entry):
 
 
 @router.put("")
-def rename_entry(request: Request, database: Database, name: ListName, old: Entry, new: Entry):
-    """Give an entry another name. The days of a habit or rating come along."""
+def rename_entry(
+    request: Request,
+    database: Database,
+    name: ListName,
+    old: Entry,
+    new: Entry,
+    day: Annotated[date | None, Form()] = None,
+):
+    """Give an entry another name. The days of a habit or rating come along.
+
+    For a question only the answer of the day you see does. The older ones answered the old one.
+    """
     entries, new = getattr(load_preferences(), name), new.strip()
     if not new or new == old or old not in entries:
         return show_page_again(request)
@@ -42,6 +53,10 @@ def rename_entry(request: Request, database: Database, name: ListName, old: Entr
         return refuse(new)
     if name in DAYS:
         rename(database, DAYS[name], old, new)
+    elif answer := database.get(ReviewAnswer, (day, old)):
+        save_row(database, ReviewAnswer(day=day, question=new, text=answer.text))
+        database.delete(answer)
+        database.commit()
     change_preferences(**{name: [new if entry == old else entry for entry in entries]})
     return show_page_again(request)
 

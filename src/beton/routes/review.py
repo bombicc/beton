@@ -1,48 +1,31 @@
-"""The evening review: close the day in a few short steps."""
+"""The evening review: what today itself doesn't ask, on one page."""
 
 from datetime import date, timedelta
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, Form, Request, Response
-from fastapi.responses import RedirectResponse
 from sqlmodel import select
 
 from beton.database import Database, save_row
-from beton.review import TITLES, available_steps
-from beton.routes.today import get_habits, get_plan
+from beton.routes.today import CalendarDay, get_plan
 from beton.tables import ReviewAnswer
 from beton.templating import render
 
 router = APIRouter(prefix="/review")
 
 
-@router.get("/{day}/{step}")
-def review(
-    request: Request,
-    database: Database,
-    day: date,
-    step: Literal["plan", "habits", "questions", "tomorrow"],
-):
-    steps = available_steps(day)
-    if step not in steps:
-        return RedirectResponse(f"/review/{day}/{steps[0]}" if steps else f"/day/{day}")
-    position = steps.index(step)
-    if step == "habits":
-        context = {"day": day} | get_habits(database, day)
-    elif step == "questions":
-        context = {"day": day, "answers": get_answers(database, day)}
-    else:
-        context = get_plan(database, day if step == "plan" else day + timedelta(days=1))
+@router.get("/{day}")
+def review(request: Request, database: Database, day: CalendarDay):
+    """Your questions, then the next day's plan, unless that day is over too."""
+    tomorrow = day + timedelta(days=1)
+    plan = get_plan(database, tomorrow) if tomorrow >= date.today() else {}
+    answers = database.exec(select(ReviewAnswer).where(ReviewAnswer.day == day))
     return render(
         request,
         "review.html",
         reviewed=day,
-        step=step,
-        steps=steps,
-        titles=TITLES,
-        back=steps[position - 1] if position else None,
-        next=steps[position + 1] if position + 1 < len(steps) else None,
-        **context,
+        answers={answer.question: answer.text for answer in answers},
+        **plan,
     )
 
 
@@ -55,8 +38,3 @@ def write_answer(
 ):
     save_row(database, ReviewAnswer(day=day, question=question, text=text))
     return Response(status_code=204)
-
-
-def get_answers(database: Database, day: date) -> dict[str, str]:
-    answers = database.exec(select(ReviewAnswer).where(ReviewAnswer.day == day))
-    return {answer.question: answer.text for answer in answers}
