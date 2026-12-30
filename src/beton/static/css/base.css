@@ -187,6 +187,8 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
   #more { display: block; order: 2; color: #a2a29f; }
   #add-anything { display: block; order: 1; margin: 0 0 0 auto; padding: .5rem 1.1rem; }
 
+  #menu:not(.open, :has(#add-anything)) #more { margin-left: auto; }
+
   /* The page you are on is always one of those shown. */
   #menu:not(.open) :is(.switches, a:nth-of-type(n + 6):not([aria-current])),
   #menu:not(.open):has(a[aria-current]:nth-of-type(n + 6)) a:nth-of-type(5) { display: none; }
@@ -212,6 +214,7 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
   #menu { position: fixed; inset: auto 0 0; justify-content: space-between; gap: 0; height: var(--bar); padding: 0 var(--gap) env(safe-area-inset-bottom); }
   #menu:not(.open) a, #more { padding: .9rem 0; font-size: 1.0625rem; line-height: 1.6; letter-spacing: -.03em; }
   #add-anything { margin: 0; padding: .5rem .8rem; }
+  #menu:not(.open, :has(#add-anything)) #more { margin: 0; }
 
   #menu:not(.open) a:nth-of-type(n + 4):not([aria-current]),
   #menu:not(.open):has(a[aria-current]:nth-of-type(n + 4)) a:nth-of-type(3) { display: none; }

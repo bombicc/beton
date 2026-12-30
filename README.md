@@ -23,7 +23,7 @@ This needs [uv](https://docs.astral.sh/uv/getting-started/installation/), a smal
 
 <p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/today-dark.png">
-  <img src="docs/today.png" alt="A month of blue squares next to today, with its plan, its journal and a photo of two coffees">
+  <img src="docs/today.png" alt="A month of blue squares next to today, with its plan, its journal and a photo of a coffee">
 </picture></p>
 
 ## Look back
@@ -44,7 +44,7 @@ See your whole year on one screen, here in dark mode. Or open the week and drag 
 
 <p>
   <img src="docs/year-dark.png" width="408" alt="Twelve months of days in shades of blue on black">
-  <img src="docs/week.png" width="408" alt="Seven days with their plans and an interview">
+  <img src="docs/week.png" width="408" alt="Seven days with their plans and three follow-ups on job applications">
 </p>
 
 Insights compares what you planned with what you really did. Habits shows your streaks, your mood and your sleep.
