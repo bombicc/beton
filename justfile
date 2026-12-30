@@ -12,6 +12,11 @@ run:
 test:
     uv run pytest
 
+# Build the website with the demo and show it at http://localhost:4900/beton/
+demo:
+    uv run python demo/build.py
+    uv run python -m http.server 4900 --directory site
+
 # Look for mistakes and untidy code
 check:
     uv run ruff check

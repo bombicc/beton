@@ -1,0 +1,236 @@
+// Loads the real Beton next to the first screen, and slides over to it.
+
+import { calm, find, lastCells, squareAt, theme } from "./wall.js";
+
+const PROJECT = "https://github.com/bombicc/beton";
+let ready = false;
+let wanted = false;
+let failed = false;
+
+// ---- The way into the demo and back ----
+
+const go = find("#go");
+let label;  // what the button says while nobody waits
+go.onclick = () => {
+  if (failed) return location.assign(`${PROJECT}#readme`);
+  if (ready) return enter();
+  if (!wanted) label = go.textContent;
+  wanted = true;
+  go.textContent = "Opening in a moment";
+};
+onpopstate = ({ state }) => show(Boolean(state?.demo));
+
+function enter() {
+  if (wanted) go.textContent = label;
+  wanted = false;
+  history.pushState({ demo: true }, "");  // so that the browser's Back button leads back here
+  show(true);
+}
+
+function show(demo) {
+  const isOpen = document.body.classList.contains("open");
+  if (demo === isOpen || (demo && !ready)) return;
+  find("#demo").inert = !demo;
+  find("#first").inert = demo;
+  if (demo && !calm) carryMonth();
+  document.body.classList.toggle("open", demo);
+  if (!demo) return go.focus({ preventScroll: true });
+  const arrived = () => find("iframe").focus({ preventScroll: true });  // earlier, the slide would jump
+  if (calm) arrived();
+  else find("#demo").addEventListener("transitionend", arrived, { once: true });
+}
+
+// A month of squares travels along and becomes the demo's calendar. Without a calendar, the demo just slides.
+function carryMonth() {
+  const frame = find("iframe");
+  const targets = [...frame.contentDocument.querySelectorAll(".wall .square")];
+  if (!targets.length) return;
+  const scale = frame.getBoundingClientRect().width / frame.offsetWidth;
+  const spots = targets.map((target) => {
+    const { x, y, width, height } = target.getBoundingClientRect();
+    return new DOMRect(x * scale, y * scale + frameSpace.offsetTop, width * scale, height * scale);
+  });
+  const left = Math.min(...spots.map(({ x }) => x));
+  const top = Math.min(...spots.map(({ y }) => y));
+  const [{ width, height }] = spots;
+  const weeks = Math.round((Math.max(...spots.map(({ bottom }) => bottom)) - top) / height);
+  const [firstColumn, firstRow] = lastCells(7, weeks);
+
+  targets.forEach((target, n) => {
+    const { x, y } = spots[n];
+    const column = firstColumn + Math.round((x - left) / width);
+    const from = squareAt(column, firstRow + Math.round((y - top) / height));
+
+    const copy = document.createElement("div");
+    copy.className = "flying";
+    copy.style.cssText = `left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px`;
+    document.body.append(copy);
+    target.style.visibility = "hidden";
+    const flight = copy.animate([
+      { transform: `translate(${from.x - x}px, ${from.y - y}px) scale(${from.w / width}, ${from.h / height})`, background: from.colour },
+      { transform: "none", background: frame.contentWindow.getComputedStyle(target).backgroundColor },
+    ], { duration: 850, easing: "cubic-bezier(.76, 0, .18, 1)", fill: "both" });
+    flight.onfinish = () => {
+      target.style.visibility = "";
+      copy.remove();
+    };
+  });
+}
+
+// ---- The bar above the demo ----
+
+// Three things to try, one after the other. What the demo asks Beton for shows if somebody did it.
+const HINTS = [
+  { text: "Try it: tick off “Gym”.", doing: /^POST \/plan\/\d+\/done/ },
+  { text: "See? One thing done. Now click another day.", doing: /^GET \/day\// },
+  { text: "Now look back at the whole year.", doing: /^GET \/look-back\// },
+];
+
+function guide(asked) {
+  const step = HINTS.find(({ doing }) => doing.test(asked));
+  if (step) step.done = true;
+  const next = HINTS.find(({ done }) => !done);
+  const text = next?.text ?? "That’s it. Now start your own.";
+  if (find("#hint").textContent !== text) find("#hint").textContent = text;
+  find("#bar").classList.toggle("done", !next);
+}
+
+find("#story").onclick = () => {
+  const demo = find("iframe").contentWindow;
+  const day = new demo.Date();
+  day.setDate(day.getDate() - 60);  // in January, the year to look back at is the last one
+  demo.location.assign(new URL(`app/look-back/${day.getFullYear()}`, location));
+};
+
+async function copy(text, answer) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    return answer("refused");
+  }
+  answer("copied");
+}
+for (const button of document.querySelectorAll(".command")) {
+  let timer;
+  const show = (answer) => {
+    clearTimeout(timer);
+    button.classList.toggle("copied", answer === "copied");
+    find("#copied").textContent = answer === "refused" ? "Your browser said no. Type it." : "Copied. Paste it in a terminal.";
+    find("#copied").hidden = !answer;
+    find("#needs").hidden = Boolean(answer);
+    if (answer) timer = setTimeout(show, 2200);
+  };
+  button.onclick = () => copy("uvx beton", show);
+}
+for (const button of document.querySelectorAll(".send")) {
+  const url = new URL(".", location).href;
+  const label = button.textContent;
+  const show = (answer) => {
+    button.textContent = answer === "copied" ? "Copied" : label;
+    if (answer) setTimeout(show, 2200);
+  };
+  button.onclick = () => navigator.share ? navigator.share({ title: "Beton", url }).catch(() => {}) : copy(url, show);
+}
+
+// ---- Your colour, here and in the demo ----
+
+for (const button of document.querySelectorAll("[data-pick]")) {
+  button.onclick = () => {
+    document.documentElement.dataset.colour = button.dataset.pick;
+    for (const each of document.querySelectorAll("[data-pick]")) each.ariaPressed = each === button;
+    if (ready) bringColour();
+  };
+}
+
+async function bringColour() {
+  const { colour } = document.documentElement.dataset;
+  await fetch("app/settings/choices", { method: "POST", body: new URLSearchParams({ colour }) });
+  const page = find("iframe")?.contentDocument.documentElement;
+  if (page) page.dataset.colour = colour;
+}
+
+// ---- The size of the demo ----
+
+// A whole day needs some height. In a low window, the demo gets a little smaller instead of being cut off.
+const DAY_HEIGHT = 890;
+const frameSpace = find("#window");
+new ResizeObserver(() => {
+  const isPhone = frameSpace.clientWidth < 720;
+  const scale = isPhone ? 1 : Math.min(1, Math.max(.7, frameSpace.clientHeight / DAY_HEIGHT));
+  frameSpace.style.setProperty("--scale", scale);
+}).observe(frameSpace);
+
+// ---- The real Beton, running in this browser ----
+
+// The service worker brings what the demo asks for, the worker answers it.
+const waiting = new Map();
+let asks = 0;
+const worker = new Worker(`worker.js?theme=${theme}`, { type: "module" });
+let start;
+const started = new Promise((done) => { start = done; });
+worker.onmessage = ({ data }) => {
+  if (data.ready) {
+    start();
+  } else if (data.answer) {
+    waiting.get(data.id).postMessage(data.answer);
+    waiting.delete(data.id);
+  } else if (data.error) {
+    fail(data.error);
+  } else if (data.loaded && !ready && !failed) {
+    find("#status").textContent = `Loading the demo: ${Math.round(data.loaded * 100)}%`;
+  }
+};
+worker.onerror = fail;
+
+function fail(error) {
+  console.error(error);
+  if (ready) return;
+  failed = true;
+  go.classList.add("failed");
+  find("#status").textContent = "The demo can’t run in this browser.";
+  go.textContent = "See the pictures instead.";
+}
+
+async function load() {
+  const { serviceWorker } = navigator;
+  serviceWorker.onmessage = ({ data, ports }) => {
+    guide(`${data.method} ${data.path}`);
+    waiting.set(++asks, ports[0]);
+    worker.postMessage({ id: asks, ...data });
+  };
+  const inCharge = new Promise((done) => { serviceWorker.oncontrollerchange = done; });
+  await serviceWorker.register("sw.js");
+  if (!serviceWorker.controller) {
+    (await serviceWorker.ready).active.postMessage("claim");  // it doesn't do that by itself after Shift+reload
+    await inCharge;
+  }
+
+  await started;
+  await bringColour();  // before the demo opens, so that it never shows another one
+  const frame = document.createElement("iframe");
+  frame.title = "Beton demo";
+  frame.src = "app/";
+  frame.onload = async () => {
+    frame.onload = null;
+    if (failed) return;
+    ready = true;
+    if (frame.contentDocument.documentElement.dataset.colour !== document.documentElement.dataset.colour) bringColour();
+    find("#status").textContent = "The demo is ready.";
+    if (wanted) enter();
+  };
+  frame.addEventListener("load", () => frame.contentDocument.addEventListener("click", save));
+  frameSpace.append(frame);
+}
+load().catch(fail);
+
+// Browsers don't ask the service worker for downloads, so the page fetches the file itself.
+async function save(event) {
+  const link = event.target.closest("a[download]");
+  if (!link || link.protocol === "blob:") return;
+  event.preventDefault();
+  const answer = await fetch(link.href);
+  const [, name] = answer.headers.get("content-disposition").match(/filename="(.+)"/);
+  const url = URL.createObjectURL(await answer.blob());
+  Object.assign(document.createElement("a"), { href: url, download: name }).click();
+  setTimeout(URL.revokeObjectURL, 60_000, url);
+}
