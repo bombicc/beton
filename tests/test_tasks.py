@@ -47,6 +47,14 @@ def test_unfinished_plans_from_past_days_can_be_planned_again(client):
     assert "Plan today" in client.get("/tasks").text
 
 
+def test_a_task_planned_again_before_the_day_is_over_only_moves(client):
+    client.post("/tasks", data={"title": "Send CV"})
+    client.post(f"/day/{TODAY}/plan/task/1")
+    assert "Send CV" in client.post(f"/day/{TODAY + timedelta(days=1)}/plan/again/1").text
+    assert 'id="item-1"' not in client.get("/").text
+    assert client.get("/tasks").text.count("Planned") == 1
+
+
 def test_removing_a_task(client):
     client.post("/tasks", data={"title": "Send CV"})
     assert "Send CV" not in client.delete("/tasks/1").text

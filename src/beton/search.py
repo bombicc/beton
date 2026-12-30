@@ -1,5 +1,6 @@
 """Find anything that was written down."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 from urllib.parse import quote
@@ -20,6 +21,7 @@ from beton.tables import (
 )
 
 MOST_RESULTS = 50
+ORDER = {"Journal": 1, "Review": 1, "Plan": 2}  # everything else comes before these
 CONTEXT = 60  # characters shown around a match
 
 
@@ -32,7 +34,7 @@ class Result:
 
 
 def search(database: Session, words: str) -> list[Result]:
-    """The newest matches first, then those of coming days and without a date.
+    """Things you keep first, then what you wrote, then plans. The newest of each come first.
 
     Each links to its exact place. "#found" is the text field with the words, see app.js.
     """
@@ -48,6 +50,7 @@ def search(database: Session, words: str) -> list[Result]:
         )
         return database.exec(select(table).where(*for_each_word))
 
+    today = date.today()
     results = [
         Result("Journal", snippet(page.text, words), f"/day/{page.day}#found", page.day)
         for page in matches(JournalPage, JournalPage.text)
@@ -58,7 +61,7 @@ def search(database: Session, words: str) -> list[Result]:
     ]
     results += [
         Result("Plan", item.title, f"/day/{item.day}#item-{item.id}", item.day)
-        for item in matches(PlanItem, PlanItem.title)
+        for item in once_each(matches(PlanItem, PlanItem.title), today)
     ]
     if "tasks" not in disabled:
         results += [
@@ -96,12 +99,23 @@ def search(database: Session, words: str) -> list[Result]:
             Result("Note", describe(note, words), f"/notes/{note.id}#found", note.changed.date())
             for note in matches(Note, Note.title, Note.text)
         ]
-    today = date.today()
     results.sort(
-        key=lambda result: (result.day is not None and result.day <= today, result.day or date.min),
-        reverse=True,
+        key=lambda result: (
+            ORDER.get(result.kind, 0),
+            result.day is None or result.day > today,
+            -(result.day or date.min).toordinal(),
+        )
     )
     return results[:MOST_RESULTS]
+
+
+def once_each(items: Iterable[PlanItem], today: date) -> list[PlanItem]:
+    """What you do again and again only once: the last time, or else the next."""
+    found = {}
+    for item in sorted(items, key=lambda item: item.day):
+        if item.day <= today or item.title not in found:
+            found[item.title] = item
+    return list(found.values())
 
 
 def answer_link(answer: ReviewAnswer) -> str:

@@ -111,8 +111,10 @@ def plan_task(request: Request, database: Database, day: date, task_id: int):
 
 @router.post("/day/{day}/plan/again/{item_id}")
 def plan_again(request: Request, database: Database, day: date, item_id: int):
-    """Give an unfinished item another day. The old day stays as it was."""
+    """Give an unfinished item another day. A day that is over stays as it was."""
     old = find(database, PlanItem, item_id)
+    if old.day >= date.today():
+        return move_to_day(request, database, item_id, day, open_day=day)
     new = PlanItem(day=day, title=old.title, start=old.start, end=old.end)
     database.add(new)
     database.flush()  # gives the item its id

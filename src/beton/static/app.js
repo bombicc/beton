@@ -169,6 +169,19 @@ document.addEventListener("keydown", ({ key, target }) => {
   if (key === "Escape") stopEditing(target.closest(".editing"));
 });
 
+// A list that is replaced must not take a half-typed correction with it, so that is saved first.
+
+document.addEventListener("htmx:confirm", async (event) => {
+  const { target, elt, issueRequest } = event.detail;
+  const forms = [...target.querySelectorAll(".editing > .change:not([data-saved])")];
+  const others = forms.filter((form) => !form.parentElement.contains(elt) && form.checkValidity());
+  if (!others.length) return;
+  event.preventDefault();
+  for (const form of forms) form.dataset.saved = "";  // or two open ones would keep saving each other
+  for (const form of others) await htmx.ajax("PUT", form.getAttribute("hx-put"), { source: form, swap: "none" });
+  issueRequest();
+});
+
 // Keep your place when part of a page is replaced: open lists stay open,
 // and with the keyboard you never fall back to the top of the page.
 

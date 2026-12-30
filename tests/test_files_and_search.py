@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, timedelta
 from io import BytesIO
 from urllib.parse import quote
 from zipfile import ZipFile
@@ -90,9 +90,19 @@ def test_search_finds_words_in_any_order(client):
 
 
 def test_search_says_when_there_is_more(client):
-    for _ in range(50):
-        client.post(f"/day/{TODAY}/plan", data={"text": "Gym"})
-    assert "newest 50" in client.post("/search", data={"words": "gym"}).text
+    for number in range(50):
+        client.post(f"/day/{TODAY}/plan", data={"text": f"Gym {number}"})
+    assert "first 50" in client.post("/search", data={"words": "gym"}).text
+
+
+def test_what_you_do_every_day_does_not_bury_the_rest(client):
+    for ago in range(60):
+        client.post(f"/day/{TODAY - timedelta(days=ago)}/plan", data={"text": "Study SQL"})
+    client.post("/tasks", data={"title": "Finish the SQL book"})
+    page = client.post("/search", data={"words": "sql"}).text
+    assert page.count("Study SQL") == 1
+    assert f"/day/{TODAY}#" in page
+    assert page.index("Finish the SQL book") < page.index("Study SQL")
 
 
 def test_search_skips_hidden_modules(client):
