@@ -73,7 +73,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .level-3 { --fill: var(--level-3); --text: light-dark(#121212, #fff); }
 .level-4 { --fill: var(--level-4); --text: #fff; }
 .level-5 { --fill: var(--level-5); --text: light-dark(#fff, #121212); }
-.today { --fill: var(--ink); --text: var(--paper); }
+.today:not([class*="level-"]) { --fill: var(--ink); --text: var(--paper); }
 
 /* Lists of things to tick off */
 .rows li { display: flex; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--line); }

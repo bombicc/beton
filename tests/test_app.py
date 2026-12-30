@@ -145,6 +145,11 @@ def test_squares():
     assert (Square(date(2026, 12, 27)).row, Square(date(2026, 12, 27)).column) == (3, 6)
 
 
+def test_today_gets_its_colour_with_the_first_thing_done():
+    assert Square(TODAY, planned=3).style == "today"
+    assert Square(TODAY, planned=3, done=1).style == "today level-1"
+
+
 def test_backups_are_made_once_a_day_and_old_ones_removed(tmp_path):
     (tmp_path / "beton.db").touch()
     (tmp_path / "backups").mkdir()

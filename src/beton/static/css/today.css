@@ -25,12 +25,13 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
   transition: background var(--quick);
 }
 .square:hover { background: color-mix(in oklab, var(--fill, var(--paper)) 82%, var(--ink)); }
-.square.today:hover { background: color-mix(in oklab, var(--fill) 82%, var(--paper)); }
+.square.today:not([class*="level-"]):hover { background: color-mix(in oklab, var(--fill) 82%, var(--paper)); }
 .square.ahead { margin: 0 -1px -1px 0; border: 1px solid color-mix(in oklab, var(--ink) 15%, var(--paper)); color: var(--soft); }
 .square.open { outline: 4px solid var(--ink); outline-offset: -4px; }
-.square.today.open { outline-color: var(--colour); }
+.square.today:not([class*="level-"]).open { outline-color: var(--colour); }
 .square b { font-size: 1.5rem; font-weight: 620; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .square small { font-size: .8125rem; font-weight: 520; line-height: 1.2; }
+
 
 /* Week: a row for each day, with its plan next to it */
 #calendar:has(.week) h2 { font-size: min(3.25rem, 6cqi); line-height: calc(.85 * var(--title)); }
@@ -42,6 +43,9 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 .week .ahead { border-width: 0 1px; }
 .week .weekday { display: block; font-size: .9375rem; font-weight: 560; }
 .week .square small { position: absolute; clip-path: inset(50%); }
+.square.today small { position: static; clip-path: none; font-weight: 640; }  /* also where there is no room for the others */
+.week .square.today small { order: -1; font-size: .9375rem; font-weight: 560; }  /* in place of the weekday */
+.week .square.today .weekday { position: absolute; clip-path: inset(50%); }
 .week .events { margin: 0; padding-bottom: 0; }
 .week .events li { display: block; }
 .week .events a { margin: 0; }
@@ -67,6 +71,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 .year span { flex: 1; align-self: stretch; display: grid; grid-template: repeat(6, 1fr) / repeat(7, 1fr); gap: 2px; }
 .year i { grid-area: calc(var(--row) + 1) / calc(var(--column) + 1); background: var(--fill, var(--level-0)); }
 .year .ahead { opacity: .45; }
+.year .today { outline: 1.5px solid var(--ink); }
 
 /* Open day */
 main { min-height: 0; }
@@ -106,10 +111,11 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
 @container (max-width: 30rem) {
   .square { padding: .4rem; }
   .square b { font-size: 1.125rem; }
+  .square.today small { font-size: .6875rem; }
   .square small { position: absolute; clip-path: inset(50%); }
   .week > li { grid-template-columns: 5.5rem minmax(0, 1fr); }
   .week .square { flex-direction: column-reverse; justify-content: flex-end; align-items: start; gap: .15rem; padding: .5rem; }
-  .week .weekday { font-size: .8125rem; }
+  .week :is(.weekday, .square.today small) { font-size: .8125rem; }
   .week ul { padding: .4rem 0 .4rem .75rem; }
   .week ul li, [data-clock="12"] .week ul li { display: block; }
   .week time:not(:empty) { margin-right: .35rem; }

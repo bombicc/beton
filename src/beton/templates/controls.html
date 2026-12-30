@@ -18,6 +18,12 @@
 </div>
 {% endmacro %}
 
+{% macro colour() %}
+{% call choice("colour", "Colour", [("cobalt", "Cobalt"), ("rust", "Rust"), ("moss", "Moss"), ("own", "Your own")]) %}
+  <input type="color" name="own_colour" value="{{ preferences.own_colour }}" aria-label="Pick your colour" title="Pick your colour">
+{% endcall %}
+{% endmacro %}
+
 {# An unticked checkbox sends nothing, so the hidden field says "false" for it. #}
 {% macro switch(name, label, hint) %}
 <label class="option">

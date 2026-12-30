@@ -4,7 +4,7 @@
       <input type="hidden" name="order" value="{{ module.id }}">
       <strong>{{ module.name }}</strong>
       <small>{{ module.summary }}</small>
-      <button type="button" class="quiet up" aria-label="Move {{ module.name }} up">Up</button>
+      {% if can_move %}<button type="button" class="quiet up" aria-label="Move {{ module.name }} up">Up</button>{% endif %}
       <input type="checkbox" role="switch" id="use-{{ module.id }}" name="enabled" value="{{ module.id }}" aria-label="{{ module.name }}"
              {% if module.id not in preferences.disabled_modules %}checked{% endif %}>
     </label>
