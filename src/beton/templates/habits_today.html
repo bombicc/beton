@@ -1,6 +1,7 @@
-{% if preferences.habits %}
-  <section class="habits" aria-label="Habits">
-    {% for habit in preferences.habits %}{% include "habit.html" %}{% endfor %}
+{% if preferences.habits or preferences.ratings or preferences.sleep %}
+  <section class="felt">
+    <h2>Habits <a class="quiet" href="/habits">Edit</a></h2>
+    {% if preferences.habits %}<div class="habits">{% for habit in preferences.habits %}{% include "habit.html" %}{% endfor %}</div>{% endif %}
+    {% include "ratings.html" %}
   </section>
 {% endif %}
-{% include "ratings.html" %}

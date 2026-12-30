@@ -2,6 +2,8 @@ from datetime import date, timedelta
 
 from conftest import use_modules
 
+from beton.preferences import Preferences
+
 TODAY = date.today()
 
 
@@ -32,7 +34,8 @@ def test_answers_keep_the_order_of_the_questions(client):
 
 
 def test_empty_steps_are_left_out(client):
-    client.put("/settings/questions", data={})
+    for question in Preferences().questions:
+        client.delete("/lists/questions", params={"entry": question})
     use_modules(client, without="habits")
     page = client.get(f"/review/{TODAY}/plan").text
     assert "Step 1 of 2" in page
@@ -40,7 +43,7 @@ def test_empty_steps_are_left_out(client):
 
 
 def test_own_questions(client):
-    client.put("/settings/questions", data={"entry": "Who did you help?"})
+    client.post("/lists/questions", data={"entry": "Who did you help?"})
     assert "Who did you help?" in client.get(f"/review/{TODAY}/questions").text
 
 

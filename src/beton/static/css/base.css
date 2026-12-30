@@ -81,6 +81,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .tick { flex: 1; display: flex; align-items: baseline; gap: .75rem; min-width: 0; padding: .6rem 0; }
 .tick i { flex: none; align-self: center; width: 1.1rem; height: 1.1rem; border: 1.5px solid; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat border-box; transition: background-size var(--quick) var(--cut), border-color var(--quick); }
 .tick span { overflow-wrap: anywhere; }
+.rows li > span:first-child { flex: 1; min-width: 0; padding: .6rem 0; overflow-wrap: anywhere; }
 .tick time { flex: none; }
 .tick:hover i { border-color: var(--colour); }
 .done .tick i { border-color: var(--colour); background-size: 100% 100%; }
@@ -95,6 +96,11 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 :is(li, header):hover > .actions, .actions:focus-within { opacity: 1; transition-duration: 0s; }
 .add { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; }
 .add:focus { border-color: var(--colour); }
+
+/* The last row of a list: add another */
+.new-entry { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--line); }
+.new-entry .add { border: 0; }
+.new-entry:focus-within { border-color: var(--colour); }
 
 /* A list to choose from, with a flat arrow */
 select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradient(45deg, transparent 50%, currentColor 0) right 5px center / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 0) right center / 5px 5px no-repeat; }

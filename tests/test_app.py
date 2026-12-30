@@ -12,7 +12,15 @@ TODAY = date.today()
 
 @pytest.mark.parametrize(
     "path",
-    ["/", "/day/2026-02-28", "/calendar/2026/12", "/calendar/2028", "/settings", "/jobs"],
+    [
+        "/",
+        "/day/2026-02-28",
+        "/calendar/2026/12",
+        "/calendar/2028",
+        "/settings",
+        "/settings/guide",
+        "/jobs",
+    ],
 )
 def test_pages_open(client, path):
     assert client.get(path).status_code == 200
@@ -50,9 +58,10 @@ def test_journal_is_saved_per_day(client):
 
 
 def test_habits_can_be_changed_and_ticked(client):
-    client.put("/settings/habits", data={"entry": ["Swim", "", "  Read ", "Swim"]})
+    client.post("/lists/habits", data={"entry": "  Swim "})
+    client.post("/lists/habits", data={"entry": " "})
     page = client.get("/").text
-    assert page.count('name="habit"') == 2
+    assert page.count('name="habit"') == 3
     assert 'aria-pressed="true"' in client.post(f"/day/{TODAY}/habit", data={"habit": "Swim"}).text
     assert 'aria-pressed="false"' in client.post(f"/day/{TODAY}/habit", data={"habit": "Swim"}).text
 

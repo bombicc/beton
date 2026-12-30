@@ -55,6 +55,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 
 .look-back { align-self: end; margin: .7rem var(--gap) -1.95rem 0; z-index: 1; font-size: .875rem; font-weight: 560; text-decoration: none; }
 .legend { display: flex; align-items: center; gap: 4px; padding: .8rem 0 1rem; color: var(--soft); font-size: .8125rem; }
+.legend select { padding-block: 0; }
 .legend i { width: 1.1rem; height: .7rem; background: var(--fill); }
 .legend i:first-of-type { margin-left: .4rem; }
 .legend i:last-of-type { margin-right: .4rem; }
@@ -72,9 +73,12 @@ main { min-height: 0; }
 #day { height: 100%; overflow-y: auto; }
 [data-open] { display: flex; flex-direction: column; gap: 1.6rem; min-height: 100%; padding: var(--gap); }
 
+.felt { display: grid; gap: .9rem; }
+.felt h2 { display: flex; justify-content: space-between; }
+.felt h2 a { text-decoration: none; }
 .journal { flex: 1; display: flex; flex-direction: column; }
 .journal h2 { display: flex; gap: .75rem; margin-bottom: .35rem; }
-.journal .quiet { font-weight: 560; }
+:is(.journal, .felt) .quiet { font-weight: 560; }
 
 @supports (field-sizing: content) {  /* where the text field grows by itself, a photo comes right after the last line */
   body:not(.focused) .journal:has(#files li) #text { flex: none; min-height: 0; }
@@ -89,7 +93,7 @@ main { min-height: 0; }
 
 /* Focus: only you and the page */
 body.focused { grid-template-columns: minmax(0, 1fr); }
-.focused :is(#menu, #calendar, #plan, .attach, .answers, .habits, .ratings, [data-open] .button) { display: none; }
+.focused :is(#menu, #calendar, #plan, .attach, .answers, .felt, [data-open] .button) { display: none; }
 .focused [data-open] { max-width: 46rem; margin: 0 auto; padding-top: 8vh; }
 .focused .journal h2 { position: sticky; top: 0; z-index: 1; padding: .5rem 0; background: var(--paper); }
 .focused #text { font-size: 1.625rem; line-height: 1.5; }
@@ -146,7 +150,9 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (hover: none) {
-  .journal h2 { align-items: center; }
+  .felt { gap: .35rem; }
+  .felt .ratings { margin-top: .5rem; }
+  :is(.journal, .felt) h2 { align-items: center; }
   #files button { display: none; }  /* a photo has it when it is large */
   #files .file button { display: block; min-height: 2.75rem; padding: .5rem .7rem; opacity: 1; }
   .square:not(.today):hover { background: var(--fill); }

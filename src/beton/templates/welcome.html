@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% import "lists.html" as lists with context %}
+
 {% block title %}Welcome{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/settings.css">{% endblock %}
 
@@ -23,7 +25,7 @@
       <h2>Your habits</h2>
       <p>You tick them off once a day.</p>
     </header>
-    {% with name = "habits" %}{% include "entries.html" %}{% endwith %}
+    {{ lists.whole("habits") }}
   </section>
 
   <section>

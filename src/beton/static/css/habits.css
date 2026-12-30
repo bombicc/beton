@@ -1,7 +1,16 @@
-.strips li { display: grid; grid-template-columns: 7.5rem 1fr 8rem; align-items: center; gap: 1rem; padding-bottom: 4px; }
+.strips li { display: grid; grid-template-columns: 7.5rem 1fr 9.5rem; align-items: center; gap: 1rem; padding-bottom: 4px; }
 .strips strong { font-weight: 580; overflow-wrap: anywhere; }
 .strips small { color: var(--soft); font-size: .9375rem; }
-.page .strips.example { grid-column: 2; }
+.strips.example { margin-top: 1.5rem; }
+
+/* Edit takes the place of the streak */
+.strips li > :is(small, .actions) { grid-area: 1 / 3; }
+.strips .editing > .strip { display: none; }
+.strips .editable > .change { grid-column: 1 / -1; min-height: 2.5rem; }
+.change .hours { width: 3rem; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; text-align: center; }
+.change .hours:focus { border-color: var(--colour); }
+@media (hover: hover) { .strips li:is(:hover, :has(.actions :focus-visible)) > small { opacity: 0; } }
+
 .strips p { grid-column: 1 / -1; }
 .strip { display: grid; grid-template-columns: repeat(30, 1fr); }
 .strip a { height: 2.5rem; background: var(--fill); transition: background var(--quick); }
@@ -15,6 +24,7 @@
   .strip { grid-template-columns: repeat(10, 1fr); }  /* wide enough to hit */
   .strip a { height: 2rem; }
 }
-@media (max-width: 44em) {
-  .page .strips.example { grid-column: 1; }
+@media (hover: none) and (max-width: 66em) {
+  .strips li { grid-template-columns: 1fr auto auto; align-items: baseline; }
+  .strips li > :is(small, .actions) { grid-area: auto; }
 }

@@ -9,7 +9,7 @@ def test_a_new_user_is_welcomed_once(new_client):
 
 def test_choices_are_kept(new_client):
     use_modules(new_client, without="jobs")
-    new_client.post("/settings/habits", data={"entry": "Swim"})
+    new_client.post("/lists/habits", data={"entry": "Swim"})
     page = new_client.post("/welcome").text
     assert "/jobs" not in page
     assert "Swim" in page

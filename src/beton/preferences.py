@@ -13,7 +13,7 @@ from beton.upgrade import upgrade_settings
 
 
 class Choices(BaseModel):
-    """Everything on the settings screen that is one switch or one choice."""
+    """Everything that is one switch or one choice."""
 
     theme: Literal["system", "light", "dark"] = "system"
     colour: Literal["cobalt", "rust", "moss", "own"] = "cobalt"
@@ -22,8 +22,6 @@ class Choices(BaseModel):
     clock: Literal["24", "12"] = "24"
     examples: bool = False
 
-    sleep: bool = True
-    good_sleep: int = Field(7, ge=1, le=24)  # hours
     full_day: int = Field(5, ge=1, le=99)  # finished things that make a day darkest
 
     review_plan: bool = True
@@ -40,6 +38,8 @@ class Preferences(Choices):
     disabled_modules: set[str] = set()
     order: list[str] = []  # of the modules in the menu
     habits: list[str] = ["Read", "Exercise"]
+    sleep: bool = True
+    good_sleep: int = Field(7, ge=1, le=24)  # hours
     ratings: list[str] = ["Mood", "Energy"]
     questions: list[str] = ["What went well?", "What was hard?", "What did you learn?"]
 

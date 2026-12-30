@@ -17,6 +17,7 @@ from beton.routes import (
     insights,
     jobs,
     learning,
+    lists,
     look_back,
     notes,
     photos,
@@ -41,6 +42,7 @@ app.include_router(insights.router)
 app.include_router(look_back.router)
 app.include_router(review.router)
 app.include_router(settings.router)
+app.include_router(lists.router)
 app.include_router(welcome.router)
 app.include_router(goals.router, prefix="/goals", dependencies=[only_if_enabled("goals")])
 app.include_router(habits.router, prefix="/habits", dependencies=[only_if_enabled("habits")])
