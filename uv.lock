@@ -57,7 +57,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "fastapi", specifier = ">=0.115" },
+    { name = "fastapi", specifier = ">=0.149" },
     { name = "jinja2", specifier = ">=3.1" },
     { name = "pillow", specifier = ">=12" },
     { name = "pillow-heif", specifier = ">=1.1" },
