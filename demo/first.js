@@ -77,17 +77,21 @@ function carryMonth() {
 // ---- The bar above the demo ----
 
 // Three things to try, one after the other. What the demo asks Beton for shows if somebody did it.
+// The first two are on the page for Today. Nothing interrupts a story.
 const HINTS = [
-  { text: "Try it: tick off “Gym”.", doing: /^POST \/plan\/\d+\/done/ },
-  { text: "See? One thing done. Now click another day.", doing: /^GET \/day\// },
-  { text: "Now look back at the whole year.", doing: /^GET \/look-back\// },
+  { text: "Try it: tick off “Gym”.", doing: /^POST \/plan\/\d+\/done/, on: /app\/(day\/.*)?$/ },
+  { text: "See? One thing done. Now click another day.", doing: /^GET \/day\//, on: /app\/(day\/.*)?$/ },
+  { text: "Now look back at the whole year.", doing: /^GET \/look-back\/\d+$/, on: /app\/(?!look-back)/ },
 ];
+const LAST = { text: "That’s it. Now start your own.", on: /app\/(?!look-back)/ };
 
-function guide(asked) {
+function guide(asked = "") {
   const step = HINTS.find(({ doing }) => doing.test(asked));
   if (step) step.done = true;
   const next = HINTS.find(({ done }) => !done);
-  const text = next?.text ?? "That’s it. Now start your own.";
+  const { text: hint, on } = next ?? LAST;
+  const page = find("iframe")?.contentWindow.location.pathname ?? "";  // the colour is asked for before there is a frame
+  const text = on.test(page) ? hint : "";
   if (find("#hint").textContent !== text) find("#hint").textContent = text;
   find("#bar").classList.toggle("done", !next);
 }
@@ -217,6 +221,7 @@ async function load() {
   frame.src = "app/";
   frame.onload = () => {
     if (frame.contentDocument.querySelector("#lost")) return loadAgain();
+    guide();
     frame.contentDocument.addEventListener("click", save);
     if (ready || failed) return;
     sessionStorage.removeItem("again");
