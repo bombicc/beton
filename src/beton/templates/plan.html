@@ -49,8 +49,8 @@
   </form>
   {% if unfinished %}
     <details id="unfinished" class="suggestions" {{ "open" if reviewed }}>
-      <summary>{{ unfinished | length }} unfinished {{ "since " ~ day_names[unfinished[0].day.weekday()] if unfinished[0].day < day_before else "yesterday" if day == today() else "today" }}, pick one to plan it again</summary>
-      {% for item in unfinished %}<button hx-post="/day/{{ day }}/plan/again/{{ item.id }}">{{ item.title }}</button>{% endfor %}
+      <summary>{% set first = unfinished[0].day %}{{ unfinished | length }} unfinished {{ "yesterday" if first == day_before and day == today() else "today" if first == day_before else "since " ~ ("last " if (day - first).days == 7) ~ day_names[first.weekday()] }}, pick one to plan it again</summary>
+      {% for item in unfinished %}<button hx-post="/day/{{ day }}/plan/again/{{ item.id }}">{{ item.title }}{% if item.day < day_before %} <time>{{ day_names[item.day.weekday()][:3] }}</time>{% endif %}</button>{% endfor %}
     </details>
   {% endif %}
   {% if tasks and "tasks" not in preferences.disabled_modules %}

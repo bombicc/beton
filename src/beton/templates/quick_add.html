@@ -3,7 +3,7 @@
 <dialog id="quick" aria-label="Add something">
   <form id="quick-form" hx-sync="this:drop">
     <input class="add" name="title" required pattern=".*\S.*" title="A few words" autocomplete="off" placeholder="What's on your mind?" aria-label="What do you want to add?">
-    <p>For today you can start with a time: {{ clock(evening) }} Call mum.</p>
+    <p>You can add a time or a day, like: Call mum tomorrow {{ clock(evening) }}.</p>
     {% set kinds = [("today", "plan", "Today"), ("tasks", "task", "Task"), ("notes", "note", "Note")] %}
     {% set here = path.split("/")[1] %}
     {% for module, value, name in kinds | selectattr(0, "eq", here) | list + kinds | rejectattr(0, "eq", here) | list if module not in preferences.disabled_modules %}

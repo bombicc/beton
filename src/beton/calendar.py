@@ -1,11 +1,10 @@
 """Turn saved days into the squares of the calendar."""
 
 import calendar
-import re
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import date, timedelta
 
 from sqlalchemy import func
 from sqlmodel import Session, select
@@ -142,63 +141,3 @@ def days_in_month(year: int, month: int) -> list[date]:
 def today_or_first(days: list[date]) -> date:
     """Where another view of the calendar continues."""
     return date.today() if date.today() in days else days[0]
-
-
-CLOCK = r"((?:[01]?\d|2[0-3])[:.][0-5]\d(?:\s*[ap]m)?|(?:1[0-2]|0?[1-9])\s*[ap]m)"
-PLAN_TEXT = re.compile(
-    rf"^(?:(?:at\s+)?{CLOCK}(?:\s*(?:[-–]|to)\s*{CLOCK})?,?\s+)?(.+)$",  # noqa: RUF001
-    re.IGNORECASE,
-)
-TIME_LAST = re.compile(
-    rf"^(.+?),?\s+(?:at\s+)?({CLOCK}(?:\s*(?:[-–]|to)\s*{CLOCK})?)$",  # noqa: RUF001
-    re.IGNORECASE,
-)
-SHARED_HALF = re.compile(
-    r"\b(\d{1,2})([:.]\d\d)?(?=\s*(?:[-–]|to)\s*(\d{1,2})([:.]\d\d)?\s*([ap]m)\b)",  # noqa: RUF001
-    re.IGNORECASE,
-)
-
-
-def read_plan(text: str, day: date) -> PlanItem | None:
-    """Read text such as "Gym", "18:00 Gym", "6-7pm Gym", "18:00-19:30 Gym" or "Gym at 6pm"."""
-    text = write_both_halves(text.strip())
-    match = PLAN_TEXT.match(text)
-    if match and not match[1]:
-        match = PLAN_TEXT.match(TIME_LAST.sub(r"\2 \1", text))
-    if not match:
-        return None
-    start, end, title = match.groups()
-    return PlanItem(
-        day=day,
-        title=title,
-        start=read_clock(start) if start else None,
-        end=read_clock(end) if end else None,
-    )
-
-
-def write_both_halves(text: str) -> str:
-    """Turn "6-7pm" into "6pm-7pm"."""
-
-    def add_half(match: re.Match) -> str:
-        first, second = (int(match[1]), match[2] or ""), (int(match[3]), match[4] or "")
-        return match[0] + match[5] if first < second else match[0]
-
-    return SHARED_HALF.sub(add_half, text, count=1)
-
-
-def read_clock(text: str) -> time:
-    """Read "18:00", "6pm" or "6:30 pm"."""
-    hour, minute, *_ = [int(number) for number in re.findall(r"\d+", text)] + [0]
-    if text.lower().endswith("am"):
-        hour %= 12
-    elif text.lower().endswith("pm"):
-        hour = hour % 12 + 12
-    return time(hour, minute)
-
-
-def write_clock(moment: time | datetime) -> str:
-    """Write "18:00", or "6pm" if you prefer that. Both can be read again."""
-    if load_preferences().clock == "24":
-        return f"{moment:%H:%M}"
-    half = "pm" if moment.hour >= 12 else "am"
-    return f"{moment.hour % 12 or 12}{f':{moment:%M}' if moment.minute else ''}{half}"

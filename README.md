@@ -23,7 +23,7 @@ This needs [uv](https://docs.astral.sh/uv/getting-started/installation/), a smal
 
 ## One page a day
 
-Type `18:00 Gym` and it's in your plan. Going is up to you. Dark mode is for those who plan at night.
+Type `18:00 Gym` and it's in your plan. Type `Gym tomorrow` and you feel better already. Going is up to you. Dark mode is for those who plan at night.
 
 ![Today in dark mode: a month of blue squares next to the plan, the journal and a photo of a coffee](docs/today-dark.png)
 

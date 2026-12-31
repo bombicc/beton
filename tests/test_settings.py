@@ -5,8 +5,9 @@ from datetime import date, time, timedelta
 
 import pytest
 
-from beton.calendar import Square, read_plan, write_clock
+from beton.calendar import Square
 from beton.preferences import Preferences, load_preferences, save_preferences
+from beton.reading import read_plan, write_clock
 
 TODAY = date.today()
 YESTERDAY = TODAY - timedelta(days=1)

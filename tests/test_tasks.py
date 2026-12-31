@@ -55,6 +55,17 @@ def test_a_task_planned_again_before_the_day_is_over_only_moves(client):
     assert client.get("/tasks").text.count("Planned") == 1
 
 
+def test_a_day_in_the_words_is_when_it_is_due(client):
+    tomorrow = TODAY + timedelta(days=1)
+    page = client.post("/tasks", data={"title": "Pay the rent tomorrow"}).text
+    assert "<span>Pay the rent</span>" in page
+    assert f'value="{tomorrow}"' in page
+    quick = client.post("/tasks", data={"title": "Pay the gas by tomorrow", "quick": "true"})
+    assert "due tomorrow" in quick.headers["HX-Trigger"]
+    picked = {"title": "Pay the gas tomorrow", "due": str(TODAY)}  # the day you picked wins
+    assert "Pay the gas tomorrow" in client.post("/tasks", data=picked).text
+
+
 def test_removing_a_task(client):
     client.post("/tasks", data={"title": "Send CV"})
     assert "Send CV" not in client.delete("/tasks/1").text

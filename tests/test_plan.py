@@ -4,13 +4,14 @@ from datetime import date, time, timedelta
 import pytest
 from sqlmodel import Session
 
-from beton.calendar import read_plan
 from beton.database import open_database
 from beton.preferences import data_dir
+from beton.reading import read_day, read_plan
 from beton.routes.today import get_unfinished
 
 TODAY = date.today()
 YESTERDAY = TODAY - timedelta(days=1)
+TOMORROW = TODAY + timedelta(days=1)
 
 
 @pytest.mark.parametrize(
@@ -41,6 +42,83 @@ def test_reading_times(text, start, end, title):
     assert (item.start, item.end, item.title) == (start, end, title)
 
 
+NEXT_WEEK = TODAY + timedelta(days=7 - TODAY.weekday())
+IN_THREE_DAYS = TODAY + timedelta(days=3)
+
+
+@pytest.mark.parametrize(
+    ("text", "words", "day"),
+    [
+        ("Dentist tomorrow 11:00", "Dentist 11:00", TOMORROW),
+        ("Dentist tomorrow at 11", "Dentist at 11", TOMORROW),
+        ("11:00 Dentist tomorrow", "11:00 Dentist", TOMORROW),
+        ("Tomorrow, 11:00 Dentist", "11:00 Dentist", TOMORROW),
+        ("Gym TODAY 6-7pm", "Gym 6pm-7pm", TODAY),
+        ("Drinks tomorrow night", "Drinks at night", TOMORROW),
+        (f"Call mum on {IN_THREE_DAYS:%A}", "Call mum", IN_THREE_DAYS),
+        (f"{IN_THREE_DAYS:%A} 9:00 Gym", "9:00 Gym", IN_THREE_DAYS),
+        (f"Gym {TODAY:%A}", "Gym", TODAY),
+        ("Swim tomorrow!", "Swim", TOMORROW),
+        ("Tomorrow: swim", "swim", TOMORROW),
+        ("Lunch next Monday", "Lunch", NEXT_WEEK),
+        ("Lunch next Sunday", "Lunch", NEXT_WEEK + timedelta(days=6)),
+        ("Slides for Monday", "Slides for Monday", None),
+        ("Plan tomorrow", "Plan tomorrow", None),
+        ("Black Friday", "Black Friday", None),
+        ("Monday blues", "Monday blues", None),
+        ("Slides due Monday", "Slides due Monday", None),
+        ("Gym Monday and Friday", "Gym Monday and Friday", None),
+        ("Gym Monday, Friday", "Gym Monday, Friday", None),
+        ("Tomorrow and Friday off", "Tomorrow and Friday off", None),
+        ("tomorrow", "tomorrow", None),
+        ("next Monday", "next Monday", None),
+        ("on Friday", "on Friday", None),
+        ("tomorrow 11:00", "tomorrow 11:00", None),
+        ("", "", None),
+    ],
+)
+def test_reading_days(text, words, day):
+    assert read_day(text, TODAY) == (words, day)
+
+
+@pytest.mark.parametrize("text", ["Send it by {}", "Send it due {}", "Send it, due by {}."])
+def test_a_task_can_be_due_by_a_day(text):
+    text = text.format(f"{IN_THREE_DAYS:%A}")
+    words, day = read_day(text, TODAY, is_task=True)
+    assert (words.rstrip(","), day) == ("Send it", IN_THREE_DAYS)
+
+
+def test_a_weekday_is_the_first_one_from_the_open_day_on():
+    later = TODAY + timedelta(days=10)
+    for days in range(7):
+        day = later + timedelta(days=days)
+        assert read_day(f"Gym {day:%A}", later) == ("Gym", day)
+
+
+def test_a_plan_for_tomorrow_goes_there(client):
+    answer = client.post(f"/day/{TODAY}/plan", data={"text": "Dentist tomorrow 11:00"})
+    assert "Added to tomorrow" in answer.headers["HX-Trigger"]
+    assert 'id="item-1"' not in answer.text  # not in the open day
+    assert f'id="square-{TOMORROW}"' in answer.text
+    assert "<span>Dentist</span>" in client.get(f"/day/{TOMORROW}").text
+    assert "HX-Trigger" not in client.post(f"/day/{TODAY}/plan", data={"text": "Gym"}).headers
+
+
+def test_quick_add_leaves_the_open_day_open(client):
+    values = {"text": "Swim tomorrow", "open": str(TOMORROW)}
+    answer = client.post(f"/day/{TODAY}/plan", data=values)
+    assert "<span>Swim</span>" in answer.text.split("</section>")[0]
+    assert "Added to tomorrow" in answer.headers["HX-Trigger"]
+    answer = client.post(f"/day/{TODAY}/plan", data={"text": "Read", "open": str(TOMORROW)})
+    assert "<span>Read</span>" not in answer.text.split("</section>")[0]
+    assert f'id="square-{TODAY}"' in answer.text
+
+
+def test_the_past_keeps_your_words(client):
+    page = client.post(f"/day/{YESTERDAY}/plan", data={"text": "Cook for tomorrow, tomorrow"}).text
+    assert "Cook for tomorrow, tomorrow" in page
+
+
 def test_correcting_a_plan_item(client):
     client.post(f"/day/{TODAY}/plan", data={"text": "18:00 Gim"})
     page = client.put("/plan/1", data={"text": "19:00 Gym"}).text
@@ -62,15 +140,55 @@ def test_unfinished_items_can_be_planned_again(client):
     assert ">0 of 1 done</span>" in client.get(f"/day/{YESTERDAY}").text
 
 
-def test_unfinished_items_wait_while_you_are_away(client):
-    friday, monday = date(2026, 12, 18), date(2026, 12, 21)
-    plans = [("Old", friday - timedelta(days=1)), ("Gym", friday), ("Read", friday)]
+def add_undone(client, *plans):
+    """What you add to a past day is done already, so it is unticked again."""
     for number, (title, day) in enumerate(plans, start=1):
         client.post(f"/day/{day}/plan", data={"text": title})
-        client.post(f"/plan/{number}/done")  # what you add to a past day is done already
+        client.post(f"/plan/{number}/done")
+
+
+def test_unfinished_items_wait_for_a_week(client):
+    friday, monday = date(2026, 12, 18), date(2026, 12, 21)
+    add_undone(client, ("Swim", friday - timedelta(days=1)), ("Gym", friday), ("Read", friday))
     with Session(open_database(data_dir())) as database:
-        assert [item.title for item in get_unfinished(database, monday)] == ["Gym", "Read"]
-        assert get_unfinished(database, friday + timedelta(days=9)) == []
+        unfinished = get_unfinished(database, monday)
+        assert [item.title for item in unfinished] == ["Swim", "Gym", "Read"]
+        assert get_unfinished(database, friday + timedelta(days=8)) == []
+
+
+def test_what_you_planned_again_is_not_offered_twice(client):
+    monday = date(2026, 12, 21)
+    add_undone(client, ("Gym", monday - timedelta(days=3)), ("Read", monday - timedelta(days=3)))
+    client.post(f"/day/{monday - timedelta(days=1)}/plan", data={"text": "Gym"})  # and it is done
+    with Session(open_database(data_dir())) as database:
+        assert [item.title for item in get_unfinished(database, monday)] == ["Read"]
+
+
+def test_a_missed_weekly_thing_is_offered_even_if_you_looked_at_next_week(client):
+    before = TODAY - timedelta(days=2)
+    add_undone(client, ("Swim", before))
+    client.put("/plan/1", data={"text": "Swim", "every": "weekly"})
+    client.get(f"/day/{before + timedelta(days=7)}")
+    assert "1 unfinished since" in client.get("/").text
+
+
+def test_a_task_you_did_later_is_not_unfinished(client):
+    client.post("/tasks", data={"title": "Send invoice"})
+    client.post(f"/day/{TODAY}/plan/task/1")
+    client.put("/plan/1", data={"text": "Send invoice", "day": str(YESTERDAY)})
+    assert "1 unfinished yesterday" in client.get("/").text
+    client.post("/tasks/1/done")
+    assert "unfinished" not in client.get("/").text
+    client.post("/tasks/1/done")  # not done after all
+    assert "1 unfinished yesterday" in client.get("/").text
+
+
+def test_it_says_since_when_something_is_unfinished(client):
+    before = TODAY - timedelta(days=2)
+    add_undone(client, ("Swim", before), ("Gym", YESTERDAY))
+    page = client.get("/").text
+    assert f"2 unfinished since {before:%A}" in page
+    assert f"Swim <time>{before:%a}</time>" in page
 
 
 def test_the_review_offers_what_is_unfinished_today(client):
