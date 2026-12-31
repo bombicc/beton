@@ -29,7 +29,7 @@ class Choices(BaseModel):
 
 class Preferences(Choices):
     view: Literal["week", "month", "year"] = "month"  # how you left the calendar
-    disabled_modules: set[str] = set()
+    disabled_modules: set[str] = {"jobs", "learning"}  # not everybody needs these
     order: list[str] = []  # of the modules in the menu
     habits: list[str] = ["Read", "Exercise"]
     sleep: bool = True

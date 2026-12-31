@@ -17,7 +17,7 @@ def new_client(tmp_path, monkeypatch):
 
 @pytest.fixture
 def client(new_client):
-    save_preferences(Preferences())
+    save_preferences(Preferences(disabled_modules=set()))
     return new_client
 
 

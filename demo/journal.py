@@ -13,7 +13,13 @@ from beton.database import open_database
 
 DAYS = 400
 HABITS = {"Read": 0.8, "Exercise": 0.5, "Stretch": 0.6, "Early night": 0.4, "Write": 0.45}
-SETTINGS = {"habits": list(HABITS), "view": "month", "start": False, "idle": 0}
+SETTINGS = {
+    "habits": list(HABITS),
+    "disabled_modules": [],
+    "view": "month",
+    "start": False,
+    "idle": 0,
+}
 BETTER_OR_WORSE = (0.2, 0.3, 1.3, 0.5, -0.1, -1.1, -1.3)  # than an average day, from Monday on
 FREE_DAYS = [*range(150, 155), *range(228, 240)]  # ill, and on holiday
 PHOTO_DAYS = (1, 2, 6, 9, 13, 17, 20, 31, 36, 45)
