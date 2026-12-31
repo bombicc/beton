@@ -54,7 +54,7 @@
 {% macro strips(names) %}
 <ul class="strips example" inert>
   {% for name, days in names.items() %}
-    <li><strong>{{ name }}</strong><span class="strip">{% for level in days %}<a class="level-{{ level }}"></a>{% endfor %}</span><small></small></li>
+    <li><strong>{{ name }}</strong><span class="strip">{% for level in days %}<i class="level-{{ level }}"></i>{% endfor %}</span><small></small></li>
   {% endfor %}
 </ul>
 {% endmacro %}

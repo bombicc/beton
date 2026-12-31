@@ -3,41 +3,33 @@
 {% block title %}Insights{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/insights.css">{% endblock %}
 
-{% macro weekly(weeks) %}
-{% set most = weeks | map(attribute="planned") | max %}
-<ol class="columns">
-  {% for week in weeks %}<li><b>{{ week.done }}</b><i style="--size: {{ week.planned / most }}; --done: {{ week.done / (week.planned or 1) }}"></i><small>{{ "Now" if loop.last else week.label }}</small></li>{% endfor %}
-</ol>
-{% endmacro %}
-
 {% block content %}
 <main class="page">
   {% include "summary.html" %}
 
-  {% if has_finished %}
-    <section>
-      <header><h2>Done each week</h2><p><i class="key done"></i>Done <i class="key"></i>Planned</p></header>
-      {{ weekly(weeks) }}
-    </section>
-    {% if weekdays %}
-      {% set best = weekdays | selectattr("value", "eq", weekdays | map(attribute="value") | max) | map(attribute="label") | list %}
-      {% set stands_out = best | length < [weekdays | length, 3] | min %}
-      <section>
-        <header><h2>Best weekdays</h2><p>How much of your plan gets done, over the last 12 weeks.</p></header>
-        <ol class="columns weekdays">
-          {% for day in weekdays %}<li {% if stands_out and day.label in best %}class="best"{% endif %}><b>{{ day.value }}%</b><i style="--size: {{ day.size / 100 }}"></i><small>{{ day.label[:3] }}</small></li>{% endfor %}
-        </ol>
-      </section>
+  <section class="whole">
+    {% if year %}
+      {% include "your_year.html" %}
+    {% else %}
+      <header><h2>Your year</h2><p>It appears here once you tick something off or rate a day.</p></header>
+      {% if preferences.examples %}{% with year = example, years = [] %}<div class="example" inert>{% include "your_year.html" %}</div>{% endwith %}{% endif %}
     {% endif %}
-  {% else %}
+  </section>
+
+  {% if comparisons and "habits" not in preferences.disabled_modules %}
     <section>
-      <header><h2>Charts</h2></header>
-      <div>
-        <p class="empty">They appear here once you tick things off in your plan.</p>
-        {% if preferences.examples and plan_is_unused %}
-          <div class="example" inert>{{ weekly([{"label": "Week 1", "done": 4, "planned": 9}, {"label": "Week 2", "done": 7, "planned": 9}, {"label": "Week 3", "done": 6, "planned": 10}, {"label": "Week 4", "done": 9, "planned": 11}, {"done": 12, "planned": 13}]) }}</div>
-        {% endif %}
-      </div>
+      <header><h2>What goes together</h2><p>Your average on days with it and on days without, over the last 90 days. It shows what happened together, not what caused it.</p></header>
+      <ul class="together">
+        {% for habit, rating, difference in comparisons %}
+          <li>
+            <h3>{{ habit }}</h3>
+            <p>{{ rating }} is <b>{{ difference.change | abs }} {{ "higher" if difference.change > 0 else "lower" }}</b></p>
+            {% for name, value in {"With": difference.with_it, "Without": difference.without}.items() %}
+              <span>{{ name }}</span> <i class="track"><b style="width: {{ 20 * value }}%"></b></i> <strong>{{ value }}</strong>
+            {% endfor %}
+          </li>
+        {% endfor %}
+      </ul>
     </section>
   {% endif %}
 
@@ -45,33 +37,6 @@
     <section>
       <header><h2>Job applications</h2>{% if reply_days %}<p>Days until a reply: {{ reply_days }}</p>{% endif %}</header>
       <ol class="bars">{% for bar in jobs %}<li><span>{{ bar.label }}</span><i class="track"><b style="width: {{ bar.size }}%"></b></i><strong>{{ bar.value }}</strong></li>{% endfor %}</ol>
-    </section>
-  {% endif %}
-
-  {% if comparisons and "habits" not in preferences.disabled_modules %}
-    <section>
-      <header><h2>What goes together</h2><p>Average rating over the last 90 days, next to the days without. In colour it is higher, in an outline lower. It shows what happened together, not what caused it. Habits without a clear difference are left out.</p></header>
-      {% set ratings = preferences.ratings %}
-      <div class="wide" role="region" aria-label="What goes together" tabindex="0"><table style="--columns: {{ ratings | length }}">
-        <tr><th scope="col">On days with</th>{% for rating in ratings %}<th scope="col">{{ rating }}</th>{% endfor %}</tr>
-        {% for name, differences in comparisons.items() %}
-          <tr>
-            <th scope="row">{{ name }}</th>
-            {% for rating in ratings %}
-              {% set found = differences[rating] %}
-              {% if found %}<td class="{{ found.shade }}"><strong>{{ "+" if found.change > 0 else "−" }}{{ found.change | abs }}</strong> <small>{{ found.with_it }}, not {{ found.without }}</small></td>
-              {% else %}<td><small>No clear difference</small></td>{% endif %}
-            {% endfor %}
-          </tr>
-        {% endfor %}
-      </table></div>
-    </section>
-  {% endif %}
-
-  {% if "habits" not in preferences.disabled_modules %}
-    <section>
-      <header><h2>Over time</h2><p>Every rating you use and every habit you have. Pick one to see it large. The line is the trend, and a click on a bar opens its day.</p></header>
-      {% include "trends.html" %}
     </section>
   {% endif %}
 

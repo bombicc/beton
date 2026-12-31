@@ -1,20 +1,16 @@
 """What the recorded days say when you look at them together."""
 
-from calendar import day_name
-from collections import Counter
 from dataclasses import dataclass
 from datetime import date, timedelta
-from math import ceil
 from statistics import mean, median
 
-from sqlmodel import Session, func, select
+from sqlmodel import Session, select
 
 from beton.habits import days_checked, done_or_not, hours_slept, scores_of
 from beton.jobs import is_later
 from beton.preferences import load_preferences
-from beton.tables import Application, PlanItem, StageChange
+from beton.tables import Application, StageChange
 
-WEEKS = 12
 ENOUGH_DAYS = 10  # fewer than this on either side says nothing
 CLEAR_DIFFERENCE = 0.3  # between two averages out of 5
 
@@ -22,15 +18,8 @@ CLEAR_DIFFERENCE = 0.3  # between two averages out of 5
 @dataclass(frozen=True)
 class Bar:
     label: str
-    value: float
+    value: int
     size: float  # percent of the longest bar
-
-
-@dataclass(frozen=True)
-class Week:
-    label: str
-    done: int
-    planned: int
 
 
 @dataclass(frozen=True)
@@ -44,62 +33,10 @@ class Difference:
     def change(self) -> float:
         return round(self.with_it - self.without, 1)
 
-    @property
-    def shade(self) -> str:
-        """Darker for a bigger change. Lower numbers have no colour."""
-        return "lower" if self.change < 0 else f"level-{min(ceil(self.change * 3), 5)}"
 
-
-def make_bars(values: dict[str, float], longest: float | None = None) -> list[Bar]:
-    longest = longest or max(values.values(), default=0) or 1
+def make_bars(values: dict[str, int]) -> list[Bar]:
+    longest = max(values.values(), default=0) or 1
     return [Bar(label, value, 100 * value / longest) for label, value in values.items()]
-
-
-def plan_per_day(database: Session) -> dict[date, tuple[int, int]]:
-    """How much was planned and done, by day, from the Monday 12 weeks ago until today."""
-    rows = database.exec(
-        select(PlanItem.day, func.count(), func.count().filter(PlanItem.done))
-        .where(PlanItem.day.between(first_monday(), date.today()))
-        .group_by(PlanItem.day)
-    )
-    return {day: (planned, done) for day, planned, done in rows}
-
-
-def first_monday() -> date:
-    today = date.today()
-    return today - timedelta(days=today.weekday(), weeks=WEEKS - 1)
-
-
-def by_week(plans: dict[date, tuple[int, int]]) -> list[Week]:
-    """What was planned and done in each of the last 12 weeks. This week counts until today."""
-    weeks = []
-    for monday in (first_monday() + timedelta(weeks=number) for number in range(WEEKS)):
-        days = [plans.get(monday + timedelta(days=number), (0, 0)) for number in range(7)]
-        planned, done = (sum(counts) for counts in zip(*days, strict=True))
-        weeks.append(Week(f"{monday.day} {monday:%b}", done, planned))
-    return weeks
-
-
-def by_weekday(plans: dict[date, tuple[int, int]]) -> list[Bar]:
-    """Percent of the plan that got done on each day of the week. Today isn't over yet."""
-    planned, done = Counter(), Counter()
-    for day, (day_planned, day_done) in plans.items():
-        if day < date.today():
-            planned[day.weekday()] += day_planned
-            done[day.weekday()] += day_done
-    percents = {day_name[day]: round(100 * done[day] / planned[day]) for day in sorted(planned)}
-    return make_bars(percents, longest=100)
-
-
-def plan_followed(database: Session) -> int | None:
-    """Percent of the last 30 days' plan that got done. Today isn't over, so it is left out."""
-    today = date.today()
-    planned, done = database.exec(
-        select(func.count(), func.count().filter(PlanItem.done)).where(
-            PlanItem.day >= today - timedelta(days=30), PlanItem.day < today
-        )
-    ).one()
-    return round(100 * done / planned) if planned else None
 
 
 def job_results(

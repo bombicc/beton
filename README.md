@@ -48,11 +48,11 @@ See your whole year on one screen. Or open the week and drag today's problems to
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/week-dark.png"><img src="docs/week.png" width="408" alt="Seven days with their plans and two follow-ups on job applications"></picture>
 </p>
 
-Insights compares your plans with what you really did. Habits shows your streaks, mood and sleep.
+Habits shows your week next to what's usual for you. Insights shows your year, and which weeks were better than your average.
 
 <p>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/insights-dark.png"><img src="docs/insights.png" width="408" alt="Charts of what was planned and done, and of the best weekdays"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/habits-dark.png"><img src="docs/habits.png" width="408" alt="Thirty days of reading, exercise and stretching as strips of colour"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/insights-dark.png"><img src="docs/insights.png" width="408" alt="The days of the last months as blue squares, and a graph of the weeks above and below the average"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/habits-dark.png"><img src="docs/habits.png" width="408" alt="A week of reading, exercise and stretching, ticked off day by day"></picture>
 </p>
 
 ## Make it yours

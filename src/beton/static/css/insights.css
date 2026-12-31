@@ -1,78 +1,73 @@
-/* Columns: what is done stands in front of what was planned */
-main { --planned: color-mix(in oklab, var(--ink) 16%, var(--paper)); }
-.columns { display: flex; gap: 2px; height: 13rem; padding: 0; list-style: none; }
-.columns.weekdays { height: 9rem; }
-.columns li { flex: 1; display: flex; flex-direction: column; justify-content: end; min-width: 0; text-align: center; }
-.columns i { height: calc(var(--size) * (100% - 3.25rem)); min-height: 2px; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% calc(var(--done) * 100%) no-repeat var(--planned); }
-.columns b { color: var(--colour-text); font-weight: 580; font-variant-numeric: tabular-nums; }
-.columns small { padding-top: .4rem; color: var(--soft); font-size: .8125rem; white-space: nowrap; }
-.weekdays i { background: var(--level-2); }
-.weekdays .best i { background: var(--colour); }
-.weekdays li:not(.best) b { color: inherit; font-weight: 450; }
-.key { display: inline-block; width: .7rem; height: .7rem; margin-right: .3rem; background: var(--planned); }
-.key.done { background: var(--colour); }
-.key:not(.done) { margin-left: .75rem; }
+/* Your year: days as squares, and below each week whether it was above your average */
+.page section.whole { grid-template-columns: minmax(0, 1fr); }
+#your-year { min-width: 0; }
+#your-year > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem 2rem; }
+.example #your-year > header { display: none; }
+#your-year nav { display: flex; flex-wrap: wrap; gap: 3px; }
+#your-year nav a { padding: .4rem .8rem; background: var(--level-0); font-size: .9375rem; font-weight: 560; text-decoration: none; }
+@media (hover: hover) { #your-year nav a:not([aria-current]):hover { background: var(--level-1); } }
+#your-year nav [aria-current] { background: var(--colour); color: #fff; }
+#your-year h2 { font-size: 1.125rem; letter-spacing: -.02em; }
+#your-year h3 { max-width: 26em; margin: 1.25rem 0 1.5rem; font-size: 1.75rem; font-weight: 640; line-height: 1.1; letter-spacing: -.04em; text-wrap: balance; overflow-wrap: anywhere; }
+
+.picture { --left: 2.5rem; --right: 3.5rem; }
+.picture > div { position: relative; }
+.picture small { color: var(--soft); font-size: .75rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:is(.months, .days, .weeks) { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-template-columns: repeat(53, minmax(0, 1fr)); gap: 2px; margin: 0 var(--right) 0 var(--left); }
+.months small { width: 0; padding-bottom: .45rem; color: var(--ink); font-weight: 580; }
+.days { grid-template: repeat(7, 1fr) / none; grid-auto-flow: column; }
+.days a { aspect-ratio: 1; background: var(--fill, var(--level-0)); }
+.days a:hover { background: var(--ink); }
+/* The step between two months */
+.days .new-month { box-shadow: -2px 0 var(--ink); }
+.days .first { box-shadow: -2px 0 var(--ink), 0 -2px var(--ink), -2px -2px var(--ink); }
+:is(.names, .averages) { position: absolute; inset: 0 auto 0 calc(-1 * var(--left)); display: grid; grid-template-rows: repeat(7, 1fr); gap: 2px; align-items: center; }
+.averages { inset: 0 calc(-1 * var(--right)) 0 auto; text-align: right; }
+
+.averages b { display: none; }
+
+.weeks { height: 9rem; margin-top: 2.75rem; }
+.weeks > i[style] { --fill: var(--level-2); background: linear-gradient(to top, transparent var(--from), var(--fill) 0 max(var(--to), var(--from) + 1px), transparent 0); }
+.weeks > .above[style] { --fill: var(--colour); }
+.weeks > i[style]:hover { --fill: var(--ink); }
+.average { position: absolute; inset: auto calc(-1 * var(--right)) var(--from) 0; height: 2px; translate: 0 1px; background: var(--ink); text-align: right; pointer-events: none; }
+.average small { position: absolute; right: 0; bottom: calc(100% + .3rem); }
+.average small + small { top: calc(100% + .3rem); bottom: auto; color: var(--ink); font-weight: 640; }
+
+/* What you point at is written between the days and the weeks */
+.picture span { position: absolute; right: 0; color: var(--ink); font-size: .9375rem; font-style: normal; font-weight: 560; white-space: nowrap; }
+.days span { top: calc(100% + .75rem); }
+.weeks span { bottom: calc(100% + .75rem); }
+.picture :not(:hover) > span { display: none; }
+#your-year > p { max-width: none; margin-top: 1rem; }
+.key { margin-left: .75rem; white-space: nowrap; }
+.key i { display: inline-block; width: .7rem; height: .7rem; margin: 0 .3rem 0 .75rem; background: var(--level-2); }
+.key .above { background: var(--colour); }
+
+.together { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; }
+.together li { display: grid; grid-template-columns: 4rem 1fr 2rem; align-items: center; gap: 4px .75rem; }
+.together :is(h3, p) { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.together h3 { font-size: 1.125rem; letter-spacing: -.02em; }
+.together p { margin-bottom: .4rem; }
+.together p b { color: var(--colour-text); font-weight: 640; }
+.together .track { width: 100%; height: 1.5rem; }
+.together .track ~ .track b { background: var(--level-2); }
+:is(.together, .bars) strong { font-weight: 640; font-variant-numeric: tabular-nums; text-align: right; }
 
 .bars { padding: 0; list-style: none; }
-.bars li { display: grid; grid-template-columns: 15rem 1fr 3rem; align-items: center; gap: 1rem; padding-bottom: .45rem; }
-.bars .track { width: 100%; height: .75rem; }
-.bars strong { font-weight: 580; font-variant-numeric: tabular-nums; text-align: right; }
+.bars li { display: grid; grid-template-columns: 8rem 1fr 2rem; align-items: center; gap: .75rem; padding-bottom: 4px; }
+.bars .track { width: 100%; height: 1.5rem; }
 
-.wide { overflow-x: auto; }
-table { width: 100%; min-width: calc(7rem * (var(--columns) + 1)); border-spacing: 0 2px; table-layout: fixed; }
-th { padding-right: 1rem; font-weight: 450; text-align: left; overflow-wrap: anywhere; }
-th:first-child { position: sticky; left: 0; background: var(--paper); }  /* with many ratings, the table scrolls sideways */
-tr:first-child th { padding-bottom: .3rem; color: var(--soft); font-size: .875rem; }
-td { padding: .6rem .9rem; border-left: 2px solid var(--paper); background: var(--fill, var(--paper)); color: var(--text, var(--ink)); font-variant-numeric: tabular-nums; }
-td strong { margin-right: .6rem; font-size: 1.125rem; font-weight: 640; }
-td :is(strong, small) { display: inline-block; }
-td small { font-size: .875rem; }
-.lower { box-shadow: inset 0 0 0 2px var(--ink); }
-td:not([class]) { box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); }
-
-/* Over time: small graphs to choose from, and the chosen one large below them */
-#trends { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-#trends > * { margin: 0; }
-#trends svg { width: 100%; overflow: visible; }
-polyline { fill: none; stroke: var(--colour); stroke-width: 2px; vector-effect: non-scaling-stroke; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 3px; }
-.cards label { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; min-width: 0; padding: .6rem .75rem .75rem; background: var(--level-0); }
-@media (hover: hover) { .cards label:hover { background: var(--level-1); } }
-.cards label:has(:checked) { background: var(--colour); color: #fff; }
-.cards label:has(:checked) polyline { stroke: #fff; }
-.cards label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; z-index: 1; }
-.cards [type="radio"] { position: absolute; appearance: none; }
-.cards strong { overflow: hidden; font-weight: 580; text-overflow: ellipsis; white-space: nowrap; }
-.cards svg { height: 1.75rem; }
-
-#graph { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
-#graph h3 { margin: 0; font-size: 1.5rem; font-weight: 640; letter-spacing: -.03em; overflow-wrap: anywhere; }
-.plot { position: relative; width: 100%; height: 17rem; margin-top: 2rem; padding-left: 3.25rem; }
-.plot small { position: absolute; inset: auto 0 var(--height); border-bottom: 1px solid var(--line); color: var(--soft); font-size: .8125rem; line-height: 1.5; pointer-events: none; }
-.plot > :is(svg, .bars-by-day) { height: 100%; }
-.plot > svg { position: absolute; inset: 0 0 auto 3.25rem; width: calc(100% - 3.25rem) !important; pointer-events: none; }
-.plot polyline { stroke-width: 3px; }
-.bars-by-day { display: flex; gap: 1px; }
-.bars-by-day > * { flex: 1; }
-.bars-by-day a { background: linear-gradient(var(--level-2) 0 0) 0 100% / 100% var(--height) no-repeat; }
-.bars-by-day a:hover { background-image: linear-gradient(var(--level-5) 0 0); }
-.bars-by-day a:not(:hover) span { display: none; }
-.bars-by-day span { position: absolute; bottom: calc(100% + 1rem); right: 0; font-weight: 580; }
-.dates { display: flex; justify-content: space-between; width: 100%; padding: .45rem 0 0 3.25rem; }
-.dates small { color: var(--soft); font-size: .8125rem; }
-
-@media (max-width: 66em) {
-  td { padding-inline: .7rem; }
-  .columns:has(li:nth-child(8)) li:not(:nth-child(3n)) small { visibility: hidden; }  /* too many dates */
-}
 @media (max-width: 44em) {
-  table { min-width: calc(5.5rem * (var(--columns) + 1)); }
-  .bars li { grid-template-columns: 9rem 1fr 3rem; }
-  .cards { display: flex; overflow-x: auto; }
-  .cards label { flex: none; width: 8.5rem; }
-  #graph p { width: 100%; }
-  .bars-by-day span { bottom: auto; top: -4.6rem; }
-  td :is(strong, small) { display: block; }
+  /* The year scrolls sideways and starts at today, on the right. So the names of the days are there too. */
+  .picture { --left: 0rem; --right: 4.5rem; overflow-x: auto; direction: rtl; }
+  .picture > div { min-width: 54rem; direction: ltr; }
+  .names { display: none; }
+  .averages b { display: inline; margin-right: .2rem; font-weight: 450; }
+  #your-year h3 { font-size: 1.5rem; }
+  .together { grid-template-columns: minmax(0, 1fr); }
+  .key { display: block; margin: .5rem 0 0; }
+  .key i:first-child { margin-left: 0; }
 }
 
 /* Look back: the first screen of each story as its cover */

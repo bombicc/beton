@@ -1,57 +1,53 @@
-"""Charts of what you recorded."""
+"""Pictures of what you recorded."""
 
-from typing import Literal
-from urllib.parse import urlencode
+from statistics import mean
 
 from fastapi import APIRouter, Request
 
 from beton import insights
-from beton.database import Database, is_unused
+from beton.database import Database
 from beton.look_back import covers, days_to_go
-from beton.tables import PlanItem
 from beton.templating import render
-from beton.trends import get_trends, some_dates
+from beton.your_year import LATELY, Year, example_year, get_years, month_columns
 
 router = APIRouter(prefix="/insights")
 
-Span = Literal["month", "quarter", "year"]
+MOST_COMPARISONS = 6
 
 
 @router.get("")
-def show_insights(request: Request, database: Database, span: Span = "month", picked: str = ""):
-    plans = insights.plan_per_day(database)
-    weeks = insights.by_week(plans)
+def show_insights(request: Request, database: Database, show: str = ""):
+    """The page's address remembers what you picked, so going back shows it again."""
     jobs, reply_days = insights.job_results(database)
-    followed = insights.plan_followed(database)
-    summary = (f"{followed}%", "of your plan done in the last 30 days")
+    years = get_years(database)
     return render(
         request,
         "insights.html",
-        summary=summary if followed is not None else ("", "Nothing planned before today yet"),
-        has_finished=any(week.done for week in weeks),
-        weeks=weeks,
-        plan_is_unused=is_unused(database, PlanItem),
-        weekdays=insights.by_weekday(plans),
+        summary=summarise(years),
+        years=years,
+        year=next((year for year in years if year.id == show), years[0] if years else None),
+        example=example_year(),
+        months=month_columns(),
         jobs=jobs,
         reply_days=reply_days,
-        comparisons=insights.what_goes_together(database),
+        comparisons=compare(insights.what_goes_together(database)),
         covers=covers(database),
         days_to_go=days_to_go(database),
-        **trends_of(database, span, picked),
     )
 
 
-@router.get("/trends/{span}")
-def show_trends(request: Request, database: Database, span: Span, picked: str = ""):
-    """Another graph. The page's address remembers it, so going back shows the same one."""
-    response = render(request, "trends.html", **trends_of(database, span, picked))
-    address = urlencode({"span": span, "picked": picked})
-    response.headers["HX-Replace-Url"] = f"/insights?{address}"
-    return response
+def summarise(years: list[Year]) -> tuple[str, str]:
+    lately = years[0].last_weeks if years and years[0].id == "plan" else []
+    if not lately:
+        return "", "Nothing planned lately"
+    return years[0].scale.write(mean(lately)), f"of your plan done in the last {LATELY} weeks"
 
 
-def trends_of(database: Database, span: str, picked: str = "") -> dict:
-    """The small graphs, and the one that is shown large. That is the first until you pick one."""
-    trends = get_trends(database, span)
-    large = [trend for trend in trends if trend.id == picked] or trends or [None]
-    return {"span": span, "trends": trends, "large": large[0], "dates": some_dates(span)}
+def compare(groups: dict[str, dict[str, insights.Difference]]) -> list[tuple]:
+    """The biggest differences, such as ("Exercise", "Mood", 3.8 and 2.7)."""
+    found = [
+        (habit, rating, difference)
+        for habit, ratings in groups.items()
+        for rating, difference in ratings.items()
+    ]
+    return sorted(found, key=lambda each: -abs(each[2].change))[:MOST_COMPARISONS]

@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+from beton.habits import habit_week, weeks_before
 from beton.preferences import load_preferences
 
 TODAY = date.today()
@@ -32,6 +33,21 @@ def test_a_streak_survives_until_today_is_over(client):
 def test_a_missed_day_ends_the_streak(client):
     check(client, 2, 3)
     assert "in a row" not in client.get("/habits").text
+
+
+def test_this_week_is_next_to_what_is_usual():
+    monday = TODAY - timedelta(days=TODAY.weekday())
+    before = {monday - timedelta(days=ago) for ago in (1, 2, 3, 8)}  # three days, then one
+    row = habit_week("Read", before | {TODAY})
+    assert (row.so_far, row.usually) == ("1", "2")
+    assert len(row.cells) == TODAY.weekday() + 1
+    assert habit_week("Read", {TODAY}).usually == ""
+
+
+def test_weeks_before_a_habit_began_stay_empty():
+    monday = TODAY - timedelta(days=TODAY.weekday())
+    weeks = weeks_before({monday - timedelta(days=8), monday - timedelta(days=9)}, 3)
+    assert [week.done for week in weeks] == [None, 2, 0]
 
 
 def test_ratings_are_saved_and_shown(client):
@@ -97,7 +113,7 @@ def test_two_habits_cannot_get_the_same_name(client):
     ):
         assert "You already have" in answer.headers["HX-Trigger"]
     assert load_preferences().habits == ["Read", "Exercise"]
-    assert "1 day" in client.get("/habits").text
+    assert "<b>1</b> habit ticked off" in client.get("/habits").text
 
 
 def test_a_name_used_before_gets_the_days_of_both(client):

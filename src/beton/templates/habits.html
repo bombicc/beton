@@ -6,20 +6,22 @@
 {% block title %}Habits{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/habits.css">{% endblock %}
 
-{# One habit or rating. A caller adds what can be changed about it. #}
-{% macro strip(name, cells, note="") %}
-<li id="strip-{{ name | urlencode }}" class="editable">
-  <strong>{{ name }}</strong>
-  <span class="strip">
-    {% for cell in cells %}<a class="level-{{ cell.level }}" href="/day/{{ cell.day }}" title="{{ short_date(cell.day) }}: {{ cell.label }}" aria-label="{{ name }}, {{ short_date(cell.day) }}: {{ cell.label }}"></a>{% endfor %}
-  </span>
-  <small>{{ note }}</small>
-  {{ caller() }}
-</li>
+{# The days of the week above the squares #}
+{% macro weekdays() %}
+<li class="top" aria-hidden="true"><span></span><span class="strip">{% for day in week %}<small {% if day == today() %}class="now"{% endif %}>{{ day_names[day.weekday()][:3] }} {{ day.day }}</small>{% endfor %}</span><small>So far</small></li>
 {% endmacro %}
 
-{% macro dates(cells) %}
-<li class="dates" aria-hidden="true"><span></span><span><small>{{ short_date(cells[0].day) }}</small><small>Today</small></span></li>
+{# One habit or rating in this week. A caller adds what can be changed about it. #}
+{% macro strip(row) %}
+<li id="strip-{{ row.name | urlencode }}" class="editable">
+  <strong>{{ row.name }}</strong>
+  <span class="strip">
+    {% for cell in row.cells %}<a class="{{ cell.style }} {{ 'ticked' if cell.label == 'Done' }}" href="/day/{{ cell.day }}" title="{{ short_date(cell.day) }}: {{ cell.label }}" aria-label="{{ row.name }}, {{ short_date(cell.day) }}: {{ cell.label }}">{{ cell.text }}</a>{% endfor %}
+    {% for _ in range(7 - row.cells | length) %}<i></i>{% endfor %}
+  </span>
+  <small><b>{{ row.so_far }}</b>{% if row.usually %} usually {{ row.usually }}{% endif %}</small>
+  {{ caller() }}
+</li>
 {% endmacro %}
 
 {% block content %}
@@ -30,18 +32,18 @@
   <div id="lists" hx-target="this" hx-select="#lists" hx-select-oob="#summary" hx-swap="outerHTML">
     <section>
       <header>
-        <h2>Last 30 days</h2>
+        <h2>This week</h2>
         <p>Tick your habits off below your journal. Every square opens its day.</p>
       </header>
       <div>
         <ul class="strips">
-          {% for habit, (streak, cells) in habits.items() %}
-            {% call strip(habit, cells, "" if not streak else "1 day" if streak == 1 else streak ~ " days in a row") %}{{ lists.tools("habits", habit, "Remove “" ~ habit ~ "”?" ~ kept) }}{% endcall %}
-            {% if loop.last %}{{ dates(cells) }}{% endif %}
+          {% if habits %}{{ weekdays() }}{% endif %}
+          {% for row in habits %}
+            {% call strip(row) %}{{ lists.tools("habits", row.name, "Remove “" ~ row.name ~ "”?" ~ kept) }}{% endcall %}
           {% endfor %}
         </ul>
         {{ lists.add("habits") }}
-        {% if preferences.examples and habits_are_unused %}{{ examples.strips({"Swim": "444044440444404444044444044444", "Draw": "400400404004404004040040400404"}) }}{% endif %}
+        {% if preferences.examples and habits_are_unused %}{{ examples.strips({"Swim": "4404044", "Draw": "0400400"}) }}{% endif %}
       </div>
     </section>
 
@@ -52,24 +54,43 @@
       </header>
       <div>
         <ul class="strips">
-          {% for name, cells in ratings %}
-            {% call strip(name, cells) %}
+          {% if ratings %}{{ weekdays() }}{% endif %}
+          {% for row in ratings %}
+            {% call strip(row) %}
               {% if loop.last and preferences.sleep %}
                 {{ actions("Slept", "/habits/sleep", "Remove “Slept”?" ~ kept) }}
                 <form class="change" hx-put="/habits/sleep">
                   <label>Enough sleep <input class="hours" type="number" name="hours" value="{{ preferences.good_sleep }}" min="1" max="24" required> hours</label>
                   {{ save() }}
                 </form>
-              {% else %}{{ lists.tools("ratings", name, "Remove “" ~ name ~ "”?" ~ kept) }}{% endif %}
+              {% else %}{{ lists.tools("ratings", row.name, "Remove “" ~ row.name ~ "”?" ~ kept) }}{% endif %}
             {% endcall %}
-            {% if loop.last %}{{ dates(cells) }}{% endif %}
           {% endfor %}
         </ul>
         {{ lists.add("ratings") }}
         {% if not preferences.sleep %}<button class="quiet" hx-post="/habits/sleep">Add how long you slept</button>{% endif %}
-        {% if preferences.examples and ratings_are_unused %}{{ examples.strips({"Focus": "324354233454323445345334544354", "Calm": "233214432343221344323443213344"}) }}{% endif %}
+        {% if preferences.examples and ratings_are_unused %}{{ examples.strips({"Focus": "3243542", "Calm": "2332144"}) }}{% endif %}
       </div>
     </section>
+
+    {% if earlier %}
+      <section>
+        <header>
+          <h2>The weeks before</h2>
+          <p>How many days out of 7. A streak is on the right.</p>
+        </header>
+        <ul class="strips weeks">
+          {% for habit, (weeks, streak) in earlier.items() %}
+            {% if loop.first %}<li class="top" aria-hidden="true"><span></span><span class="strip">{% for week in weeks %}<small>{{ short_date(week.monday, year=false) }}</small>{% endfor %}</span></li>{% endif %}
+            <li>
+              <strong>{{ habit }}</strong>
+              <span class="strip">{% for week in weeks %}<i {% if week.done is not none %}class="shade {{ 'deep' if week.shade >= 80 }} {{ 'whole' if week.done == 7 }}" style="--shade: {{ week.shade }}%" title="Week of {{ short_date(week.monday) }}: {{ week.done }} of 7 days"{% endif %}>{{ week.done if week.done is not none }}</i>{% endfor %}</span>
+              <small>{{ streak ~ " days in a row" if streak > 1 }}</small>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
   </div>
 </main>
 {% endblock %}

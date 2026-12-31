@@ -1,31 +1,41 @@
+/* Each row: a name, a square for each day or week, and what it adds up to */
 .strips li { display: grid; grid-template-columns: 7.5rem 1fr 9.5rem; align-items: center; gap: 1rem; padding-bottom: 4px; }
 .strips strong { font-weight: 580; overflow-wrap: anywhere; }
-.strips small { color: var(--soft); font-size: .9375rem; }
+.strips small { color: var(--soft); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.strips small b { display: inline-block; min-width: 1.5rem; margin-right: .3rem; color: var(--ink); font-size: 1.375rem; font-weight: 640; letter-spacing: -.03em; }
 .strips.example { margin-top: 1.5rem; }
+.strips p { grid-column: 1 / -1; }
 
-/* Edit takes the place of the streak */
+.strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.weeks .strip { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.strip > :is(a, i) { display: grid; place-items: center; height: 2.75rem; background: var(--fill, none); color: var(--text, inherit); font-weight: 620; font-style: normal; font-variant-numeric: tabular-nums; text-decoration: none; transition: background var(--quick); }
+.strip > i:not([class]) { border: 1px solid var(--line); }  /* still to come, or before you began */
+@media (hover: hover) { .strip a:hover { background: var(--ink); color: var(--paper); } }
+.ticked::after { content: ""; width: .95rem; height: .5rem; border: solid; border-width: 0 0 2.5px 2.5px; translate: 0 -.12rem; rotate: -45deg; }
+.top .strip small { font-size: .8125rem; white-space: nowrap; }
+.top .now { color: var(--ink); font-weight: 640; }
+
+/* Edit takes the place of the numbers */
 .strips li > :is(small, .actions) { grid-area: 1 / 3; }
 .strips .editing > .strip { display: none; }
-.strips .editable > .change { grid-column: 1 / -1; min-height: 2.5rem; }
+.strips .editable > .change { grid-column: 1 / -1; min-height: 2.75rem; }
 .change .hours { width: 3rem; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; text-align: center; }
 .change .hours:focus { border-color: var(--colour); }
-@media (hover: hover) { .strips li:is(:hover, :has(.actions :focus-visible)) > small { opacity: 0; } }
+@media (hover: hover) { .strips .editable:is(:hover, :has(.actions :focus-visible)) > small { opacity: 0; } }
 
-.strips p { grid-column: 1 / -1; }
-.strip { display: grid; grid-template-columns: repeat(30, 1fr); }
-.strip a { height: 2.5rem; background: var(--fill); transition: background var(--quick); }
-.strip a:hover { background: var(--ink); }
-.strips .dates { padding-top: .35rem; }
-.dates span { display: flex; justify-content: space-between; }
+@media (max-width: 66em) { .top .strip small { font-size: .75rem; } }
 
-@media (max-width: 66em) {
-  .strips li { grid-template-columns: 1fr auto; gap: .25rem 1rem; padding: .5rem 0; }
-  .strips li > :is(small, .actions) { grid-column: 2; justify-self: end; }
-  .strip, .dates span:last-child { grid-column: 1 / -1; order: 1; }
-  .strip { grid-template-columns: repeat(10, 1fr); }  /* wide enough to hit */
-  .strip a { height: 2rem; }
+/* Phones: the squares go below the name */
+@media (max-width: 44em) {
+  .strips li { grid-template-columns: 1fr auto; gap: .15rem 1rem; padding-bottom: .75rem; }
+  .strips li > :is(small, .actions) { grid-area: 1 / 2; justify-self: end; }
+  .strips .strip { grid-column: 1 / -1; gap: 3px; }
+  .strips .top { padding-bottom: 0; }
+  .strips .top > :not(.strip) { display: none; }
 }
 @media (hover: none) and (max-width: 66em) {
   .strips li { grid-template-columns: 1fr auto auto; align-items: baseline; }
+  .strips li > .strip { grid-column: 1 / -1; order: 1; }
   .strips li > :is(small, .actions) { grid-area: auto; }
+  .strips.weeks li > small { grid-column: 2 / -1; }
 }
