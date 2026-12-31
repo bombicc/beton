@@ -20,6 +20,7 @@
 
 @media (max-width: 66em) {
   .strips li { grid-template-columns: 1fr auto; gap: .25rem 1rem; padding: .5rem 0; }
+  .strips li > :is(small, .actions) { grid-column: 2; }
   .strip, .dates span:last-child { grid-column: 1 / -1; order: 1; }
   .strip { grid-template-columns: repeat(10, 1fr); }  /* wide enough to hit */
   .strip a { height: 2rem; }

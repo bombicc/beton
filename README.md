@@ -5,21 +5,25 @@
 
 **Your day on one page. Your year on one wall.**
 
-Plan your day, tick things off, write down how it went. Every day becomes a square on your wall. Do nothing and it stays grey. Finish a lot and it turns deep blue.
-
-Beton is a private journal and planner on your own computer. No account, no cloud.
+Beton is a free, private journal and planner that runs on your own computer. Plan your day, tick things off, write down how it went. Every day becomes a square on your wall. Do nothing and it stays grey. Finish a lot and it turns deep blue.
 
 **[Try it in your browser](https://bombicc.github.io/beton/)** with somebody else's year. There is nothing to install.
 
-[![The website: days get painted blue, then Beton slides in and the gym gets ticked off](docs/demo.gif)](https://bombicc.github.io/beton/)
+[![Beton in 17 seconds: film night gets planned, the gym gets ticked off, today turns a deeper blue, and the whole year becomes a story](docs/demo.gif)](https://bombicc.github.io/beton/)
 
-Ready for your own year? Type this in a terminal:
+## Start your own year
+
+Type this in a terminal:
 
 ```sh
 uvx beton
 ```
 
 This needs [uv](https://docs.astral.sh/uv/getting-started/installation/), a small free tool. Beton then opens in your browser, on Mac, Linux and Windows.
+
+## One page a day
+
+Your plan, your journal and your habits are next to the month they belong to. Type `18:00 Gym` and it's in the plan. Going is up to you.
 
 <p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/today-dark.png">
@@ -40,31 +44,53 @@ Add photos to any day and find them all in one place. This journal is mostly cof
 
 ## Plan it, do it, see how it went
 
-See your whole year on one screen, here in dark mode. Or open the week and drag today's problems to Thursday.
+See your whole year on one screen. Or open the week and drag today's problems to Thursday.
 
 <p>
-  <img src="docs/year-dark.png" width="408" alt="Twelve months of days in shades of blue on black">
-  <img src="docs/week.png" width="408" alt="Seven days with their plans and three follow-ups on job applications">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/year-dark.png"><img src="docs/year.png" width="408" alt="Twelve months of days in shades of blue"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/week-dark.png"><img src="docs/week.png" width="408" alt="Seven days with their plans and two follow-ups on job applications"></picture>
 </p>
 
 Insights compares what you planned with what you really did. Habits shows your streaks, your mood and your sleep.
 
 <p>
-  <img src="docs/insights.png" width="408" alt="Charts of what was planned and done, and of the best weekdays">
-  <img src="docs/habits.png" width="408" alt="Thirty days of habits, moods and sleep as strips of colour">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/insights-dark.png"><img src="docs/insights.png" width="408" alt="Charts of what was planned and done, and of the best weekdays"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/habits-dark.png"><img src="docs/habits.png" width="408" alt="Thirty days of reading, exercise and stretching as strips of colour"></picture>
 </p>
 
-Also inside: tasks, job applications, goals, notes, courses, an evening review, and a search that jumps to the exact word. Don't need something? Switch it off. The colour, habits, ratings and evening questions are yours to choose.
+## Make it yours
 
-## It stays yours
+Three colours to choose from, or pick your own. Your habits, ratings and evening questions are up to you too.
 
-Your journal is a folder on your computer, and Beton never sends it anywhere. There is no password either, so lock your computer. Want to leave? Export puts everything in one zip, photos included.
+![The same three weeks in blue, rust, green and purple](docs/colours.png)
 
-Press `Ctrl+C` in the terminal to stop Beton. Run `uvx beton@latest` to get the newest version. Your journal stays as it is.
+There is more inside, and what you don't need you can switch off:
 
-## Change it
+- **Tasks** for everything that isn't today's problem yet.
+- **Goals** that keep count for you, or your own that you tick off.
+- **Jobs** for your applications, from sent to offer.
+- **Learning** for courses and books, finished or not.
+- **Notes** for the rest.
+- **Evening review** to close the day and move what's left to tomorrow.
+- **Search** that jumps to the exact word.
 
-Want to work on the code? Besides uv you need [git](https://git-scm.com/downloads) and [just](https://just.systems/man/en/packages.html):
+## Fair questions
+
+**Where is my journal?** In a folder on your computer. Beton never sends it anywhere.
+
+**Is there a password?** No. Lock your computer.
+
+**Does it work on my phone?** The [demo](https://bombicc.github.io/beton/) does. Your own journal stays on your computer.
+
+**Can I leave?** Yes. Export puts everything in one zip, photos included.
+
+**How do I stop it?** Press `Ctrl+C` in the terminal.
+
+**How do I update it?** Run `uvx beton@latest`. Your journal stays as it is.
+
+## Work on the code
+
+Besides uv you need [git](https://git-scm.com/downloads) and [just](https://just.systems/man/en/packages.html):
 
 ```sh
 git clone https://github.com/bombicc/beton.git
