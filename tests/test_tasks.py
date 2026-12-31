@@ -60,6 +60,8 @@ def test_a_day_in_the_words_is_when_it_is_due(client):
     page = client.post("/tasks", data={"title": "Pay the rent tomorrow"}).text
     assert "<span>Pay the rent</span>" in page
     assert f'value="{tomorrow}"' in page
+    quick = client.post("/tasks", data={"title": "Pay the gas by tomorrow", "quick": "true"})
+    assert "due tomorrow" in quick.headers["HX-Trigger"]
     picked = {"title": "Pay the gas tomorrow", "due": str(TODAY)}  # the day you picked wins
     assert "Pay the gas tomorrow" in client.post("/tasks", data=picked).text
 

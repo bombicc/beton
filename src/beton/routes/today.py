@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Form, Path, Request, Response
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import aliased
-from sqlmodel import select
+from sqlmodel import func, select
 
 from beton.calendar import (
     days_in_month,
@@ -29,6 +29,7 @@ from beton.repeats import (
     came_back_on,
     change_item,
     fill_days,
+    made_by_repeats,
     repeats_on,
     skip_day,
 )
@@ -99,19 +100,29 @@ def add_to_plan(
     database: Database,
     day: date,
     text: Annotated[str, Form()],
+    open_day: Annotated[date | None, Form(alias="open")] = None,
 ):
-    """Add an item. On a past day it is something you did, so it is done already."""
+    """Add an item. On a past day it is something you did, so it is done already.
+
+    Quick add can do it while another day is open, which stays open.
+    """
     is_over = day < date.today()
     words, other_day = (text, None) if is_over else read_day(text, day)
     if item := read_plan(words, other_day or day):
         item.done = is_over
         database.add(item)
         database.commit()
-    if other_day in (None, day):
-        return show_plan(request, database, day)
-    answer = show_plan(request, database, day, changed={day, other_day})
-    answer.headers["HX-Trigger"] = json.dumps({"tell": f"Added to {write_day(other_day)}"})
+    open_day = open_day or day
+    answer = show_plan(request, database, open_day, changed={open_day, other_day or day})
+    if other_day not in (None, day):
+        answer.headers["HX-Trigger"] = json.dumps({"tell": f"Added to {write_day(other_day)}"})
     return answer
+
+
+@router.get("/day/{day}/plan")
+def only_plan(request: Request, database: Database, day: CalendarDay):
+    """Show the plan again, after a task was added that may belong to it."""
+    return show_plan(request, database, day)
 
 
 @router.post("/day/{day}/plan/task/{task_id}")
@@ -277,13 +288,17 @@ def get_plan(database: Database, day: date) -> dict:
 
 
 def get_unfinished(database: Database, day: date) -> list[PlanItem]:
-    """What stayed undone in the week before, unless you planned it again since."""
+    """What stayed undone in the week before, unless you planned it again or did it since."""
     later = aliased(PlanItem)
-    planned_again = select(later.id).where(later.title == PlanItem.title, later.day > PlanItem.day)
+    same = func.plain(later.title) == func.plain(PlanItem.title)
+    by_you = (later.day <= day) | later.id.not_in(made_by_repeats())  # not next week's copy
+    planned_again = select(later.id).where(same, later.day > PlanItem.day, by_you)
+    finished = select(Task.id).where(Task.plan_id == PlanItem.id, Task.done_on.is_not(None))
     undone = (
         select(PlanItem)
         .where(PlanItem.day.between(day - timedelta(days=7), day - timedelta(days=1)))
-        .where(~PlanItem.done, ~planned_again.exists(), PlanItem.id.not_in(came_back_on(day)))
+        .where(~PlanItem.done, ~planned_again.exists(), ~finished.exists())
+        .where(PlanItem.id.not_in(came_back_on(day)))
         .order_by(PlanItem.day, PlanItem.id)
     )
     return database.exec(undone).all()

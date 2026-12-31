@@ -19,57 +19,65 @@ SHARED_HALF = re.compile(
 WEEKDAYS = [name.lower() for name in day_name]
 DAY = rf"(?P<which>on\s+|this\s+|next\s+)?(?P<day>today|tomorrow|{'|'.join(WEEKDAYS)})"
 DAY_FIRST = re.compile(
-    rf"^(?P<before>(?:at\s+)?{TIMES},?\s+)?{DAY}(?P<comma>,)?\s+(?P<after>.+)$", re.IGNORECASE
+    rf"^(?P<before>(?:at\s+)?{TIMES},?\s+)?{DAY}(?P<comma>[,:])?\s+(?P<after>.+)$", re.IGNORECASE
 )
 DAY_LAST = re.compile(
     rf"^(?P<before>.+?),?\s+{DAY}(?:\s+(?P<part>morning|afternoon|evening|night))?"
-    rf"(?P<after>,?\s+(?:(?:at\s+)?{TIMES}|at\s+\d\d?))?$",
+    rf"(?P<after>,?\s+(?:(?:at\s+)?{TIMES}|at\s+\d\d?))?[.!]*$",
     re.IGNORECASE,
 )
+ONLY_A_TIME = re.compile(rf"(?:at\s+)?(?:{TIMES}|\d\d?)", re.IGNORECASE)
 # After one of these, the day is part of the words: "Slides for Monday", "Plan tomorrow"
-NOT_WHEN = {"for", "until", "till", "by", "before", "after", "since", "about", "every", "each"}
-NOT_WHEN |= {"from", "to", "of", "plan", "black", "good"}
+NOT_WHEN = {"for", "until", "till", "by", "due", "before", "after", "since", "about", "than"}
+NOT_WHEN |= {"every", "each", "from", "to", "of", "plan", "it's", "black", "good"}
+NOT_WHEN |= {"on", "this", "next"}  # "next Monday" alone
+TWO_DAYS = {"and", "or", "&", "-", "–", *WEEKDAYS, "today", "tomorrow"}  # noqa: RUF001
+DEADLINE = re.compile(r"\s+(?:due(?:\s+by)?|by)$", re.IGNORECASE)
 
 
-def read_day(text: str, open_day: date) -> tuple[str, date | None]:
-    """Take the day out of "Dentist tomorrow 11:00", "Call mum on Friday" or "Friday 9:00 Gym"."""
+def read_day(text: str, open_day: date, is_task: bool = False) -> tuple[str, date | None]:
+    """Take the day out of "Dentist tomorrow 11:00", "Call mum on Friday" or "Friday 9:00 Gym".
+
+    For a task, "Send the report by Friday" is a day too.
+    """
     text = write_both_halves(text.strip())
     if match := DAY_LAST.match(text):
-        if match["before"].split()[-1].lower() in NOT_WHEN:
+        before = DEADLINE.sub("", match["before"]) if is_task else match["before"]
+        if before.split()[-1].lower().rstrip(",") in NOT_WHEN | TWO_DAYS:
             return text, None
     elif match := DAY_FIRST.match(text):
         # "Monday blues" isn't about when, but "Monday, blues" and "Monday 20:00 blues" are.
         is_clear = match["before"] or match["which"] or match["comma"]
         is_clear = is_clear or match["day"].lower() in ("today", "tomorrow")
-        if not (is_clear or TIME_FIRST.match(match["after"])[1]):
+        is_clear = is_clear or TIME_FIRST.match(match["after"])[1]
+        if not is_clear or match["after"].split()[0].lower() in TWO_DAYS:
             return text, None
+        before = match["before"]
     else:
         return text, None
     part = (match.groupdict().get("part") or "").lower() if not match["after"] else ""
     part = "at night" if part == "night" else part and f"in the {part}"
-    words = [match["before"], part, (match["after"] or "").lstrip(",")]
+    words = [before, part, (match["after"] or "").lstrip(",")]
     words = " ".join(" ".join(filter(None, words)).split())
+    if ONLY_A_TIME.fullmatch(words):
+        return text, None
     return words, find_day(match["day"].lower(), (match["which"] or "").strip().lower(), open_day)
 
 
 def find_day(name: str, which: str, open_day: date) -> date:
-    """The next day with this name. "Next Friday" is the one in the week after this one."""
-    today = date.today()
+    """The first day with this name, from the open day on. "Next Friday" is a week later."""
     if name in ("today", "tomorrow"):
-        return today + timedelta(days=name == "tomorrow")
+        return date.today() + timedelta(days=name == "tomorrow")
     number = WEEKDAYS.index(name)
     if which == "next":
-        return today + timedelta(days=7 - today.weekday() + number)
-    if open_day.weekday() == number:
-        return open_day
-    return today + timedelta(days=(number - today.weekday()) % 7 or 7)
+        return open_day + timedelta(days=7 - open_day.weekday() + number)
+    return open_day + timedelta(days=(number - open_day.weekday()) % 7)
 
 
 def write_day(day: date) -> str:
-    """Write "tomorrow", or "Friday, 8 January"."""
-    if day - date.today() == timedelta(days=1):
-        return "tomorrow"
-    return f"{day:%A}, {day.day} {day:%B}"
+    """Write "today", "tomorrow" or "Friday, 8 January"."""
+    near = {0: "today", 1: "tomorrow"}
+    return near.get((day - date.today()).days, f"{day:%A}, {day.day} {day:%B}")
 
 
 def read_plan(text: str, day: date) -> PlanItem | None:

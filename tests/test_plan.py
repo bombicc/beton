@@ -58,13 +58,22 @@ IN_THREE_DAYS = TODAY + timedelta(days=3)
         (f"Call mum on {IN_THREE_DAYS:%A}", "Call mum", IN_THREE_DAYS),
         (f"{IN_THREE_DAYS:%A} 9:00 Gym", "9:00 Gym", IN_THREE_DAYS),
         (f"Gym {TODAY:%A}", "Gym", TODAY),
+        ("Swim tomorrow!", "Swim", TOMORROW),
+        ("Tomorrow: swim", "swim", TOMORROW),
         ("Lunch next Monday", "Lunch", NEXT_WEEK),
         ("Lunch next Sunday", "Lunch", NEXT_WEEK + timedelta(days=6)),
         ("Slides for Monday", "Slides for Monday", None),
         ("Plan tomorrow", "Plan tomorrow", None),
         ("Black Friday", "Black Friday", None),
         ("Monday blues", "Monday blues", None),
+        ("Slides due Monday", "Slides due Monday", None),
+        ("Gym Monday and Friday", "Gym Monday and Friday", None),
+        ("Gym Monday, Friday", "Gym Monday, Friday", None),
+        ("Tomorrow and Friday off", "Tomorrow and Friday off", None),
         ("tomorrow", "tomorrow", None),
+        ("next Monday", "next Monday", None),
+        ("on Friday", "on Friday", None),
+        ("tomorrow 11:00", "tomorrow 11:00", None),
         ("", "", None),
     ],
 )
@@ -72,9 +81,18 @@ def test_reading_days(text, words, day):
     assert read_day(text, TODAY) == (words, day)
 
 
-def test_a_day_with_the_same_name_as_the_open_one_is_that_day():
+@pytest.mark.parametrize("text", ["Send it by {}", "Send it due {}", "Send it, due by {}."])
+def test_a_task_can_be_due_by_a_day(text):
+    text = text.format(f"{IN_THREE_DAYS:%A}")
+    words, day = read_day(text, TODAY, is_task=True)
+    assert (words.rstrip(","), day) == ("Send it", IN_THREE_DAYS)
+
+
+def test_a_weekday_is_the_first_one_from_the_open_day_on():
     later = TODAY + timedelta(days=10)
-    assert read_day(f"Gym {later:%A}", later) == ("Gym", later)
+    for days in range(7):
+        day = later + timedelta(days=days)
+        assert read_day(f"Gym {day:%A}", later) == ("Gym", day)
 
 
 def test_a_plan_for_tomorrow_goes_there(client):
@@ -84,6 +102,16 @@ def test_a_plan_for_tomorrow_goes_there(client):
     assert f'id="square-{TOMORROW}"' in answer.text
     assert "<span>Dentist</span>" in client.get(f"/day/{TOMORROW}").text
     assert "HX-Trigger" not in client.post(f"/day/{TODAY}/plan", data={"text": "Gym"}).headers
+
+
+def test_quick_add_leaves_the_open_day_open(client):
+    values = {"text": "Swim tomorrow", "open": str(TOMORROW)}
+    answer = client.post(f"/day/{TODAY}/plan", data=values)
+    assert "<span>Swim</span>" in answer.text.split("</section>")[0]
+    assert "Added to tomorrow" in answer.headers["HX-Trigger"]
+    answer = client.post(f"/day/{TODAY}/plan", data={"text": "Read", "open": str(TOMORROW)})
+    assert "<span>Read</span>" not in answer.text.split("</section>")[0]
+    assert f'id="square-{TODAY}"' in answer.text
 
 
 def test_the_past_keeps_your_words(client):
@@ -134,6 +162,25 @@ def test_what_you_planned_again_is_not_offered_twice(client):
     client.post(f"/day/{monday - timedelta(days=1)}/plan", data={"text": "Gym"})  # and it is done
     with Session(open_database(data_dir())) as database:
         assert [item.title for item in get_unfinished(database, monday)] == ["Read"]
+
+
+def test_a_missed_weekly_thing_is_offered_even_if_you_looked_at_next_week(client):
+    before = TODAY - timedelta(days=2)
+    add_undone(client, ("Swim", before))
+    client.put("/plan/1", data={"text": "Swim", "every": "weekly"})
+    client.get(f"/day/{before + timedelta(days=7)}")
+    assert "1 unfinished since" in client.get("/").text
+
+
+def test_a_task_you_did_later_is_not_unfinished(client):
+    client.post("/tasks", data={"title": "Send invoice"})
+    client.post(f"/day/{TODAY}/plan/task/1")
+    client.put("/plan/1", data={"text": "Send invoice", "day": str(YESTERDAY)})
+    assert "1 unfinished yesterday" in client.get("/").text
+    client.post("/tasks/1/done")
+    assert "unfinished" not in client.get("/").text
+    client.post("/tasks/1/done")  # not done after all
+    assert "1 unfinished yesterday" in client.get("/").text
 
 
 def test_it_says_since_when_something_is_unfinished(client):

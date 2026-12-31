@@ -295,9 +295,8 @@ document.addEventListener("submit", (event) => {
   if (form.id !== "quick-form") return;
   event.preventDefault();
   const title = form.elements.title.value;
-  const plan = `/day/${thisDay()}/plan`;
   const [address, list, values, added] = {
-    plan: [plan, `#plan:has([hx-post="${plan}"])`, { text: title }, "Added to today"],
+    plan: [`/day/${thisDay()}/plan`, "#plan", { text: title, ...find("[data-open]")?.dataset }, "Added to today"],
     task: ["/tasks", "#tasks", { quick: !find("#tasks") }, "Added to your tasks"],
     note: ["/notes", null, { quick: true }, "Added to your notes"],
   }[submitter.value];
@@ -313,11 +312,16 @@ document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
   find("#quick").close();
   if (detail.xhr.status === 204 && detail.pathInfo.requestPath === location.pathname) return location.reload();  // Notes
   if (!detail.xhr.getResponseHeader("HX-Trigger")) tell(target.dataset.added);  // or Beton says where it went
+  const isTask = detail.pathInfo.requestPath === "/tasks";
+  if (isTask && find("#plan")) htmx.ajax("GET", `/day/${openDay()}/plan`, { target: "#plan", swap: "outerHTML" });  // it may be due
 });
+
+let told;
 
 function tell(text) {
   find("#added").textContent = text;
-  setTimeout(() => { find("#added").textContent = ""; }, 3000);
+  clearTimeout(told);
+  told = setTimeout(() => { find("#added").textContent = ""; }, 3000);
 }
 
 document.addEventListener("tell", ({ detail }) => tell(detail.value));  // Beton answered with something to say

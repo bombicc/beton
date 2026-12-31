@@ -1,12 +1,13 @@
 """The tasks page."""
 
+import json
 from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Request, Response
 
 from beton.database import Database, find
-from beton.reading import read_day
+from beton.reading import read_day, write_day
 from beton.tables import Task
 from beton.tasks import (
     change_task,
@@ -36,11 +37,15 @@ def add_task(
     quick: Annotated[bool, Form()] = False,
 ):
     """Add a task. A quick one comes from another page, which has no list to update."""
-    words, day = (title.strip(), due) if due else read_day(title, date.today())
+    words, day = (title.strip(), due) if due else read_day(title, date.today(), is_task=True)
     if words:
         database.add(Task(title=words, due=day))
         database.commit()
-    return Response(status_code=204) if quick else show(request, database)
+    answer = Response(status_code=204) if quick else show(request, database)
+    if day and not due:
+        message = f"Added to your tasks, due {write_day(day)}"
+        answer.headers["HX-Trigger"] = json.dumps({"tell": message})
+    return answer
 
 
 @router.put("/{task_id}")
