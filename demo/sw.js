@@ -14,10 +14,9 @@ onfetch = (event) => {
 };
 
 async function ask(request, path, query) {
-  const home = new URL(".", location).href;
-  const pages = (await clients.matchAll({ includeUncontrolled: true })).filter(({ url }) => [home, `${home}index.html`].includes(url.split(/[?#]/)[0]));
+  const pages = (await clients.matchAll({ includeUncontrolled: true })).filter(({ url }) => !new URL(url).pathname.startsWith(APP));
   const page = pages.find(({ visibilityState }) => visibilityState === "visible") ?? pages[0];
-  if (!page) return Response.redirect(home);  // somebody opened a page of the demo by itself
+  if (!page) return fetch("404.html");  // somebody opened a page of the demo by itself
 
   const { port1, port2 } = new MessageChannel();
   const answered = new Promise((done) => { port1.onmessage = ({ data }) => done(data); });

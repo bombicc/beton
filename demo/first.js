@@ -10,18 +10,15 @@ let failed = false;
 // ---- The way into the demo and back ----
 
 const go = find("#go");
-let label;  // what the button says while nobody waits
 go.onclick = () => {
   if (failed) return location.assign(`${PROJECT}#readme`);
   if (ready) return enter();
-  if (!wanted) label = go.textContent;
   wanted = true;
   go.textContent = "Opening in a moment";
 };
 onpopstate = ({ state }) => show(Boolean(state?.demo));
 
 function enter() {
-  if (wanted) go.textContent = label;
   wanted = false;
   history.pushState({ demo: true }, "");  // so that the browser's Back button leads back here
   show(true);
@@ -191,6 +188,14 @@ function fail(error) {
   go.textContent = "See the pictures instead.";
 }
 
+// After Shift+reload, for example, a browser can leave the service worker out. Then there is no Beton
+// in the frame, only 404.html. Loading the page once more brings the service worker back.
+function loadAgain() {
+  if (sessionStorage.again) return fail("The service worker is left out.");
+  sessionStorage.again = true;
+  location.reload();
+}
+
 async function load() {
   const { serviceWorker } = navigator;
   serviceWorker.onmessage = ({ data, ports }) => {
@@ -210,15 +215,17 @@ async function load() {
   const frame = document.createElement("iframe");
   frame.title = "Beton demo";
   frame.src = "app/";
-  frame.onload = async () => {
-    frame.onload = null;
-    if (failed) return;
+  frame.onload = () => {
+    if (frame.contentDocument.querySelector("#lost")) return loadAgain();
+    frame.contentDocument.addEventListener("click", save);
+    if (ready || failed) return;
+    sessionStorage.removeItem("again");
     ready = true;
     if (frame.contentDocument.documentElement.dataset.colour !== document.documentElement.dataset.colour) bringColour();
     find("#status").textContent = "The demo is ready.";
+    if (go.textContent !== "Now do a real one.") go.textContent = "Stop reading. Try it.";  // the first is for a full year
     if (wanted) enter();
   };
-  frame.addEventListener("load", () => frame.contentDocument.addEventListener("click", save));
   frameSpace.append(frame);
 }
 load().catch(fail);
