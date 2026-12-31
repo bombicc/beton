@@ -49,7 +49,7 @@ def test_correcting_a_plan_item(client):
 
 
 def test_what_you_add_to_a_past_day_is_done(client):
-    assert "1 of 1 done" in client.post(f"/day/{YESTERDAY}/plan", data={"text": "Gym"}).text
+    assert ">1 of 1 done</span>" in client.post(f"/day/{YESTERDAY}/plan", data={"text": "Gym"}).text
 
 
 def test_unfinished_items_can_be_planned_again(client):
@@ -59,7 +59,7 @@ def test_unfinished_items_can_be_planned_again(client):
     page = client.post(f"/day/{TODAY}/plan/again/1").text
     assert "<time>09:00</time>" in page
     assert "unfinished yesterday" not in page
-    assert "0 of 1 done" in client.get(f"/day/{YESTERDAY}").text
+    assert ">0 of 1 done</span>" in client.get(f"/day/{YESTERDAY}").text
 
 
 def test_unfinished_items_wait_while_you_are_away(client):

@@ -25,10 +25,10 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
   transition: background var(--quick);
 }
 .square:hover { background: color-mix(in oklab, var(--fill, var(--paper)) 82%, var(--ink)); }
-.square.today:not([class*="level-"]):hover { background: color-mix(in oklab, var(--fill) 82%, var(--paper)); }
+.square.today:not(.shade):hover { background: color-mix(in oklab, var(--fill) 82%, var(--paper)); }
 .square.ahead { margin: 0 -1px -1px 0; border: 1px solid color-mix(in oklab, var(--ink) 15%, var(--paper)); color: var(--soft); }
 .square.open { outline: 4px solid var(--ink); outline-offset: -4px; }
-.square.today:not([class*="level-"]).open { outline-color: var(--colour); }
+.square.today:not(.shade).open { outline-color: var(--colour); }
 .square b { font-size: 1.5rem; font-weight: 620; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .square small { font-size: .8125rem; font-weight: 520; line-height: 1.2; }
 
@@ -59,7 +59,6 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 
 .look-back { align-self: end; margin: .7rem var(--gap) -1.95rem 0; z-index: 1; font-size: .875rem; font-weight: 560; text-decoration: none; }
 .legend { display: flex; align-items: center; gap: 4px; padding: .8rem 0 1rem; color: var(--soft); font-size: .8125rem; }
-.legend select { padding-block: 0; }
 .legend i { width: 1.1rem; height: .7rem; background: var(--fill); }
 .legend i:first-of-type { margin-left: .4rem; }
 .legend i:last-of-type { margin-right: .4rem; }

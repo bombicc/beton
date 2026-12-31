@@ -5,10 +5,10 @@
     <button hx-get="/calendar/{{ year }}/{{ loop.index }}" hx-target="#calendar">
       {{ month_names[loop.index] }}
       <span>
-        {% for square in squares %}<i class="{{ square.style }}" style="--column: {{ square.column }}; --row: {{ square.row }}"></i>{% endfor %}
+        {% for square in squares %}<i class="{{ square.style }}" style="--column: {{ square.column }}; --row: {{ square.row }}; --shade: {{ square.shade }}%"></i>{% endfor %}
       </span>
     </button>
   {% endfor %}
 </div>
 {{ look_back(story, year | string) }}
-{% with shown = year %}{% include "legend.html" %}{% endwith %}
+{% include "legend.html" %}

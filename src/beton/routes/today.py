@@ -15,6 +15,7 @@ from beton.calendar import (
     get_squares,
     planned_items,
     read_plan,
+    tasks_by_day,
     today_or_first,
 )
 from beton.database import Database, find, is_unused, save_row
@@ -31,7 +32,13 @@ from beton.repeats import (
     skip_day,
 )
 from beton.tables import HabitCheck, JournalPage, PlanItem, ReviewAnswer, Score, Sleep, Task
-from beton.tasks import follow_plan, open_tasks, put_into_plan, task_of
+from beton.tasks import (
+    follow_plan,
+    open_tasks,
+    put_into_plan,
+    switch_task,
+    task_of,
+)
 from beton.templating import render
 
 router = APIRouter()
@@ -103,6 +110,13 @@ def add_to_plan(
 @router.post("/day/{day}/plan/task/{task_id}")
 def plan_task(request: Request, database: Database, day: date, task_id: int):
     put_into_plan(database, find(database, Task, task_id), day)
+    return show_plan(request, database, day)
+
+
+@router.post("/day/{day}/plan/task/{task_id}/done")
+def tick_task(request: Request, database: Database, day: date, task_id: int):
+    """On a past day it is something you did then."""
+    switch_task(database, find(database, Task, task_id), day)
     return show_plan(request, database, day)
 
 
@@ -206,7 +220,8 @@ def switch_habit(request: Request, database: Database, day: date, habit: Annotat
         database.add(HabitCheck(day=day, habit=habit))
     database.commit()
     checked = {habit} if not check else set()
-    return render(request, "habit.html", day=day, habit=habit, checked=checked)
+    square = get_squares(database, [day])[0]
+    return render(request, "habit.html", day=day, habit=habit, checked=checked, changed=square)
 
 
 @router.put("/day/{day}/rating")
@@ -233,9 +248,12 @@ def get_plan(database: Database, day: date) -> dict:
     is_over = day < today
     fill_days(database, day if is_over else day - timedelta(days=1), day)
     has_started = today <= day <= today + timedelta(days=1)  # so its day before has too
-    unfinished = get_unfinished(database, day) if has_started else []
-    offered = {item.id for item in unfinished}
     tasks = [] if is_over else open_tasks(database)
+    own_tasks = tasks_by_day(database, day, day)[day]
+    unfinished = get_unfinished(database, day) if has_started else []
+    shown = {task.plan_id for task in own_tasks}
+    unfinished = [item for item in unfinished if item.id not in shown]
+    offered = {item.id for item in unfinished}
     return {
         "day": day,
         "day_before": day - timedelta(days=1),
@@ -246,7 +264,8 @@ def get_plan(database: Database, day: date) -> dict:
         "square": get_squares(database, [day])[0],
         "events": events_on(database, day),
         "unfinished": unfinished,
-        "tasks": [task for task in tasks if task.plan_id not in offered],
+        "own_tasks": own_tasks,
+        "tasks": [task for task in tasks if task not in own_tasks and task.plan_id not in offered],
     }
 
 

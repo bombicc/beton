@@ -89,7 +89,7 @@ def test_the_fullest_month_is_only_told_for_a_year(database):
     do(database, date(2025, 3, 1))
     do(database, date(2025, 5, 1), times=2)
     month = story(database, YEAR)["month"]
-    assert (month["name"], month["count"], len(month["levels"])) == ("May", 2, 31)
+    assert (month["name"], month["count"], len(month["shades"])) == ("May", 2, 31)
     assert "month" not in story(database, MAY)
 
 
@@ -144,7 +144,7 @@ def test_all_time_starts_on_your_first_day(client, database):
     do(database, date.today(), times=2)
     screens = story(database, Period(began=look_back.first_day(database)))
     assert (screens["days"]["count"], screens["days"]["of"]) == (2, 801)
-    assert len(screens["wall"]["levels"]) == 801
+    assert len(screens["wall"]["shades"]) == 801
     bars = {bar["label"]: bar["value"] for bar in screens["done"]["bars"]}
     assert (bars[str(began.year)], sum(bars.values())) == (1, 3)
     assert "All time" in client.get("/look-back").text
@@ -153,7 +153,7 @@ def test_all_time_starts_on_your_first_day(client, database):
 def test_a_year_counts_from_the_day_you_began(database):
     do(database, date(2025, 12, 30))
     screens = story(database, YEAR)
-    assert screens["wall"]["levels"] == [1, 0]
+    assert screens["wall"]["shades"] == [100, 0]
     assert [bar["label"] for bar in screens["done"]["bars"]] == ["December"]
 
 
@@ -188,7 +188,7 @@ def test_insights_has_a_cover_for_month_year_and_all_time(client, database):
 
 def test_a_month_is_whole_but_other_days_have_no_shade(database):
     do(database, date(2025, 5, 30))
-    assert story(database, MAY)["wall"]["levels"] == [None] * 29 + [1, 0]
+    assert story(database, MAY)["wall"]["shades"] == [None] * 29 + [100, 0]
 
 
 def test_the_future_has_no_page(client, database):
@@ -228,7 +228,7 @@ def test_a_year_has_a_point_for_each_week():
 
 def test_too_little_is_not_called_strong_or_busiest(database):
     today = date.today()
-    do(database, today, times=2)
+    do(database, today)
     database.add(HabitCheck(day=today, habit="Read"))
     database.commit()
     assert list(story(database, Period(today.year))) == ["opening", "done", "wall"]

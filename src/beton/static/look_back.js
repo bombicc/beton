@@ -26,6 +26,8 @@ if (canvas) {
 
   const SHADES = [0, 1, 2, 3, 4, 5].map((level) => readColour(`var(--level-${level})`));
   const [COLOUR, DARK] = [SHADES[4], SHADES[5]];
+  const daysLikeThis = { 100: DARK };  // each shade is only looked up once
+  const shadeOfDay = (shade) => daysLikeThis[shade] ??= readColour(`color-mix(in oklab, var(--colour) ${shade}%, var(--level-0))`);
   const PALE = readColour("color-mix(in oklab, var(--colour) 62%, #fff)");  // your colour on black
   const DEEP = readColour("color-mix(in oklab, var(--colour) 82%, #000)");  // what is missing, on your colour
 
@@ -117,14 +119,14 @@ if (canvas) {
 
   function drawWall(screen, { top, bottom, columns, left = 0, width = WIDTH, still, progress = 1, numbers = false }) {
     const offset = columns === 7 ? screen.weekday : 0;
-    const rows = Math.ceil((screen.levels.length + offset) / columns);
+    const rows = Math.ceil((screen.shades.length + offset) / columns);
     const [across, down] = [width / columns, (bottom - top) / rows];
-    screen.levels.forEach((level, day) => {
-      if (day / screen.levels.length > progress) return;
+    screen.shades.forEach((shade, day) => {
+      if (day / screen.shades.length > progress) return;
       const place = day + offset;
       const [x, y] = [left + (place % columns) * across, top + Math.floor(place / columns) * down];
-      box(x, y, across + .01, down + .01, level === null ? still : SHADES[level]);
-      if (numbers) write(String(day + 1), x + 18, y + down - 20, 40, level === null ? "#8a8a87" : onShade(level), { style: [620, -.03], silent: true });
+      box(x, y, across + .01, down + .01, shade === null ? still : shadeOfDay(shade));
+      if (numbers) write(String(day + 1), x + 18, y + down - 20, 40, shade === null ? "#8a8a87" : shade < 80 ? INK : WHITE, { style: [620, -.03], silent: true });
     });
   }
 
@@ -383,7 +385,7 @@ if (canvas) {
     wall(screen, progress) {
       paint(BLACK);
       const bottom = HEIGHT - 343;
-      drawWall(screen, { top: 0, bottom, columns: isMonth ? 7 : columnsFor(screen.levels.length, bottom), still: "#232323", progress, numbers: isMonth });
+      drawWall(screen, { top: 0, bottom, columns: isMonth ? 7 : columnsFor(screen.shades.length, bottom), still: "#232323", progress, numbers: isMonth });
       const base = HEIGHT - 72;
       write(title, 48, base, 250, WHITE, { room: 540 });
       write(number(screen.count), WIDTH - 48, base - 108, 100, WHITE, { right: true, room: 380 });

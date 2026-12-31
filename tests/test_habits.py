@@ -132,3 +132,11 @@ def test_sleep_that_is_removed_keeps_its_hours(client):
     assert "8 hours" not in client.delete("/habits/sleep").text
     assert 'name="hours"' not in client.get("/").text
     assert "8 hours" in client.post("/habits/sleep").text
+
+
+def test_a_habit_colours_its_day(client):
+    page = client.post(f"/day/{TODAY}/habit", data={"habit": "Read"}).text
+    assert 'class="square today shade' in page
+    assert 'class="square today shade' in client.get("/").text
+    page = client.post(f"/day/{TODAY}/habit", data={"habit": "Read"}).text
+    assert 'class="square today"' in page

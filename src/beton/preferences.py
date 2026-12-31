@@ -22,8 +22,6 @@ class Choices(BaseModel):
     clock: Literal["24", "12"] = "24"
     examples: bool = False
 
-    full_day: int = Field(5, ge=1, le=99)  # finished things that make a day darkest
-
     review: bool = True
     start: bool = True
     idle: int = Field(5, ge=0)  # minutes until the start screen comes back, 0 for never

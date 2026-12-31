@@ -68,13 +68,16 @@ def follow_plan(database: Session, item: PlanItem) -> None:
         database.add(task)
 
 
-def switch_task(database: Session, task: Task) -> None:
-    """Tick or untick a task, together with its plan item."""
-    task.done_on = None if task.done_on else date.today()
-    database.add(task)
-    if item := plan_item_of(database, task):
+def switch_task(database: Session, task: Task, day: date | None = None) -> None:
+    """Tick or untick a task, together with its plan item. A day that is over stays as it was."""
+    task.done_on = None if task.done_on else day or date.today()
+    item = plan_item_of(database, task)
+    if item and item.day < date.today() and not item.done:
+        task.plan_id = None
+    elif item:
         item.done = task.done_on is not None
         database.add(item)
+    database.add(task)
     database.commit()
 
 

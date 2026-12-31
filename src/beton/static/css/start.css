@@ -26,8 +26,8 @@
 .away #start > * { opacity: 1; }
 
 /* The darkest days are paler behind the clock, so you can always read it. */
-:root :is(.level-4, .level-5) { transition: background var(--quick), opacity var(--slow) ease-in-out; }
-.away :is(.level-4, .level-5) { opacity: .6; }
+:root .deep { transition: background var(--quick), opacity var(--slow) ease-in-out; }
+.away .deep { opacity: .6; }
 
 #start span { align-self: end; font-size: 1.5rem; font-weight: 600; letter-spacing: -.025em; }
 #start .name { align-self: end; height: 1.75rem; margin-bottom: 2rem; }
