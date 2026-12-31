@@ -1,3 +1,4 @@
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -139,3 +140,14 @@ def test_what_makes_no_difference_is_left_out(database):
     for ago in range(40):
         rate(database, ago, 8 if ago % 2 else 5, 3)
     assert insights.what_goes_together(database) == {}
+
+
+def test_going_back_shows_the_same_graph(client):
+    client.post(f"/day/{date.today()}/habit", data={"habit": "Read"})
+    client.put(f"/day/{date.today()}/rating", data={"rating": "Mood", "score": 4})
+    trends = client.get("/insights").text
+    read = re.search(r'name="picked" value="([^"]+)" ><strong>Read<', trends)[1]
+    answer = client.get("/insights/trends/year", params={"picked": read})
+    page = client.get(answer.headers["HX-Replace-Url"]).text
+    assert "<h3>Read</h3>" in page
+    assert re.search(r'id="span-year"[^>]*aria-pressed="true"', page)

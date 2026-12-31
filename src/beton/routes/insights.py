@@ -1,6 +1,7 @@
 """Charts of what you recorded."""
 
 from typing import Literal
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Request
 
@@ -13,9 +14,11 @@ from beton.trends import get_trends, some_dates
 
 router = APIRouter(prefix="/insights")
 
+Span = Literal["month", "quarter", "year"]
+
 
 @router.get("")
-def show_insights(request: Request, database: Database):
+def show_insights(request: Request, database: Database, span: Span = "month", picked: str = ""):
     plans = insights.plan_per_day(database)
     weeks = insights.by_week(plans)
     jobs, reply_days = insights.job_results(database)
@@ -34,18 +37,17 @@ def show_insights(request: Request, database: Database):
         comparisons=insights.what_goes_together(database),
         covers=covers(database),
         days_to_go=days_to_go(database),
-        **trends_of(database, "month"),
+        **trends_of(database, span, picked),
     )
 
 
 @router.get("/trends/{span}")
-def show_trends(
-    request: Request,
-    database: Database,
-    span: Literal["month", "quarter", "year"],
-    picked: str = "",
-):
-    return render(request, "trends.html", **trends_of(database, span, picked))
+def show_trends(request: Request, database: Database, span: Span, picked: str = ""):
+    """Another graph. The page's address remembers it, so going back shows the same one."""
+    response = render(request, "trends.html", **trends_of(database, span, picked))
+    address = urlencode({"span": span, "picked": picked})
+    response.headers["HX-Replace-Url"] = f"/insights?{address}"
+    return response
 
 
 def trends_of(database: Database, span: str, picked: str = "") -> dict:
