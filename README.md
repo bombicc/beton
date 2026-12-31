@@ -23,12 +23,9 @@ This needs [uv](https://docs.astral.sh/uv/getting-started/installation/), a smal
 
 ## One page a day
 
-Your plan, your journal and your habits are next to the month they belong to. Type `18:00 Gym` and it's in the plan. Going is up to you.
+Your plan, your journal and your habits are next to the month they belong to. Type `18:00 Gym` and it's in the plan. Going is up to you. It comes in light and in dark, for those who plan at night.
 
-<p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/today-dark.png">
-  <img src="docs/today.png" alt="A month of blue squares next to today, with its plan, its journal and a photo of a coffee">
-</picture></p>
+![Today in dark mode: a month of blue squares next to the plan, the journal and a photo of a coffee](docs/today-dark.png)
 
 ## Look back
 
