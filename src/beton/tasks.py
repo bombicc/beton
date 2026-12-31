@@ -116,5 +116,7 @@ def summarise(groups: dict[str, list]) -> tuple[int, str]:
 
 
 def finished_tasks(database: Session) -> list[Task]:
-    newest_first = select(Task).where(Task.done_on.is_not(None)).order_by(Task.done_on.desc())
+    newest_first = (
+        select(Task).where(Task.done_on.is_not(None)).order_by(Task.done_on.desc(), Task.id.desc())
+    )
     return database.exec(newest_first).all()

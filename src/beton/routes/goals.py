@@ -1,17 +1,21 @@
 """Goals: a page of what you want to reach, and how far you are."""
 
+import json
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, Form, HTTPException, Request, Response
 from sqlalchemy import delete
+from sqlmodel import func, select
 
-from beton.database import Database, find
+from beton.database import Database, find, plain
 from beton.goals import MEASURES, PERIODS, available_measures, goal_progress, ticks_in_period
 from beton.tables import Goal, GoalTick
 from beton.templating import render
 
 router = APIRouter()
+
+Period = Literal["week", "month", "year", "once"]
 
 
 @router.get("")
@@ -24,17 +28,23 @@ def add_goal(
     request: Request,
     database: Database,
     measure: Annotated[str, Form()],
-    period: Annotated[Literal["week", "month", "year", "once"], Form()],
+    period: Annotated[Period, Form()],
     target: Annotated[int, Form(ge=1, le=9999)] = 1,
     title: Annotated[str, Form()] = "",
 ):
     title = title.strip()
     if measure in MEASURES:
-        database.add(Goal(measure=measure, period=period, target=target))
+        goal = Goal(measure=measure, period=period, target=target)
     elif measure == "own" and title:
-        database.add(Goal(measure=measure, period=period, title=title))
+        goal = Goal(measure=measure, period=period, title=title)
     else:
         raise HTTPException(status_code=422)
+    same = select(Goal).where(Goal.measure == measure, Goal.period == period)
+    same = same.where(Goal.target == goal.target, func.plain(Goal.title) == plain(goal.title))
+    if database.exec(same).first():  # such as after a double click
+        message = json.dumps({"tell": "You already have this goal"})
+        return Response(status_code=204, headers={"HX-Trigger": message})
+    database.add(goal)
     database.commit()
     return render_goals(request, database, "goal_list.html")
 
@@ -46,10 +56,13 @@ def edit_goal(
     goal_id: int,
     target: Annotated[int | None, Form(ge=1, le=9999)] = None,
     title: Annotated[str, Form()] = "",
+    period: Annotated[Period | None, Form()] = None,
 ):
     goal = find(database, Goal, goal_id)
     goal.target = target or goal.target
     goal.title = title.strip() or goal.title
+    if goal.measure == "own" or period != "once":  # nothing to count has no end
+        goal.period = period or goal.period
     database.add(goal)
     database.commit()
     return render_goals(request, database, "goal_list.html")

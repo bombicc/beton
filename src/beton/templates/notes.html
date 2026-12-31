@@ -15,7 +15,7 @@
   {% if notes %}
     <ul class="rows notes">
       {% for note in notes %}
-        <li><a href="/notes/{{ note.id }}"><strong>{{ note.title }}</strong> <span>{{ note.text.strip()[:200] }}</span> <time>{{ short_date(note.changed) }}</time></a></li>
+        <li><a href="/notes/{{ note.id }}"><strong>{{ note.title or "Untitled" }}</strong> <span>{{ note.text.strip()[:200] }}</span> <time>{{ short_date(note.changed) }}</time></a></li>
       {% endfor %}
     </ul>
   {% else %}

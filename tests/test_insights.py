@@ -79,3 +79,9 @@ def test_a_difference_is_written_out(client, database):
         rate(database, ago, *((8, 5) if ago < 10 else (5, 2)))
     page = client.get("/insights").text
     assert "Mood is <b>3 higher</b>" in page or "Mood is <b>3.0 higher</b>" in page
+
+
+def test_the_first_day_is_not_over_yet(client):
+    assert "Nothing planned lately" in client.get("/insights").text
+    client.post(f"/day/{date.today()}/plan", data={"text": "Gym"})
+    assert "Today counts once it is over" in client.get("/insights").text

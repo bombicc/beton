@@ -7,6 +7,7 @@
   const isShown = () => page.classList.contains("away");
   const day = () => new Date().toLocaleDateString("sv");
   let lastUsed = Date.now();
+  let hidden = 0;
 
   function tellTime() {
     const screen = document.getElementById("start");
@@ -24,6 +25,16 @@
   function hide() {
     localStorage.setItem("started", day());
     page.classList.remove("away");
+    hidden = Date.now();
+  }
+
+  // The second half of a double click must not press something on the page.
+  for (const name of ["pointerdown", "mousedown", "click"]) {
+    addEventListener(name, (event) => {
+      if (isShown() || Date.now() - hidden > 400) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { capture: true });
   }
 
   if (location.pathname === "/welcome") localStorage.setItem("started", day());  // no clock on the first day

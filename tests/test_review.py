@@ -57,3 +57,18 @@ def test_the_button_goes_once_you_answered(client):
     page = client.get("/").text
     assert 'class="button closing"' not in page
     assert f"/review/{TODAY}" in page
+
+
+def test_an_answer_to_a_removed_question_can_still_be_changed(client):
+    question = "What went well?"
+    client.put(f"/review/{TODAY}/answers", data={"question": question, "text": "The bread"})
+    client.request("DELETE", "/lists/questions", params={"entry": question})
+    page = client.get(f"/review/{TODAY}").text
+    assert "The bread" in page
+    assert f"Edit {question}" not in page
+    assert question not in client.get(f"/review/{YESTERDAY}").text
+
+
+def test_only_spaces_are_not_an_answer(client):
+    client.put(f"/review/{TODAY}/answers", data={"question": "What was hard?", "text": " \n"})
+    assert "What was hard?" not in client.get("/").text

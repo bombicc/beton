@@ -3,8 +3,8 @@
   <header>
     <h2>Your year</h2>
     {% if years | length > 1 %}
-      <nav aria-label="What to show">
-        {% for each in years %}<a href="/insights?{{ {"show": each.id} | urlencode }}" hx-get="/insights?{{ {"show": each.id} | urlencode }}" hx-target="#your-year" hx-select="#your-year" hx-swap="outerHTML" hx-replace-url="true" {% if each.id == year.id %}aria-current="true"{% endif %}>{{ each.name }}</a>{% endfor %}
+      <nav aria-label="What to show" hx-sync="this:replace">
+        {% for each in years %}<a id="show-{{ each.id | urlencode }}" href="/insights?{{ {"show": each.id} | urlencode }}" hx-get="/insights?{{ {"show": each.id} | urlencode }}" hx-target="#your-year" hx-select="#your-year" hx-swap="outerHTML" hx-replace-url="true" {% if each.id == year.id %}aria-current="true"{% endif %}>{{ each.name }}</a>{% endfor %}
       </nav>
     {% endif %}
   </header>

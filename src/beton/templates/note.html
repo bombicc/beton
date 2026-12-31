@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ note.title }}{% endblock %}
+{% block title %}{{ note.title or "Untitled" }}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/notes.css">{% endblock %}
 
 {% block content %}

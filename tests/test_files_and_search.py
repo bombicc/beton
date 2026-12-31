@@ -92,7 +92,44 @@ def test_search_finds_words_in_any_order(client):
 def test_search_says_when_there_is_more(client):
     for number in range(50):
         client.post(f"/day/{TODAY}/plan", data={"text": f"Gym {number}"})
-    assert "first 50" in client.post("/search", data={"words": "gym"}).text
+    assert "first 50" not in client.post("/search", data={"words": "gym"}).text
+    client.post(f"/day/{TODAY}/plan", data={"text": "Gym again"})
+    page = client.post("/search", data={"words": "gym"}).text
+    assert "first 50" in page
+    assert page.count("<a ") == 50
+
+
+def test_search_knows_the_names_of_files_habits_and_goals(client):
+    upload(client, "Swimming course.pdf")
+    client.post("/lists/habits", data={"entry": "Swim far"})
+    client.post("/goals", data={"measure": "own", "period": "year", "title": "Swim a kilometre"})
+    page = client.post("/search", data={"words": "swim"}).text
+    for link in (f"/day/{TODAY}#file-1", "/habits#strip-Swim%20far", "/goals#row-1"):
+        assert f'href="{link}"' in page
+    use_modules(client, without="habits")
+    page = client.post("/search", data={"words": "swim"}).text
+    assert "/goals#" in page
+    assert "/habits#" not in page
+
+
+def test_search_shows_where_the_words_are_together(client):
+    text = "Ana called. " + "Nothing else happened. " * 20 + "Lunch with Ana at the lake."
+    client.put(f"/day/{TODAY}/journal", data={"text": text})
+    page = client.post("/search", data={"words": "ana lunch"}).text
+    assert "Lunch with Ana at the lake" in page
+    assert "Ana called" not in page
+
+
+def test_a_job_says_where_the_words_are(client):
+    client.post("/jobs", data={"company": "Contoso", "role": "Analyst"})
+    client.put("/jobs/1", data={"role": "Analyst", "cv": "Short version"})
+    assert "Contoso Analyst · Short version" in client.post("/search", data={"words": "short"}).text
+    assert "Contoso Analyst</span>" in client.post("/search", data={"words": "contoso"}).text
+
+
+def test_curly_quotes_are_the_same_as_straight_ones(client):
+    client.put(f"/day/{TODAY}/journal", data={"text": "Radu’s birthday"})  # noqa: RUF001
+    assert "birthday" in client.post("/search", data={"words": "radu's"}).text
 
 
 def test_what_you_do_every_day_does_not_bury_the_rest(client):

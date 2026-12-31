@@ -6,7 +6,7 @@
 {% block content %}
 <main class="page">
   {% include "summary.html" %}
-  <form class="new-goal" hx-post="/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.elements.title.value = ''">
+  <form class="new-goal" hx-sync="this:drop" hx-post="/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.elements.title.value = ''">
     <select name="measure" aria-label="What to count" autocomplete="off"
             onchange="const own = this.value === 'own', { title, target, period } = this.form.elements; title.disabled = !own; target.disabled = own; period.lastElementChild.disabled = !own; if (!own &amp;&amp; period.value === 'once') period.value = 'week'">
       {% for id, measure in measures.items() %}<option value="{{ id }}">{{ measure.name }}</option>{% endfor %}

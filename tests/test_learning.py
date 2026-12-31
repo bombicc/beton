@@ -59,6 +59,9 @@ def test_the_summary_counts_finished_resources(client, topic):
         ("http://example.com", "http://example.com"),
         ("https://[x", "https://[x"),
         ("", ""),
+        ("localhost:3000", "https://localhost:3000"),
+        ("Udemy", "Udemy"),
+        ("Ask Ana.", "Ask Ana."),
     ],
 )
 def test_links_are_completed(typed, link):

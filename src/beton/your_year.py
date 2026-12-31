@@ -24,6 +24,7 @@ from beton.preferences import load_preferences
 
 WEEKS = 53
 LATELY = 4  # weeks
+ENOUGH_TIMES = 3  # for a weekday to be your best
 SMALLEST_GRAPH = 0.4  # of all possible values
 Values = dict[date, float]
 
@@ -72,7 +73,8 @@ class Year:
         written = {day: self.scale.short(value) for day, value in self.weekdays.items()}
         highest = max(self.weekdays.values())
         best = [day for day in written if written[day] == self.scale.short(highest)]
-        if self.has_enough and len(best) == 1:
+        times = [day.weekday() for day in self.values]
+        if self.has_enough and len(best) == 1 and times.count(best[0]) >= ENOUGH_TIMES:
             words += " " + self.scale.best_day.format(day=f"{first_day() + timedelta(best[0]):%A}")
         return words
 
@@ -152,7 +154,7 @@ RATING = Scale(
 )
 HABIT = Scale(
     1,
-    lambda value: f"{7 * value:.1f} days a week",
+    lambda value: f"{7 * value:.1f} days a week" if 7 * value >= 0.1 else "less than once a week",
     lambda value: percent(100 * value),
     "{name}: {value} on average.",
     "Most often on {day}s.",

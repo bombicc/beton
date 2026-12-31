@@ -1,10 +1,12 @@
 """Pictures of what you recorded."""
 
+from datetime import date
 from statistics import mean
 
 from fastapi import APIRouter, Request
 
 from beton import insights
+from beton.calendar import get_squares
 from beton.database import Database
 from beton.look_back import covers, days_to_go
 from beton.templating import render
@@ -23,7 +25,7 @@ def show_insights(request: Request, database: Database, show: str = ""):
     return render(
         request,
         "insights.html",
-        summary=summarise(years),
+        summary=summarise(years, get_squares(database, [date.today()])[0].planned),
         years=years,
         year=next((year for year in years if year.id == show), years[0] if years else None),
         example=example_year(),
@@ -36,10 +38,10 @@ def show_insights(request: Request, database: Database, show: str = ""):
     )
 
 
-def summarise(years: list[Year]) -> tuple[str, str]:
+def summarise(years: list[Year], planned_today: int) -> tuple[str, str]:
     lately = years[0].last_weeks if years and years[0].id == "plan" else []
     if not lately:
-        return "", "Nothing planned lately"
+        return "", "Today counts once it is over" if planned_today else "Nothing planned lately"
     return years[0].scale.write(mean(lately)), f"of your plan done in the last {LATELY} weeks"
 
 

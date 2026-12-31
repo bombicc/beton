@@ -41,7 +41,9 @@ MEASURES = {
     "tasks": Measure("Tasks finished", Task.done_on, module="tasks"),
     "habits": Measure("Habits checked", HabitCheck.day, module="habits"),
     "plan": Measure("Plan items done", PlanItem.day, PlanItem.done),
-    "journal": Measure("Days written about", JournalPage.day, JournalPage.text != ""),
+    "journal": Measure(
+        "Days written about", JournalPage.day, func.trim(JournalPage.text, " \t\r\n") != ""
+    ),
 }
 
 

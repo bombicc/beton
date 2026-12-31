@@ -2,7 +2,7 @@
    What belongs to this page comes first, and Enter picks it. See app.js. #}
 <dialog id="quick" aria-label="Add something">
   <form id="quick-form" hx-sync="this:drop">
-    <input class="add" name="title" required pattern=".*\S.*" title="A few words" autocomplete="off" placeholder="What's on your mind?" aria-label="What do you want to add?">
+    <input class="add" name="title" required autocomplete="off" placeholder="What's on your mind?" aria-label="What do you want to add?">
     <p>You can add a time or a day, like: Call mum tomorrow {{ clock(evening) }}.</p>
     {% set kinds = [("today", "plan", "Today"), ("tasks", "task", "Task"), ("notes", "note", "Note")] %}
     {% set here = path.split("/")[1] %}

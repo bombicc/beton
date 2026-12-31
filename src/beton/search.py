@@ -1,16 +1,21 @@
 """Find anything that was written down."""
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
+from itertools import islice
 from urllib.parse import quote
 
 from sqlmodel import Session, func, or_, select
 
 from beton.database import plain
+from beton.files import is_picture
 from beton.preferences import load_preferences
 from beton.tables import (
     Application,
+    Attachment,
+    Goal,
     JournalPage,
     Note,
     PlanItem,
@@ -21,8 +26,10 @@ from beton.tables import (
 )
 
 MOST_RESULTS = 50
-ORDER = {"Journal": 1, "Review": 1, "Plan": 2}  # everything else comes before these
+# Everything else comes before these
+ORDER = {"Journal": 1, "Review": 1, "Plan": 2, "Photo": 3, "File": 3}
 CONTEXT = 60  # characters shown around a match
+MOST_MATCHES = 200  # of one word in one text, to find where the words are together
 
 
 @dataclass(frozen=True)
@@ -40,17 +47,18 @@ def search(database: Session, words: str) -> list[Result]:
     """
     if not plain(words).split():
         return []
-    disabled = load_preferences().disabled_modules
+    preferences, today = load_preferences(), date.today()
+    disabled = preferences.disabled_modules
+    every_word = plain(words).split()
 
     def matches(table, *columns):
         """Rows that contain every word, in any order and in any of the columns."""
         for_each_word = (
             or_(*(func.plain(column).contains(word, autoescape=True) for column in columns))
-            for word in plain(words).split()
+            for word in every_word
         )
         return database.exec(select(table).where(*for_each_word))
 
-    today = date.today()
     results = [
         Result("Journal", snippet(page.text, words), f"/day/{page.day}#found", page.day)
         for page in matches(JournalPage, JournalPage.text)
@@ -65,7 +73,7 @@ def search(database: Session, words: str) -> list[Result]:
     ]
     if "tasks" not in disabled:
         results += [
-            Result("Task", task.title, f"/tasks#task-{task.id}", task.due)
+            Result("Task", task.title, f"/tasks#task-{task.id}", task.done_on or task.due)
             for task in matches(Task, Task.title)
         ]
     if "jobs" not in disabled:
@@ -73,11 +81,14 @@ def search(database: Session, words: str) -> list[Result]:
             Application.company,
             Application.role,
             Application.location,
+            Application.salary,
             Application.contact,
+            Application.cv,
+            Application.link,
             Application.notes,
         )
         results += [
-            Result("Job", f"{job.company} {job.role}", f"/jobs/{job.id}#found", job.applied_on)
+            Result("Job", describe_job(job, words), f"/jobs/{job.id}#found", job.applied_on)
             for job in matches(Application, *columns)
         ]
     if "learning" not in disabled:
@@ -99,6 +110,26 @@ def search(database: Session, words: str) -> list[Result]:
             Result("Note", describe(note, words), f"/notes/{note.id}#found", note.changed.date())
             for note in matches(Note, Note.title, Note.text)
         ]
+    if "goals" not in disabled:
+        results += [
+            Result("Goal", goal.title, f"/goals#row-{goal.id}")
+            for goal in matches(Goal, Goal.title)
+        ]
+    if "habits" not in disabled:
+        results += [
+            Result("Habit", name, f"/habits#strip-{quote(name)}")
+            for name in preferences.habits + preferences.ratings
+            if all(word in plain(name) for word in every_word)
+        ]
+    results += [
+        Result(
+            "Photo" if is_picture(attachment) else "File",
+            attachment.name,
+            f"/day/{attachment.day}#file-{attachment.id}",
+            attachment.day,
+        )
+        for attachment in matches(Attachment, Attachment.name)
+    ]
     results.sort(
         key=lambda result: (
             ORDER.get(result.kind, 0),
@@ -106,7 +137,7 @@ def search(database: Session, words: str) -> list[Result]:
             -(result.day or date.min).toordinal(),
         )
     )
-    return results[:MOST_RESULTS]
+    return results
 
 
 def once_each(items: Iterable[PlanItem], today: date) -> list[PlanItem]:
@@ -123,11 +154,36 @@ def answer_link(answer: ReviewAnswer) -> str:
 
 
 def describe(note: Note, words: str) -> str:
-    return f"{note.title} · {snippet(note.text, words)}" if note.text else note.title
+    title = note.title or "Untitled"
+    return f"{title} · {snippet(note.text, words)}" if note.text else title
+
+
+def describe_job(job: Application, words: str) -> str:
+    """The company and role, and where else the words are."""
+    name = f"{job.company} {job.role}".strip()
+    missing = [word for word in plain(words).split() if word not in plain(name)]
+    for text in (job.location, job.salary, job.contact, job.cv, job.link, job.notes):
+        if any(word in plain(text) for word in missing):
+            return f"{name} · {snippet(text, ' '.join(missing))}"
+    return name
 
 
 def snippet(text: str, words: str) -> str:
-    """The first match with a little text around it."""
-    position = min(max(plain(text).find(word), 0) for word in plain(words).split())
+    """The match with a little text around it."""
+    position = find_together(plain(text), plain(words).split())
     start, end = max(position - CONTEXT, 0), position + len(words) + CONTEXT
     return ("…" if start else "") + text[start:end].strip() + ("…" if end < len(text) else "")
+
+
+def find_together(text: str, words: list[str]) -> int:
+    """Where most of the words are close to each other, or else the first of them."""
+    found = sorted(
+        (match.start(), word)
+        for word in set(words)
+        for match in islice(re.finditer(re.escape(word), text), MOST_MATCHES)
+    )
+
+    def words_near(start: int) -> int:
+        return len({word for place, word in found if start <= place < start + CONTEXT})
+
+    return max((place for place, _ in found), key=words_near, default=0)

@@ -205,5 +205,7 @@ def test_a_day_is_backed_up_while_beton_keeps_running(client, tmp_path):
 
 
 def test_odd_input_does_not_break(client):
-    assert client.get("/day/9999-12-31").status_code == 422
+    for address in ("/day/9999-12-31", "/day/2026-02-30", "/calendar/2026/13", "/notes/one"):
+        answer = client.get(address)
+        assert (answer.status_code, "Not here" in answer.text) == (404, True)
     assert client.post("/search", data={"words": "\u0301"}).status_code == 200  # only an accent

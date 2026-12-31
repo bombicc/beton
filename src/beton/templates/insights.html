@@ -11,7 +11,7 @@
     {% if year %}
       {% include "your_year.html" %}
     {% else %}
-      <header><h2>Your year</h2><p>It appears here once you tick something off or rate a day.</p></header>
+      <header><h2>Your year</h2><p>It appears here once you tick off a habit, rate a day, or a day with a plan is over.</p></header>
       {% if preferences.examples %}{% with year = example, years = [] %}<div class="example" inert>{% include "your_year.html" %}</div>{% endwith %}{% endif %}
     {% endif %}
   </section>

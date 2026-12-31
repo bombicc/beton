@@ -5,8 +5,8 @@
   <strong>{{ job.company }}</strong>
   <span>{{ job.role }}</span>
   {% if is_open %}
-    {% if job.interview and job.interview.date() >= today() %}<small>Interview {{ short_date(job.interview) }}, {{ clock(job.interview) }}</small>
-    {% elif job.follow_up %}<small class="{{ 'late' if job.follow_up < today() }}">Follow up {{ short_date(job.follow_up) }}</small>{% endif %}
+    {% if job.interview and job.interview.date() >= today() %}<small>Interview {{ short_date(job.interview) }}, {{ clock(job.interview) }}</small>{% endif %}
+    {% if job.follow_up %}<small class="{{ 'late' if job.follow_up < today() }}">Follow up {{ short_date(job.follow_up) }}</small>{% endif %}
   {% endif %}
 </a>
 {% endmacro %}

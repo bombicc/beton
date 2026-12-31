@@ -1,11 +1,10 @@
 {% extends "base.html" %}
-{% from "macros.html" import short_date %}
 
 {% block title %}{{ job.company }}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/jobs.css">{% endblock %}
 
-{% macro field(name, label) %}
-<label>{{ label }}<input name="{{ name }}" value="{{ job[name] }}" autocomplete="off"></label>
+{% macro field(name, label, rule="", hint="") %}
+<label>{{ label }}<input name="{{ name }}" value="{{ job[name] }}" autocomplete="off" {{ rule }}>{% if hint %}<small class="hint">{{ hint }}</small>{% endif %}</label>
 {% endmacro %}
 
 {% macro date_field(name, label, type="date", time="") %}
@@ -19,13 +18,13 @@
 
   <div class="stages" role="group" aria-label="Stage">
     {% for stage in stages %}
-      <button name="stage" value="{{ stage }}" aria-pressed="{{ 'true' if stage == job.stage else 'false' }}"
-              hx-post="/jobs/{{ job.id }}/stage" hx-swap="none" hx-on::after-request="if (event.detail.successful) location.reload()">{{ stage }}</button>
+      <button id="stage-{{ stage | lower }}" name="stage" value="{{ stage }}" aria-pressed="{{ 'true' if stage == job.stage else 'false' }}"
+              hx-post="/jobs/{{ job.id }}/stage" hx-target="main" hx-select="main" hx-swap="outerHTML">{{ stage }}</button>
     {% endfor %}
   </div>
 
   <form class="details" novalidate hx-put="/jobs/{{ job.id }}" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
-    {{ field("company", "Company") }}
+    {{ field("company", "Company", "required", "It needs a name to save it") }}
     {{ field("role", "Role") }}
     {{ date_field("applied_on", "Applied on") }}
     {{ date_field("follow_up", "Follow up on") }}
@@ -34,17 +33,12 @@
     {{ field("location", "Location") }}
     {{ field("contact", "Contact") }}
     {{ field("cv", "CV version") }}
-    {{ field("link", "Link to the listing") }}
+    {{ field("link", "Link to the listing", ("pattern='%s'" % link_pattern) | safe, "Type an address to save it, like example.com/job") }}
     <label class="notes">Notes<textarea name="notes">
 {{ job.notes }}</textarea></label>
   </form>
   <p>Follow-ups and interviews also appear on their day. Done following up? Clear that date.</p>
-  {% include "job_link.html" %}
-
-  <section>
-    <header><h2>History</h2></header>
-    <ul class="rows">{% for change in history %}<li><span>{{ change.stage }}</span> <time>{{ short_date(change.day) }}</time></li>{% endfor %}</ul>
-  </section>
+  {% include "job_rest.html" %}
   <button class="quiet remove-job" hx-delete="/jobs/{{ job.id }}" hx-confirm="Remove {{ job.company }} and its history? This can't be undone.">Remove this application</button>
 </main>
 {% endblock %}

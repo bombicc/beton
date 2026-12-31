@@ -183,7 +183,10 @@ def edit_plan(
         item.day = day or old_day  # only this one moves, the days after it stay
         database.add(item)
         database.commit()
-    return show_plan(request, database, old_day, changed)
+    answer = show_plan(request, database, old_day, changed)
+    if day not in (None, old_day):
+        answer.headers["HX-Trigger"] = json.dumps({"tell": f"Moved to {write_day(day)}"})
+    return answer
 
 
 @router.post("/plan/{item_id}/move")
@@ -308,10 +311,10 @@ def get_unfinished(database: Database, day: date) -> list[PlanItem]:
 
 def given_answers(database: Database, day: date) -> list[ReviewAnswer]:
     """The day's answers in the order of the questions, then those to questions since removed."""
-    answers = select(ReviewAnswer).where(ReviewAnswer.day == day, ReviewAnswer.text != "")
+    answers = select(ReviewAnswer).where(ReviewAnswer.day == day)
     order = load_preferences().questions
     return sorted(
-        database.exec(answers),
+        [answer for answer in database.exec(answers) if answer.text.strip()],
         key=lambda answer: order.index(answer.question) if answer.question in order else len(order),
     )
 

@@ -37,7 +37,7 @@ def habits(request: Request, database: Database):
         earlier={
             habit: (weeks_before(days, WEEKS_BEFORE), count_streak(days))
             for habit, days in done.items()
-            if days
+            if days and (min(days) < days_in_week(date.today())[0] or count_streak(days) > 1)
         },
         habits_are_unused=is_unused(database, HabitCheck),
         ratings_are_unused=is_unused(database, Score) and is_unused(database, Sleep),
@@ -50,7 +50,7 @@ def add_sleep():
 
 
 @router.put("/sleep")
-def choose_enough_sleep(hours: Annotated[int, Form(ge=1, le=24)]):
+def choose_enough_sleep(hours: Annotated[float, Form(ge=1, le=24)]):
     """Insights compares your nights with this."""
     return change_sleep(good_sleep=hours)
 

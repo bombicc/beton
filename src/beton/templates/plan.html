@@ -61,4 +61,4 @@
     </details>
   {% endif %}
 </section>
-{% for square, items in updates %}{{ calendar_square(square, update=true) }}{{ week_items(square.day, items, update=true) }}{% endfor %}
+{% for square, items, tasks in updates %}{{ calendar_square(square, update=true) }}{{ week_items(square.day, items, tasks, update=true) }}{% endfor %}

@@ -19,6 +19,6 @@ def search_page(request: Request):
 @router.post("")
 def find_words(request: Request, database: Database, words: Annotated[str, Form()] = ""):
     words = words.strip()
-    results = search(database, words) if words else []
-    limit = MOST_RESULTS if len(results) == MOST_RESULTS else None
-    return render(request, "results.html", results=results, words=words, limit=limit)
+    results = search(database, words)
+    limit = MOST_RESULTS if len(results) > MOST_RESULTS else None
+    return render(request, "results.html", results=results[:MOST_RESULTS], words=words, limit=limit)

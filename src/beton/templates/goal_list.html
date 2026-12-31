@@ -13,6 +13,7 @@
       <form class="change" hx-put="/goals/{{ goal.id }}">
         {% if progress.measured %}<span>{{ progress.title }}</span> <input class="add number" type="number" name="target" min="1" max="9999" value="{{ goal.target }}" required aria-label="How many">
         {% else %}<input class="add" name="title" value="{{ goal.title }}" required autocomplete="off" aria-label="Your goal">{% endif %}
+        <select name="period" aria-label="How often" autocomplete="off">{% for period, label in periods.items() if period != "once" or not progress.measured %}<option value="{{ period }}" {{ "selected" if period == goal.period }}>{{ label }}</option>{% endfor %}</select>
         {{ save() }}
       </form>
     </li>
