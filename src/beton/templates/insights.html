@@ -20,9 +20,10 @@
     <section>
       <header><h2>What goes together</h2><p>Your average on days with it and on days without, over the last 90 days. It shows what happened together, not what caused it.</p></header>
       <ul class="together">
+        {% set found = namespace(sleep=false) %}
         {% for habit, rating, difference in comparisons %}
           <li>
-            <h3>{{ habit }}</h3>
+            <h3>{{ habit }}{% if habit == enough_sleep and not found.sleep %}{% set found.sleep = true %} <a class="quiet" href="/habits#enough-sleep">Edit</a>{% endif %}</h3>
             <p>{{ rating }} is <b>{{ difference.change | abs }} {{ "higher" if difference.change > 0 else "lower" }}</b></p>
             {% for name, value in {"With": difference.with_it, "Without": difference.without}.items() %}
               <span>{{ name }}</span> <i class="track"><b style="width: {{ 20 * value }}%"></b></i> <strong>{{ value }}</strong>

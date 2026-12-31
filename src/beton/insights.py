@@ -70,6 +70,10 @@ def job_results(
     return (bars if applied else []), (round(median(waits)) if waits else None)
 
 
+def enough_sleep(hours: float) -> str:
+    return f"{hours:g} hours of sleep or more"
+
+
 def what_goes_together(
     database: Session, first: date | None = None, last: date = date.max
 ) -> dict[str, dict[str, Difference]]:
@@ -82,7 +86,7 @@ def what_goes_together(
     enough, groups = preferences.good_sleep, {}
     if preferences.sleep:
         slept = hours_slept(database)
-        groups[f"{enough:g} hours of sleep or more"] = {day: slept[day] >= enough for day in slept}
+        groups[enough_sleep(enough)] = {day: slept[day] >= enough for day in slept}
     for habit in preferences.habits:
         groups[habit] = done_or_not(days_checked(database, habit))
 

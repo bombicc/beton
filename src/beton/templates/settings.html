@@ -10,10 +10,8 @@
   <nav class="jump" aria-label="On this page">
     <a href="#modules">Modules</a>
     <a href="#look">Look</a>
-    <a href="#review">Evening review</a>
     <a href="#start-screen">Start screen</a>
     <a href="#data">Your data</a>
-    <a href="/settings/guide">Guide</a>
   </nav>
 
   <section id="modules">
@@ -21,7 +19,10 @@
       <h2>Modules</h2>
       <p>Switch off what you don't use. Anything you saved in it is kept. On a phone, the first two are always in reach.</p>
     </header>
-    {% with can_move = true %}{% include "choose_modules.html" %}{% endwith %}
+    <div>
+      {% with can_move = true %}{% include "choose_modules.html" %}{% endwith %}
+      {% call options() %}{{ switch("review", "Evening review", "Your questions and tomorrow's plan, on one page at the end of each day.") }}{% endcall %}
+    </div>
   </section>
 
   <section id="look">
@@ -33,14 +34,6 @@
       {{ choice("clock", "Time", [("24", "18:00"), ("12", "6pm")], "You can type both.") }}
       {{ switch("examples", "Examples", "Very faint examples on pages you haven't used yet.") }}
     {% endcall %}
-  </section>
-
-  <section id="review">
-    <header>
-      <h2>Evening review</h2>
-      <p>Your questions and tomorrow's plan, on one page.</p>
-    </header>
-    {% call options() %}{{ switch("review", "Close the day with it", "Its button is at the end of each day, until you have answered. You change the questions right there.") }}{% endcall %}
   </section>
 
   <section id="start-screen">
@@ -74,6 +67,6 @@
     </div>
   </section>
 
-  <button class="quiet" hx-post="/settings/defaults" hx-confirm="Go back to the defaults? This changes the look, the evening review and the start screen. Your modules, habits, ratings, questions and everything you wrote stay.">Back to the defaults</button>
+  <button class="quiet" hx-post="/settings/defaults" hx-confirm="Go back to the defaults? This changes the look and the start screen. Your modules, habits, ratings, questions and everything you wrote stay.">Back to the defaults</button>
 </main>
 {% endblock %}
