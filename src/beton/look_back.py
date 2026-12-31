@@ -20,7 +20,7 @@ from beton.files import get_pictures
 from beton.habits import days_checked, hours_slept, scores_of
 from beton.insights import job_results, what_goes_together
 from beton.preferences import load_preferences
-from beton.tables import Goal, JournalPage, PlanItem, Resource, Task
+from beton.tables import Goal, HabitCheck, JournalPage, PlanItem, Resource, Task
 
 DAYS_TO_START = 7  # with something done, before Look back is offered
 ENOUGH_DAYS = 7  # with a rating or sleep, to say something about them
@@ -72,15 +72,21 @@ class Period:
 
 def first_day(database: Session) -> date | None:
     """The first day with something done. Beton can't know anything about the days before."""
-    done = select(func.min(PlanItem.day)).where(PlanItem.done, PlanItem.day <= date.today())
-    return database.exec(done).one()
+    return min(days_with_something_done(database), default=None)
 
 
 def days_to_go(database: Session) -> int:
     """How many more days with something done it takes before Look back is offered."""
-    days = select(func.count(PlanItem.day.distinct()))
-    done = database.exec(days.where(PlanItem.done, PlanItem.day <= date.today())).one()
-    return max(DAYS_TO_START - done, 0)
+    return max(DAYS_TO_START - len(days_with_something_done(database)), 0)
+
+
+def days_with_something_done(database: Session) -> set[date]:
+    done = [
+        select(PlanItem.day).where(PlanItem.done),
+        select(Task.done_on).where(Task.done_on.is_not(None)),
+        select(HabitCheck.day),
+    ]
+    return {day for query in done for day in database.exec(query) if day <= date.today()}
 
 
 def covers(database: Session) -> list[Period]:
@@ -118,7 +124,7 @@ def under_calendar(database: Session, period: Period, today: date | None = None)
 
 def has_story(database: Session, period: Period) -> bool:
     days = period.past_days
-    return bool(days) and any(square.done for square in get_squares(database, days))
+    return bool(days) and any(square.ticked_off for square in get_squares(database, days))
 
 
 def tell_story(database: Session, period: Period) -> list[Screen]:
@@ -155,25 +161,27 @@ def tell_story(database: Session, period: Period) -> list[Screen]:
 def days_with_something(squares: list[Square]) -> Screen | None:
     if len(squares) < FEWEST_DAYS:
         return None
-    return {"kind": "days", "count": sum(1 for each in squares if each.done), "of": len(squares)}
+    filled = sum(1 for square in squares if square.ticked_off)
+    return {"kind": "days", "count": filled, "of": len(squares)}
 
 
 def things_done(squares: list[Square], period: Period) -> Screen:
+    done = {square.day: square.ticked_off for square in squares}
     bars = [
-        {"label": label, "value": sum(square.done for square in squares if square.day in days)}
-        for label, days in parts([square.day for square in squares], period)
+        {"label": label, "value": sum(done[day] for day in days)}
+        for label, days in parts(list(done), period)
     ]
-    return {"kind": "done", "count": sum(square.done for square in squares), "bars": bars}
+    return {"kind": "done", "count": sum(done.values()), "bars": bars}
 
 
 def best_weekday(squares: list[Square]) -> Screen | None:
     """The day of the week on which you do most, if one stands out."""
-    filled = sum(1 for square in squares if square.done)
+    filled = sum(1 for square in squares if square.ticked_off)
     if len(squares) < 7 * ENOUGH_WEEKS or filled < ENOUGH_DAYS:
         return None
     squares = squares[: len(squares) // 7 * 7]  # whole weeks, so every weekday counts equally often
     averages = [
-        round(mean(square.done for square in squares if square.day.weekday() == number), 1)
+        round(mean(square.ticked_off for square in squares if square.day.weekday() == number), 1)
         for number in range(7)
     ]
     if averages.count(max(averages)) > 1:
@@ -183,13 +191,13 @@ def best_weekday(squares: list[Square]) -> Screen | None:
 
 
 def fullest_day(squares: list[Square], period: Period) -> Screen | None:
-    fullest = max(squares, key=lambda square: square.done)
-    if fullest.done < SMALLEST_FULL_DAY:
+    fullest = max(squares, key=lambda square: square.ticked_off)
+    if fullest.ticked_off < SMALLEST_FULL_DAY:
         return None
     weekday = day_name[fullest.day.weekday()]
     return {
         "kind": "day",
-        "count": fullest.done,
+        "count": fullest.ticked_off,
         "weekday": weekday,
         "date": write(fullest.day, period),
     }
@@ -199,7 +207,7 @@ def longest_streak(squares: list[Square], period: Period) -> Screen | None:
     """The most days in a row with something done."""
     longest, current = [], []
     for square in squares:
-        current = [*current, square.day] if square.done else []
+        current = [*current, square.day] if square.ticked_off else []
         longest = max(longest, current, key=len)
     if len(longest) < SHORTEST_STREAK:
         return None
@@ -325,7 +333,7 @@ def also(database: Session, days: list[date], disabled: set[str]) -> Screen | No
 def fullest_month(squares: list[Square], period: Period) -> Screen | None:
     done = Counter()
     for square in squares:
-        done[square.day.year, square.day.month] += square.done
+        done[square.day.year, square.day.month] += square.ticked_off
     if sum(1 for count in done.values() if count) < 2:
         return None
     [(best, count)] = done.most_common(1)
@@ -340,12 +348,12 @@ def wall(squares: list[Square], period: Period) -> Screen:
 
     A month is always whole. Its days still to come, or before you began, have no shade.
     """
-    levels = {square.day: square.level for square in squares}
-    days = period.days if period.month else list(levels)
+    shades = {square.day: square.shade for square in squares}
+    days = period.days if period.month else list(shades)
     return {
         "kind": "wall",
-        "count": sum(square.done for square in squares),
-        "levels": [levels.get(day) for day in days],
+        "count": sum(square.ticked_off for square in squares),
+        "shades": [shades.get(day) for day in days],
         "weekday": days[0].weekday(),
     }
 

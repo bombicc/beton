@@ -22,7 +22,7 @@
 {# One day on the calendar. `update` replaces a square that is already on the page. #}
 {% macro calendar_square(square, update=false) %}
 <button id="square-{{ square.day }}" class="square {{ square.style }}" data-day="{{ square.day }}"
-        style="--column: {{ square.column }}; --row: {{ square.row }}"
+        style="--column: {{ square.column }}; --row: {{ square.row }}; --shade: {{ square.shade }}%"
         hx-get="/day/{{ square.day }}" hx-target="#day" hx-push-url="true" hx-sync="#day:replace"
         {% if update %}hx-swap-oob="true"{% endif %}>
   <span class="weekday">{{ day_names[square.day.weekday()] }}</span> <b>{{ square.day.day }}</b> <span class="hidden">{{ month_names[square.day.month] }}</span>

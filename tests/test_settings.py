@@ -33,9 +33,12 @@ def test_the_menu_follows_your_order(client):
     assert places == sorted(places)
 
 
-@pytest.mark.parametrize(("done", "full", "level"), [(1, 3, 2), (3, 3, 5), (4, 8, 3), (0, 8, 0)])
-def test_what_counts_as_a_full_day(done, full, level):
-    assert Square(YESTERDAY, planned=9, done=done, full_day=full).style == f"level-{level}"
+@pytest.mark.parametrize(
+    ("planned", "done", "habits", "shade"),
+    [(4, 2, 0, 50), (3, 2, 5, 66), (2, 2, 0, 100), (9, 1, 0, 15), (3, 0, 2, 15), (3, 0, 0, 0)],
+)
+def test_a_day_is_as_blue_as_much_of_the_plan_is_done(planned, done, habits, shade):
+    assert Square(YESTERDAY, planned, done, habits).shade == shade
 
 
 def test_your_own_colour(client):

@@ -30,6 +30,16 @@
         </form>
       </li>
     {% endfor %}
+    {% for task in own_tasks %}
+      <li id="own-task-{{ task.id }}" class="editable {{ 'done' if task.done_on }}">
+        <button id="tick-task-{{ task.id }}" class="tick" hx-post="/day/{{ day }}/plan/task/{{ task.id }}/done" aria-pressed="{{ 'true' if task.done_on else 'false' }}">
+          <i id="box-task-{{ task.id }}"></i>
+          <time></time>
+          <span>{{ task.title }}{% if task.due and not task.done_on %}<small> due {{ "today" if task.due == today() else short_date(task.due) }}</small>{% endif %}</span>
+        </button>
+        <div class="actions"><a class="quiet" href="/tasks#task-{{ task.id }}" aria-label="Edit {{ task.title }}">Edit</a></div>
+      </li>
+    {% endfor %}
   </ul>
   {% if preferences.examples and plan_is_unused and day >= today() %}{{ examples.plan() }}{% endif %}
   <form id="add-to-{{ day }}" hx-post="/day/{{ day }}/plan" hx-preserve

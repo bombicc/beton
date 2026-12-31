@@ -1,2 +1,6 @@
 <button class="habit {{ 'done' if habit in checked }}" id="habit-{{ day }}-{{ habit | urlencode }}" aria-pressed="{{ 'true' if habit in checked else 'false' }}"
         name="habit" value="{{ habit }}" hx-post="/day/{{ day }}/habit" hx-swap="outerHTML">{{ habit }}</button>
+{% if changed %}
+  {% from "macros.html" import calendar_square %}
+  {{ calendar_square(changed, update=true) }}
+{% endif %}

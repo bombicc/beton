@@ -5,11 +5,11 @@
 
 **Your day on one page. Your year on one wall.**
 
-Beton is a free, private journal and planner that runs on your own computer. Plan your day, tick things off, write down how it went. Every day becomes a square on your wall. Do nothing and it stays grey. Finish a lot and it turns deep blue.
+Beton is a free, private journal and planner that runs on your own computer. Plan your day, tick things off, write down how it went. Every day becomes a square on your wall. Do nothing and it stays grey. Do everything you planned and it turns deep blue.
 
 **[Try it in your browser](https://bombicc.github.io/beton/)** with somebody else's year. There is nothing to install.
 
-[![One day in Beton: film night gets planned, five things get ticked off and the black square of today turns deep blue. Then a line in the journal, a photo of two coffees and the whole year](docs/demo.gif)](https://bombicc.github.io/beton/)
+[![One day in Beton: film night gets planned, five things get ticked off, and the black square of today gets bluer with each of them, until everything is done and it is the darkest. Then a line in the journal, a photo of two coffees, two habits and the whole year](docs/demo.gif)](https://bombicc.github.io/beton/)
 
 ## Start your own year
 

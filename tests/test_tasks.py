@@ -31,7 +31,7 @@ def test_ticking_the_task_finishes_the_plan(client):
     assert "Send CV" in client.get("/").text
     client.post(f"/day/{TODAY}/plan/task/1")
     client.post("/tasks/1/done")
-    assert "1 of 1 done" in client.get("/").text
+    assert ">1 of 1 done</span>" in client.get("/").text
 
 
 def test_removing_the_plan_keeps_the_task(client):
@@ -96,9 +96,46 @@ def test_a_time_in_a_task_is_used_in_the_plan(client):
     assert "<time>18:00</time>" in client.get("/").text
 
 
-def test_due_tasks_are_counted_on_the_day(client):
+def test_due_tasks_are_in_todays_plan(client):
+    tomorrow = TODAY + timedelta(days=1)
     client.post("/tasks", data={"title": "Send CV", "due": str(TODAY)})
-    assert "Add from tasks, 1 due" in client.get("/").text
+    client.post("/tasks", data={"title": "Pay rent", "due": str(TODAY - timedelta(days=1))})
+    client.post("/tasks", data={"title": "Buy a gift", "due": str(tomorrow)})
+    page = client.get("/").text
+    assert "Send CV<small> due today" in page
+    assert 'id="own-task-2"' in page
+    assert 'id="own-task-3"' not in page
+    assert "Add from tasks</summary>" in page
+    assert "Add from tasks, 3 due" in client.get(f"/review/{TODAY}").text
+
+
+def test_a_due_task_is_ticked_off_in_the_plan(client):
+    client.post("/tasks", data={"title": "Send CV", "due": str(TODAY)})
+    page = client.post(f"/day/{TODAY}/plan/task/1/done").text
+    assert 'aria-pressed="true"' in page
+    assert ">1 of 1 done</span>" in page
+    assert "Finished" in client.get("/tasks").text
+
+
+def test_a_finished_task_counts_on_its_day_only_once(client):
+    client.post("/tasks", data={"title": "Send CV"})
+    client.post("/tasks/1/done")
+    assert ">1 of 1 done</span>" in client.get("/").text
+    client.post("/tasks", data={"title": "Pay rent"})
+    client.post("/tasks/2/today")
+    client.post("/tasks/2/done")
+    assert ">2 of 2 done</span>" in client.get("/").text
+
+
+def test_finishing_a_task_later_leaves_the_old_day_alone(client):
+    yesterday = TODAY - timedelta(days=1)
+    client.post("/tasks", data={"title": "Send CV", "due": str(yesterday)})
+    client.post(f"/day/{yesterday}/plan/task/1")
+    assert "unfinished yesterday" not in client.get("/").text  # it is in today's plan already
+    client.post("/tasks/1/done")
+    old_day = client.get(f"/day/{yesterday}", headers={"HX-Request": "true"}).text
+    assert ">0 of 1 done</span>" in old_day
+    assert ">1 of 1 done</span>" in client.get("/").text
 
 
 def test_the_summary_follows_the_list(client):
@@ -121,3 +158,12 @@ def test_a_task_from_another_page_leaves_that_page_alone(client):
     response = client.post("/tasks", data={"title": "Call mum", "quick": "true"})
     assert (response.status_code, response.text) == (204, "")
     assert "Call mum" in client.get("/tasks").text
+
+
+def test_an_open_task_belongs_to_the_day_it_was_due(client):
+    due = TODAY - timedelta(days=3)
+    client.post("/tasks", data={"title": "Send CV", "due": str(due)})
+    assert ">0 of 1 done</span>" in client.get(f"/day/{due}").text
+    client.post(f"/day/{due}/plan/task/1/done")  # you did it then
+    assert ">1 of 1 done</span>" in client.get(f"/day/{due}").text
+    assert "Send CV" not in client.get("/").text

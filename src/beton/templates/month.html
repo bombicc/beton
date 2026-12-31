@@ -7,4 +7,4 @@
   {% for square in squares %}{{ calendar_square(square) }}{% endfor %}
 </div>
 {{ look_back(story, month_names[month]) }}
-{% with shown = "%d/%d" % (year, month) %}{% include "legend.html" %}{% endwith %}
+{% include "legend.html" %}

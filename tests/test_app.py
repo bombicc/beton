@@ -34,8 +34,8 @@ def test_wrong_addresses_fail_politely(client, path):
 def test_plan_is_saved_ticked_and_removed(client):
     plan = client.post(f"/day/{TODAY}/plan", data={"text": "18:00 Buy bread"}).text
     assert "Buy bread" in plan
-    assert "0 of 1 done" in plan
-    assert "1 of 1 done" in client.post("/plan/1/done").text
+    assert ">0 of 1 done</span>" in plan
+    assert ">1 of 1 done</span>" in client.post("/plan/1/done").text
     assert "Buy bread" in client.get("/").text
     assert "Buy bread" not in client.delete("/plan/1").text
     assert client.post("/plan/1/done").status_code == 404
@@ -139,7 +139,9 @@ def test_empty_plans_are_ignored():
 
 def test_squares():
     yesterday, tomorrow = TODAY - timedelta(days=1), TODAY + timedelta(days=1)
-    assert Square(yesterday, planned=9, done=8).style == "level-5"
+    assert Square(yesterday, planned=9, done=3).style == "shade"
+    assert Square(yesterday, planned=9, done=8).style == "shade deep"
+    assert Square(yesterday, planned=9, done=9).style == "shade deep whole"
     assert Square(TODAY).style == "today"
     assert Square(tomorrow, planned=2).label == "2 planned"
     assert (Square(date(2026, 12, 27)).row, Square(date(2026, 12, 27)).column) == (3, 6)
@@ -147,7 +149,7 @@ def test_squares():
 
 def test_today_gets_its_colour_with_the_first_thing_done():
     assert Square(TODAY, planned=3).style == "today"
-    assert Square(TODAY, planned=3, done=1).style == "today level-1"
+    assert Square(TODAY, planned=3, done=1).style == "today shade"
 
 
 def test_backups_are_made_once_a_day_and_old_ones_removed(tmp_path):
