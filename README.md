@@ -75,6 +75,8 @@ What you don't need, you can switch off:
 
 **Is there a password?** No. Lock your computer.
 
+**What if I get stuck?** Open the Guide in the menu. It's short.
+
 **Does it work on my phone?** Only the [demo](https://bombicc.github.io/beton/).
 
 **Can I leave?** Yes. Export puts everything in one zip, photos included.
