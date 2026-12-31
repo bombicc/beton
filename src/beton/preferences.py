@@ -20,7 +20,6 @@ class Choices(BaseModel):
     own_colour: str = Field("#8a2be2", pattern=r"^#[0-9a-f]{6}$")
     size: Literal["normal", "large", "larger"] = "normal"
     clock: Literal["24", "12"] = "24"
-    examples: bool = False
 
     review: bool = True
     start: bool = True

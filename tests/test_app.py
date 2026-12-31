@@ -19,7 +19,7 @@ TODAY = date.today()
         "/calendar/2026/12",
         "/calendar/2028",
         "/settings",
-        "/settings/guide",
+        "/guide",
         "/jobs",
     ],
 )

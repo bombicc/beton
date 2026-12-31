@@ -133,8 +133,10 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 .attach:has(:focus-visible) { outline: 2px solid var(--colour); outline-offset: 3px; }
 .attach:has(:disabled) > span:first-child, .attach:not(:has(:disabled)) > [role] { display: none; }
 
-/* Examples: faint, and only to look at */
-.example { opacity: .16; user-select: none; }
+/* Examples: fainter than what is yours, and only to look at */
+.example { opacity: .45; user-select: none; }
+#example { padding: 0; border: 0; }
+#example > summary { width: max-content; padding: .5rem 0; color: var(--soft); font-size: 1rem; font-weight: 450; letter-spacing: 0; }
 
 /* A flat bar that fills up */
 .track { flex: none; width: min(16rem, 14vw); height: .5rem; background: var(--level-0); }

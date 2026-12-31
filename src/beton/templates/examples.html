@@ -1,5 +1,10 @@
 {# What a page could look like. Shown faintly where there is nothing yet, and never clickable. #}
 
+{# You open it yourself, so nobody takes an example for something they wrote. #}
+{% macro show() %}
+<details id="example"><summary>Show an example</summary><div>{{ caller() if caller }}</div></details>
+{% endmacro %}
+
 {% macro row(text, time="", done=false) %}
 <li class="{{ 'done' if done }}"><span class="tick"><i></i><time>{{ time }}</time><span>{{ text }}</span></span></li>
 {% endmacro %}

@@ -527,6 +527,7 @@ if (location.hash) {
   const place = document.getElementById(id) ?? document.getElementById(decodeURIComponent(id));
   place?.closest("details")?.setAttribute("open", "");
   place?.scrollIntoView();
+  if (place?.closest(".change")) place.closest(".editable").querySelector(".edit").click();
   if (place?.matches(".answers p")) addEventListener("load", () => setTimeout(() => markFound(place)));  // the browser scrolls first
 }
 

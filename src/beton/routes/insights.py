@@ -9,6 +9,7 @@ from beton import insights
 from beton.calendar import get_squares
 from beton.database import Database
 from beton.look_back import covers, days_to_go
+from beton.preferences import load_preferences
 from beton.templating import render
 from beton.your_year import LATELY, Year, example_year, get_years, month_columns
 
@@ -33,6 +34,7 @@ def show_insights(request: Request, database: Database, show: str = ""):
         jobs=jobs,
         reply_days=reply_days,
         comparisons=compare(insights.what_goes_together(database)),
+        enough_sleep=insights.enough_sleep(load_preferences().good_sleep),
         covers=covers(database),
         days_to_go=days_to_go(database),
     )

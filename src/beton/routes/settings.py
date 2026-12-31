@@ -21,11 +21,6 @@ def settings(request: Request):
     return render(request, "settings.html", safety_copies=get_safety_copies(), data_dir=data_dir())
 
 
-@router.get("/guide")
-def guide(request: Request):
-    return render(request, "guide.html")
-
-
 @router.get("/arrow/{colour}.svg")
 def draw_arrow(colour: Annotated[str, PathParameter(pattern="^[0-9a-f]{6}$")]):
     """The cursor in your own colour."""
@@ -43,8 +38,8 @@ async def change_choices(request: Request, choices: Annotated[Choices, Form()]):
 
 @router.post("/defaults")
 def restore_defaults():
-    """The choices go back to how Beton started. Modules and lists stay."""
-    change_preferences(**Choices().model_dump())
+    """The look and the start screen go back to how Beton started. The rest stays."""
+    change_preferences(**Choices().model_dump(exclude={"review"}))
     return Response(headers={"HX-Refresh": "true"})
 
 

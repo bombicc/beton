@@ -64,14 +64,14 @@ def test_the_calendar_opens_the_way_you_left_it(client, address, view):
 
 def test_defaults_come_back_without_touching_what_you_wrote(client):
     mine = {"habits": ["Swim"], "ratings": ["Stress"], "questions": ["Why?"], "order": ["notes"]}
-    save_preferences(Preferences(theme="dark", idle=0, sleep=False, **mine))
+    save_preferences(Preferences(theme="dark", idle=0, sleep=False, review=False, **mine))
     client.post("/settings/defaults")
-    assert load_preferences() == Preferences(sleep=False, **mine)
+    assert load_preferences() == Preferences(sleep=False, review=False, **mine)
 
 
 def test_changes_at_the_same_time_all_count(client):
-    choices = [("theme", "dark"), ("examples", "true"), ("size", "large"), ("clock", "12")] * 4
+    choices = [("theme", "dark"), ("size", "large"), ("clock", "12")] * 4
     with ThreadPoolExecutor() as pool:
         list(pool.map(lambda pair: choose(client, **{pair[0]: pair[1]}), choices))
-    chosen = {"theme": "dark", "examples": True, "size": "large", "clock": "12"}
+    chosen = {"theme": "dark", "size": "large", "clock": "12"}
     assert load_preferences() == Preferences(disabled_modules=set(), **chosen)

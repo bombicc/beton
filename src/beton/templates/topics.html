@@ -45,7 +45,7 @@
     </section>
   {% else %}
     <p class="empty">Add a topic above, then the courses, books and links you use to learn it.</p>
-    {% if preferences.examples %}{{ examples.topics() }}{% endif %}
+    {% call examples.show() %}{{ examples.topics() }}{% endcall %}
   {% endfor %}
 </div>
 {% if request.method != "GET" %}{% include "summary.html" %}{% endif %}
