@@ -9,7 +9,7 @@ Beton is a free, private journal and planner that runs on your own computer. Pla
 
 **[Try it in your browser](https://bombicc.github.io/beton/)** with somebody else's year. There is nothing to install.
 
-[![Beton in 17 seconds: film night gets planned, the gym gets ticked off, today turns a deeper blue, and the whole year becomes a story](docs/demo.gif)](https://bombicc.github.io/beton/)
+[![One day in Beton: film night gets planned, five things get ticked off and the black square of today turns deep blue. Then a line in the journal, a photo of two coffees, the whole year and dark mode](docs/demo.gif)](https://bombicc.github.io/beton/)
 
 ## Start your own year
 
