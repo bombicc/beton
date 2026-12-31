@@ -49,3 +49,11 @@ def test_the_review_can_be_switched_off(client):
     assert f"/review/{TODAY}" in client.get("/").text
     client.post("/settings/choices", data={"review": "false"})
     assert "/review/" not in client.get("/").text
+
+
+def test_the_button_goes_once_you_answered(client):
+    assert 'class="button closing"' in client.get("/").text
+    client.put(f"/review/{TODAY}/answers", data={"question": "What was hard?", "text": "Rain"})
+    page = client.get("/").text
+    assert 'class="button closing"' not in page
+    assert f"/review/{TODAY}" in page

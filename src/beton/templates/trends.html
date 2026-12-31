@@ -1,7 +1,7 @@
 {% from "macros.html" import short_date %}
 {% macro curve(trend, frame="0 0 100 100") %}<svg viewBox="{{ frame }}" preserveAspectRatio="none" aria-hidden="true">{% for points in trend.curves %}<polyline points="{% for x, y in points %}{{ x }},{{ y }} {% endfor %}"/>{% endfor %}</svg>{% endmacro %}
 
-<form id="trends">
+<form id="trends" autocomplete="off">
   <div class="tools" role="group" aria-label="How far back">
     {% for id, name in {"month": "30 days", "quarter": "3 months", "year": "Year"}.items() %}
       <button id="span-{{ id }}" class="quiet" type="button" hx-get="/insights/trends/{{ id }}" hx-include="#trends" hx-target="#trends" hx-swap="outerHTML" aria-pressed="{{ 'true' if id == span else 'false' }}">{{ name }}</button>

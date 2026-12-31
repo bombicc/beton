@@ -56,6 +56,12 @@ document.addEventListener("htmx:configRequest", ({ detail }) => {
   if (detail.elt.matches(".details")) keepOldDates(detail.elt, detail.formData);
 });
 
+// Once a date is empty, browsers don't say so again when its last part goes.
+document.addEventListener("keyup", ({ target }) => {
+  const isCleared = target.matches(".details [type^=date]:valid") && target.defaultValue && !target.value;
+  if (isCleared) htmx.trigger(target, "change");
+});
+
 // Closing the tab right after typing must not lose the last words. Without anything new
 // it must not save either: another window may have a newer text by now.
 addEventListener("pagehide", () => {
@@ -344,7 +350,7 @@ if (search) {
   addEventListener("load", () => { if (search.value) htmx.trigger(search, "search"); });
 }
 
-// A result opens at its exact place. Words inside a text field get selected.
+// A result opens at its exact place. Words inside a text field get selected, but typing doesn't replace them.
 
 const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -357,7 +363,14 @@ function selectFound() {
     const start = text.indexOf(word);
     scrollToLetter(field, start);
     field.focus({ preventScroll: true });
-    return field.setSelectionRange(start, start + word.length);
+    const end = start + word.length;
+    field.setSelectionRange(start, end);
+    for (const typing of ["keypress", "beforeinput"]) {  // Safari needs the first, phones the second
+      field.addEventListener(typing, () => {
+        if (field.selectionStart === start && field.selectionEnd === end) field.setSelectionRange(end, end);
+      }, { once: true });
+    }
+    return;
   }
 }
 

@@ -95,9 +95,7 @@ main { min-height: 0; }
 .answers h2 { display: flex; justify-content: space-between; margin-top: .75rem; }
 .answers a { text-decoration: none; }
 
-/* The way into the evening review is always in sight */
-.closing { position: sticky; bottom: 0; z-index: 1; margin: -.5rem 0 calc(-1 * var(--gap)); padding: .5rem 0 var(--gap); background: var(--paper); }
-.closing .button { display: block; text-align: center; text-decoration: none; }
+.closing { text-align: center; text-decoration: none; }
 
 /* Focus: only you and the page */
 body.focused { grid-template-columns: minmax(0, 1fr); }
@@ -152,7 +150,6 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   .year { grid-template: none / repeat(3, minmax(0, 1fr)); gap: 1rem; max-height: none; }
   .year span { flex: none; aspect-ratio: 7 / 6; }
   #day { height: auto; overflow: visible; }
-  .closing { bottom: var(--bar); margin-bottom: 0; padding-bottom: .5rem; }
   #day h1 { scroll-margin: 1.5rem 0 24rem; }
   .focused { padding-bottom: 0; }
   .focused [data-open] { min-height: 100dvh; padding-top: var(--gap); }
