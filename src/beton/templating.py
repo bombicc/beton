@@ -8,11 +8,11 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from beton.calendar import write_clock
 from beton.files import is_picture, shape_of
 from beton.links import is_web_link
 from beton.modules import modules_in_order
 from beton.preferences import load_preferences
+from beton.reading import write_clock
 
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 templates.env.globals.update(

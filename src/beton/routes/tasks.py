@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Form, Request, Response
 
 from beton.database import Database, find
+from beton.reading import read_day
 from beton.tables import Task
 from beton.tasks import (
     change_task,
@@ -35,8 +36,9 @@ def add_task(
     quick: Annotated[bool, Form()] = False,
 ):
     """Add a task. A quick one comes from another page, which has no list to update."""
-    if title.strip():
-        database.add(Task(title=title.strip(), due=due))
+    words, day = (title.strip(), due) if due else read_day(title, date.today())
+    if words:
+        database.add(Task(title=words, due=day))
         database.commit()
     return Response(status_code=204) if quick else show(request, database)
 

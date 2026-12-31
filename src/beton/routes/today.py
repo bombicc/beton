@@ -1,12 +1,14 @@
 """The home screen: a calendar next to one open day."""
 
+import json
 from collections.abc import Collection
 from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, Path, Request, Response
 from fastapi.responses import RedirectResponse
-from sqlmodel import func, select
+from sqlalchemy.orm import aliased
+from sqlmodel import select
 
 from beton.calendar import (
     days_in_month,
@@ -14,7 +16,6 @@ from beton.calendar import (
     get_days,
     get_squares,
     planned_items,
-    read_plan,
     tasks_by_day,
     today_or_first,
 )
@@ -23,11 +24,11 @@ from beton.files import get_attachments
 from beton.jobs import events_on
 from beton.look_back import Period, under_calendar
 from beton.preferences import change_preferences, is_first_start, load_preferences
+from beton.reading import read_day, read_plan, write_day
 from beton.repeats import (
     came_back_on,
     change_item,
     fill_days,
-    made_by_repeats,
     repeats_on,
     skip_day,
 )
@@ -100,11 +101,17 @@ def add_to_plan(
     text: Annotated[str, Form()],
 ):
     """Add an item. On a past day it is something you did, so it is done already."""
-    if item := read_plan(text, day):
-        item.done = day < date.today()
+    is_over = day < date.today()
+    words, other_day = (text, None) if is_over else read_day(text, day)
+    if item := read_plan(words, other_day or day):
+        item.done = is_over
         database.add(item)
         database.commit()
-    return show_plan(request, database, day)
+    if other_day in (None, day):
+        return show_plan(request, database, day)
+    answer = show_plan(request, database, day, changed={day, other_day})
+    answer.headers["HX-Trigger"] = json.dumps({"tell": f"Added to {write_day(other_day)}"})
+    return answer
 
 
 @router.post("/day/{day}/plan/task/{task_id}")
@@ -270,23 +277,16 @@ def get_plan(database: Database, day: date) -> dict:
 
 
 def get_unfinished(database: Database, day: date) -> list[PlanItem]:
-    """What stayed undone since the last day you planned, and isn't in this day's plan yet.
-
-    Usually that is the day before. After a few days away it is the day you left.
-    """
-    before = PlanItem.day.between(day - timedelta(days=7), day - timedelta(days=1))
-    your_own = before & PlanItem.id.not_in(made_by_repeats())
-    last_planned = select(func.max(PlanItem.day)).where(your_own).scalar_subquery()
-    planned = select(PlanItem.title).where(PlanItem.day == day)
-    undone = database.exec(
+    """What stayed undone in the week before, unless you planned it again since."""
+    later = aliased(PlanItem)
+    planned_again = select(later.id).where(later.title == PlanItem.title, later.day > PlanItem.day)
+    undone = (
         select(PlanItem)
-        .where(before, PlanItem.day >= func.coalesce(last_planned, day - timedelta(days=1)))
-        .where(
-            ~PlanItem.done, PlanItem.title.not_in(planned), PlanItem.id.not_in(came_back_on(day))
-        )
+        .where(PlanItem.day.between(day - timedelta(days=7), day - timedelta(days=1)))
+        .where(~PlanItem.done, ~planned_again.exists(), PlanItem.id.not_in(came_back_on(day)))
         .order_by(PlanItem.day, PlanItem.id)
     )
-    return list({item.title: item for item in undone}.values())  # what repeats, only once
+    return database.exec(undone).all()
 
 
 def given_answers(database: Database, day: date) -> list[ReviewAnswer]:

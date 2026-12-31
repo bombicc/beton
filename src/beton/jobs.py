@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta
 
 from sqlmodel import Session, select
 
-from beton.calendar import write_clock
+from beton.reading import write_clock
 from beton.tables import Application, StageChange
 
 STAGES = ["Saved", "Applied", "Interview", "Offer", "Rejected"]

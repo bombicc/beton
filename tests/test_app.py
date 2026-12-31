@@ -3,9 +3,10 @@ from datetime import date, time, timedelta
 import pytest
 from conftest import use_modules
 
-from beton.calendar import Square, read_plan
+from beton.calendar import Square
 from beton.database import back_up
 from beton.preferences import settings_file
+from beton.reading import read_plan
 
 TODAY = date.today()
 

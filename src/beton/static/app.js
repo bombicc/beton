@@ -312,7 +312,7 @@ document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
   target.reset();
   find("#quick").close();
   if (detail.xhr.status === 204 && detail.pathInfo.requestPath === location.pathname) return location.reload();  // Notes
-  tell(target.dataset.added);
+  if (!detail.xhr.getResponseHeader("HX-Trigger")) tell(target.dataset.added);  // or Beton says where it went
 });
 
 function tell(text) {

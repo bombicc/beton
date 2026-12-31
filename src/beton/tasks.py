@@ -4,7 +4,7 @@ from datetime import date
 
 from sqlmodel import Session, select
 
-from beton.calendar import read_plan
+from beton.reading import read_plan
 from beton.repeats import skip_day
 from beton.tables import PlanItem, Task
 
