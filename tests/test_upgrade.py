@@ -1,4 +1,4 @@
-"""Journals from when mood and energy were the only ratings."""
+"""Journals from an older Beton."""
 
 import json
 import sqlite3
@@ -67,3 +67,29 @@ def test_a_review_without_steps_stays_away(client):
     ]:
         settings_file().write_text(old)
         assert load_preferences().review == review
+
+
+def test_older_goals_keep_the_day_you_ticked_them(client):
+    with closing(sqlite3.connect(data_dir() / "beton.db")) as old:
+        old.execute(
+            "CREATE TABLE goal (id INTEGER PRIMARY KEY, title VARCHAR NOT NULL, measure VARCHAR "
+            "NOT NULL, period VARCHAR NOT NULL, target INTEGER NOT NULL, done_on DATE)"
+        )
+        old.execute("INSERT INTO goal VALUES (1, 'Swim', 'own', 'once', 1, '2026-01-01')")
+        old.execute("INSERT INTO goal VALUES (2, '', 'plan', 'week', 5, NULL)")
+        old.commit()
+    for _again in range(2):
+        assert "1</b> of 2 goals reached" in client.get("/goals").text
+        open_database.cache_clear()
+    client.post("/goals", data={"measure": "plan", "period": "month", "target": 5})
+    assert "of 3 goals reached" in client.get("/goals").text
+
+
+def test_an_older_export_keeps_its_goals(client):
+    goal = {"id": 1, "title": "Swim", "measure": "own", "period": "once", "target": 1}
+    goals = [goal | {"done_on": "2026-01-01"}, goal | {"id": 2, "done_on": None}]
+    content = BytesIO()
+    with ZipFile(content, "w") as archive:
+        archive.writestr("journal.json", json.dumps({"journalpage": [], "goal": goals}))
+    client.post("/import", files={"export": ("beton.zip", content.getvalue())})
+    assert "<b>1</b> of 2 goals reached" in client.get("/goals").text

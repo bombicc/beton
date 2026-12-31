@@ -363,12 +363,14 @@ def learning(today: date):
 
 
 def goals(today: date):
-    yield tables.Goal(measure="plan", period="month", target=80)
-    yield tables.Goal(measure="applications", period="month", target=10)
-    yield tables.Goal(measure="journal", period="month", target=20)
-    yield tables.Goal(measure="resources", period="year", target=6)
+    since = today - timedelta(days=DAYS)
+    yield tables.Goal(measure="plan", period="month", target=80, since=since)
+    yield tables.Goal(measure="applications", period="month", target=10, since=since)
+    yield tables.Goal(measure="journal", period="month", target=20, since=since)
+    yield tables.Goal(measure="resources", period="year", target=6, since=since)
     yield tables.Goal(measure="own", period="month", title="Publish my portfolio")
-    yield tables.Goal(measure="own", period="year", title="Swim a whole kilometre", done_on=today)
+    yield tables.Goal(id=6, measure="own", period="year", title="Swim a whole kilometre")
+    yield tables.GoalTick(goal_id=6, day=today)
 
 
 def notes(today: date):

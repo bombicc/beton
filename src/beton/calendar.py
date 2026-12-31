@@ -81,7 +81,7 @@ def get_squares(database: Session, days: Iterable[date]) -> list[Square]:
         Square(
             day,
             planned.get(day, 0) + len(tasks[day]),
-            done.get(day, 0) + sum(1 for task in tasks[day] if task.done_on),
+            done.get(day, 0) + sum(1 for task in tasks[day] if task.done_on == day),
             habits.get(day, 0),
         )
         for day in days
@@ -91,7 +91,8 @@ def get_squares(database: Session, days: Iterable[date]) -> list[Square]:
 def tasks_by_day(database: Session, first: date, last: date) -> dict[date, list[Task]]:
     """Tasks that belong to a day without being in its plan.
 
-    That is the day you finished it. An open one belongs to the day it was due, and to today.
+    That is the day you finished it, or today while it is open. If you didn't finish it by the
+    day it was due, it stays open there, so that day keeps its colour.
     """
     tasks, today = defaultdict(list), date.today()
     if "tasks" in load_preferences().disabled_modules:
@@ -103,9 +104,11 @@ def tasks_by_day(database: Session, first: date, last: date) -> dict[date, list[
         .order_by(Task.due.is_(None), Task.due, Task.id)
     )
     for task, item in rows:
-        if item and (item.done or item.day >= today):
-            continue  # it is in a plan
-        days = {task.done_on} if task.done_on else {task.due, today}
+        last = task.done_on or today
+        is_planned = item and (item.done or item.day >= today)
+        days = set() if is_planned else {last}
+        if task.due and task.due < last:
+            days.add(task.due)
         for day in days - {item.day if item else None}:
             if first <= day <= last:
                 tasks[day].append(task)

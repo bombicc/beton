@@ -1,6 +1,7 @@
 """Goals that fill in from what you record."""
 
 from calendar import monthrange
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
@@ -8,7 +9,16 @@ from typing import Any
 from sqlmodel import Session, func, select
 
 from beton.preferences import load_preferences
-from beton.tables import Application, Goal, HabitCheck, JournalPage, PlanItem, Resource, Task
+from beton.tables import (
+    Application,
+    Goal,
+    GoalTick,
+    HabitCheck,
+    JournalPage,
+    PlanItem,
+    Resource,
+    Task,
+)
 
 PERIODS = {"week": "every week", "month": "every month", "year": "every year", "once": "once"}
 
@@ -53,17 +63,16 @@ def available_measures() -> dict[str, Measure]:
     return {key: measure for key, measure in MEASURES.items() if measure.module not in disabled}
 
 
-def period_dates(period: str) -> tuple[date, date]:
-    """The first and last day of this week, month or year. "Once" has no limits."""
-    today = date.today()
+def period_dates(period: str, day: date) -> tuple[date, date]:
+    """The first and last day of the week, month or year that a day is in. "Once" has no limits."""
     if period == "once":
         return date.min, date.max
     if period == "week":
-        monday = today - timedelta(days=today.weekday())
+        monday = day - timedelta(days=day.weekday())
         return monday, monday + timedelta(days=6)
     if period == "month":
-        return today.replace(day=1), today.replace(day=monthrange(today.year, today.month)[1])
-    return date(today.year, 1, 1), date(today.year, 12, 31)
+        return day.replace(day=1), day.replace(day=monthrange(day.year, day.month)[1])
+    return date(day.year, 1, 1), date(day.year, 12, 31)
 
 
 def count(database: Session, measure: Measure, first: date, last: date) -> int:
@@ -75,12 +84,39 @@ def goal_progress(database: Session) -> list[Progress]:
     measures = available_measures()
     progress = []
     for goal in database.exec(select(Goal).order_by(Goal.id)):
-        first, last = period_dates(goal.period)
+        first, last = period_dates(goal.period, date.today())
         if goal.measure in measures:
             measure = measures[goal.measure]
             done = count(database, measure, first, last)
             progress.append(Progress(goal, measure.name, done, measured=True))
         elif goal.measure == "own":
-            done = goal.done_on is not None and first <= goal.done_on <= last
+            done = bool(ticks_in_period(database, goal))
             progress.append(Progress(goal, goal.title, int(done), measured=False))
     return progress
+
+
+def ticks_in_period(database: Session, goal: Goal) -> list[GoalTick]:
+    """When you ticked a goal of your own in this week, month or year."""
+    in_period = GoalTick.day.between(*period_dates(goal.period, date.today()))
+    return database.exec(select(GoalTick).where(GoalTick.goal_id == goal.id, in_period)).all()
+
+
+def times_reached(database: Session, first: date, last: date) -> int:
+    """How often you reached a goal between two days. A weekly one counts again each week."""
+    days = list(database.exec(select(GoalTick.day)))
+    measures = available_measures()
+    for goal in database.exec(select(Goal).where(Goal.measure.in_(measures))).all():
+        days += days_reached(database, goal, measures[goal.measure])
+    return sum(first <= day <= last for day in days)
+
+
+def days_reached(database: Session, goal: Goal, measure: Measure) -> list[date]:
+    """The days a goal was full, or the day you set it if there was enough already."""
+    by_day = select(measure.day, func.count()).where(measure.day.is_not(None), measure.condition)
+    counts, reached = Counter(), []
+    for day, number in database.exec(by_day.group_by(measure.day).order_by(measure.day)):
+        _first, end = period_dates(goal.period, day)
+        before, counts[end] = counts[end], counts[end] + number
+        if before < goal.target <= counts[end] and end >= goal.since:
+            reached.append(max(day, goal.since))
+    return reached

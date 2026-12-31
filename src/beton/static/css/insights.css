@@ -1,6 +1,6 @@
 /* Your year: days as squares, and below each week whether it was above your average */
 .page section.whole { grid-template-columns: minmax(0, 1fr); }
-#your-year { min-width: 0; }
+#your-year { container-type: inline-size; min-width: 0; }
 #your-year > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem 2rem; }
 .example #your-year > header { display: none; }
 #your-year nav { display: flex; flex-wrap: wrap; gap: 3px; }
@@ -15,10 +15,11 @@
 .picture small { color: var(--soft); font-size: .75rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 :is(.months, .days, .weeks) { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-template-columns: repeat(53, minmax(0, 1fr)); gap: 2px; margin: 0 var(--right) 0 var(--left); }
 .months small { width: 0; padding-bottom: .45rem; color: var(--ink); font-weight: 580; }
-.days { grid-template: repeat(7, 1fr) / none; grid-auto-flow: column; }
+.days { grid-template: repeat(7, minmax(0, 1fr)) / none; grid-auto-flow: column; }
 .days a { aspect-ratio: 1; background: var(--fill, var(--level-0)); }
 .days a:hover { background: var(--ink); }
-:is(.names, .averages) { position: absolute; inset: 0 auto 0 calc(-1 * var(--left)); display: grid; grid-template-rows: repeat(7, 1fr); gap: 2px; align-items: center; }
+:is(.names, .averages) { position: absolute; inset: 0 auto 0 calc(-1 * var(--left)); display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 2px; align-items: center; }
+:is(.names, .averages) small { font-size: min(.75rem, (100cqi - 6rem) / 53); }  /* never higher than their squares */
 .averages { inset: 0 calc(-1 * var(--right)) 0 auto; text-align: right; }
 
 .averages b { display: none; }
@@ -55,12 +56,16 @@
 .bars li { display: grid; grid-template-columns: 8rem 1fr 2rem; align-items: center; gap: .75rem; padding-bottom: 4px; }
 .bars .track { width: 100%; height: 1.5rem; }
 
-@media (max-width: 44em) {
-  /* The year scrolls sideways and starts at today, on the right. So the names of the days are there too. */
+/* Little room: the year scrolls sideways and starts at today, on the right. So the names of the days are there too. */
+@container (max-width: 44rem) {
   .picture { --left: 0rem; --right: 4.5rem; overflow-x: auto; direction: rtl; }
   .picture > div { min-width: 54rem; direction: ltr; }
   .names { display: none; }
+  .averages small { font-size: .75rem; }
   .averages b { display: inline; margin-right: .2rem; font-weight: 450; }
+}
+
+@media (max-width: 44em) {
   #your-year h3 { font-size: 1.5rem; }
   .together { grid-template-columns: minmax(0, 1fr); }
   .key { display: block; margin: .5rem 0 0; }
@@ -69,7 +74,7 @@
 
 /* Look back: a low cover for each story, light or dark like the page */
 .covers { display: flex; gap: 4px; }
-.covers a { container-type: inline-size; display: flex; flex-direction: column; justify-content: center; flex: 0 1 11rem; aspect-ratio: 4 / 3; overflow: clip; background: var(--level-0); color: var(--ink); text-decoration: none; transition: background var(--quick); }
+.covers a { container-type: inline-size; display: flex; flex-direction: column; justify-content: center; flex: 0 1 11rem; min-width: 0; aspect-ratio: 4 / 3; overflow: clip; background: var(--level-0); color: var(--ink); text-decoration: none; transition: background var(--quick); }
 .covers b { padding-left: 7cqi; font-size: min(38cqi, 150cqi / var(--letters)); font-weight: 680; line-height: .84; letter-spacing: -.06em; transition: color var(--quick); }
 .covers .month b { font-size: min(22cqi, 160cqi / var(--letters)); line-height: .98; }
 .covers .month b:first-child { color: var(--level-2); }
