@@ -30,7 +30,7 @@
     </section>
   {% else %}
     <p class="empty">Add a task above, then plan it for today with one click.</p>
-    {% if not finished %}{% call examples.show() %}{{ examples.tasks() }}{% endcall %}{% endif %}
+    {% if preferences.examples and not finished %}{{ examples.tasks() }}{% endif %}
   {% endfor %}
 
   {% if finished %}

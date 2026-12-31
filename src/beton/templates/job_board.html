@@ -24,7 +24,7 @@
           {% for job in jobs[8:] %}{{ card(job, is_open) }}{% endfor %}
         </details>
       {% endif %}
-      {% if is_empty %}{{ examples.job(stage) }}{% endif %}
+      {% if preferences.examples and is_empty %}{{ examples.job(stage) }}{% endif %}
     </div>
   {% endfor %}
 </div>

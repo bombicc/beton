@@ -43,7 +43,7 @@
           {% endfor %}
         </ul>
         {{ lists.add("habits") }}
-        {% if habits_are_unused %}{% call examples.show() %}{{ examples.strips({"Swim": "4404044", "Draw": "0400400"}) }}{% endcall %}{% endif %}
+        {% if preferences.examples and habits_are_unused %}{{ examples.strips({"Swim": "4404044", "Draw": "0400400"}) }}{% endif %}
       </div>
     </section>
 
@@ -69,6 +69,7 @@
         </ul>
         {{ lists.add("ratings") }}
         {% if not preferences.sleep %}<button class="quiet add-sleep" hx-post="/habits/sleep">Add how long you slept</button>{% endif %}
+        {% if preferences.examples and ratings_are_unused %}{{ examples.strips({"Focus": "3243542", "Calm": "2332144"}) }}{% endif %}
       </div>
     </section>
 

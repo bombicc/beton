@@ -1,7 +1,6 @@
 .new-job { display: grid; grid-template-columns: 1fr 1fr auto auto; align-items: center; gap: 1.5rem; }
 
 /* Board */
-main:not(:has(#example[open])) .job.example { display: none; }
 #board { overflow-x: auto; display: grid; grid-template-columns: repeat(5, minmax(9.5rem, 1fr)); border-top: 2px solid var(--ink); }
 .stage { min-height: 60vh; padding: .75rem; border-left: 1px solid var(--line); transition: background var(--quick); }
 .stage:first-child { padding-left: 0; border: 0; }

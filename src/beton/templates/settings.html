@@ -32,6 +32,7 @@
       {{ colour() }}
       {{ choice("size", "Text size", [("normal", "Normal"), ("large", "Large"), ("larger", "Larger")]) }}
       {{ choice("clock", "Time", [("24", "18:00"), ("12", "6pm")], "You can type both.") }}
+      {{ switch("examples", "Examples", "Very faint examples on pages you haven't used yet.") }}
     {% endcall %}
   </section>
 

@@ -19,7 +19,7 @@
     </li>
   {% else %}
     <li><p>Pick something to count above, and it fills in as you go.</p></li>
-    <li>{% call examples.show() %}<ul class="rows">{{ examples.goals() }}</ul>{% endcall %}</li>
+    {% if preferences.examples %}{{ examples.goals() }}{% endif %}
   {% endfor %}
 </ul>
 {% if request.method != "GET" %}{% include "summary.html" %}{% endif %}

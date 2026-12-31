@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "examples.html" as examples %}
 
 {% block title %}Insights{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/insights.css">{% endblock %}
@@ -13,7 +12,7 @@
       {% include "your_year.html" %}
     {% else %}
       <header><h2>Your year</h2><p>It appears here once you tick off a habit, rate a day, or a day with a plan is over.</p></header>
-      {% call examples.show() %}{% with year = example, years = [] %}<div class="example" inert>{% include "your_year.html" %}</div>{% endwith %}{% endcall %}
+      {% if preferences.examples %}{% with year = example, years = [] %}<div class="example" inert>{% include "your_year.html" %}</div>{% endwith %}{% endif %}
     {% endif %}
   </section>
 

@@ -17,7 +17,7 @@ from beton.habits import (
     weeks_before,
 )
 from beton.preferences import change_preferences, load_preferences
-from beton.tables import HabitCheck
+from beton.tables import HabitCheck, Score, Sleep
 from beton.templating import render
 
 router = APIRouter()
@@ -40,6 +40,7 @@ def habits(request: Request, database: Database):
             if days and (min(days) < days_in_week(date.today())[0] or count_streak(days) > 1)
         },
         habits_are_unused=is_unused(database, HabitCheck),
+        ratings_are_unused=is_unused(database, Score) and is_unused(database, Sleep),
     )
 
 

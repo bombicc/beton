@@ -20,7 +20,7 @@
     </ul>
   {% else %}
     <p class="empty">Keep what doesn't belong to a day here: ideas, lists, answers for an interview.</p>
-    {% call examples.show() %}{{ examples.notes() }}{% endcall %}
+    {% if preferences.examples %}{{ examples.notes() }}{% endif %}
   {% endif %}
 </main>
 {% endblock %}

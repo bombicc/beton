@@ -41,12 +41,12 @@
       </li>
     {% endfor %}
   </ul>
+  {% if preferences.examples and plan_is_unused and day >= today() %}{{ examples.plan() }}{% endif %}
   <form id="add-to-{{ day }}" hx-post="/day/{{ day }}/plan" hx-preserve
         hx-on::after-request="if (event.detail.successful) { this.reset(); this.elements.text.focus() }">
     <input id="add" class="add" name="text" required autocomplete="off" aria-label="Add to this day"
            placeholder="{{ 'Add something you did' if day < today() else 'Add something, like %s Call mum' % clock(evening) }}">
   </form>
-  {% if plan_is_unused and day >= today() %}{% call examples.show() %}{{ examples.plan() }}{% endcall %}{% endif %}
   {% if unfinished %}
     <details id="unfinished" class="suggestions" {{ "open" if reviewed }}>
       <summary>{% set first = unfinished[0].day %}{{ unfinished | length }} unfinished {{ "yesterday" if first == day_before and day == today() else "today" if first == day_before else "since " ~ ("last " if (day - first).days == 7) ~ day_names[first.weekday()] }}, pick one to plan it again</summary>
