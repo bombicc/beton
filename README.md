@@ -5,15 +5,15 @@
 
 **Your day on one page. Your year on one wall.**
 
-Plan your day, tick things off, write down how it went. Every day becomes a square on your wall. Do nothing and it stays grey. Finish a lot and it turns deep blue.
-
-Beton is a private journal and planner on your own computer. No account, no cloud.
+Beton is a free, private journal and planner that runs on your own computer. Plan your day, tick things off, write down how it went. Every day becomes a square on your wall. Do nothing and it stays grey. Finish a lot and it turns deep blue.
 
 **[Try it in your browser](https://bombicc.github.io/beton/)** with somebody else's year. There is nothing to install.
 
-[![The website: days get painted blue, then Beton slides in and the gym gets ticked off](docs/demo.gif)](https://bombicc.github.io/beton/)
+[![One day in Beton: film night gets planned, five things get ticked off and the black square of today turns deep blue. Then a line in the journal, a photo of two coffees and the whole year](docs/demo.gif)](https://bombicc.github.io/beton/)
 
-Ready for your own year? Type this in a terminal:
+## Start your own year
+
+Type this in a terminal:
 
 ```sh
 uvx beton
@@ -21,50 +21,69 @@ uvx beton
 
 This needs [uv](https://docs.astral.sh/uv/getting-started/installation/), a small free tool. Beton then opens in your browser, on Mac, Linux and Windows.
 
-<p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/today-dark.png">
-  <img src="docs/today.png" alt="A month of blue squares next to today, with its plan, its journal and a photo of two coffees">
-</picture></p>
+## One page a day
+
+Type `18:00 Gym` and it's in your plan. Going is up to you. Dark mode is for those who plan at night.
+
+![Today in dark mode: a month of blue squares next to the plan, the journal and a photo of a coffee](docs/today-dark.png)
 
 ## Look back
 
-On which day do you get the most done? Is your mood better when you sleep more? Look back turns your month, your year or all time into a story, like Spotify Wrapped for your life. It starts after seven days with something done. Only you get to see it, unless you save a picture and show it off.
+Is your mood better when you sleep more? Look back turns your month or year into a story, like Spotify Wrapped for your life. It starts after seven days with something done.
 
 ![Three pictures from Look back: the busiest day of the week, a better mood after enough sleep, and a whole year as a wall of blue squares](docs/look-back.png)
 
 ## Every coffee counts
 
-Add photos to any day and find them all in one place. This journal is mostly coffee.
+Add photos to any day. This journal is mostly coffee.
 
 ![Photos of coffee, sorted by month](docs/photos.jpg)
 
 ## Plan it, do it, see how it went
 
-See your whole year on one screen, here in dark mode. Or open the week and drag today's problems to Thursday.
+See your whole year on one screen. Or open the week and drag today's problems to Thursday.
 
 <p>
-  <img src="docs/year-dark.png" width="408" alt="Twelve months of days in shades of blue on black">
-  <img src="docs/week.png" width="408" alt="Seven days with their plans and an interview">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/year-dark.png"><img src="docs/year.png" width="408" alt="Twelve months of days in shades of blue"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/week-dark.png"><img src="docs/week.png" width="408" alt="Seven days with their plans and two follow-ups on job applications"></picture>
 </p>
 
-Insights compares what you planned with what you really did. Habits shows your streaks, your mood and your sleep.
+Insights compares your plans with what you really did. Habits shows your streaks, mood and sleep.
 
 <p>
-  <img src="docs/insights.png" width="408" alt="Charts of what was planned and done, and of the best weekdays">
-  <img src="docs/habits.png" width="408" alt="Thirty days of habits, moods and sleep as strips of colour">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/insights-dark.png"><img src="docs/insights.png" width="408" alt="Charts of what was planned and done, and of the best weekdays"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/habits-dark.png"><img src="docs/habits.png" width="408" alt="Thirty days of reading, exercise and stretching as strips of colour"></picture>
 </p>
 
-Also inside: tasks, job applications, goals, notes, courses, an evening review, and a search that jumps to the exact word. Don't need something? Switch it off. The colour, habits, ratings and evening questions are yours to choose.
+## Make it yours
 
-## It stays yours
+Take one of three colours or pick your own. The habits, ratings and evening questions are yours too.
 
-Your journal is a folder on your computer, and Beton never sends it anywhere. There is no password either, so lock your computer. Want to leave? Export puts everything in one zip, photos included.
+![The same three weeks in blue, rust, green and purple](docs/colours.png)
 
-Press `Ctrl+C` in the terminal to stop Beton. Run `uvx beton@latest` to get the newest version. Your journal stays as it is.
+What you don't need, you can switch off:
 
-## Change it
+- **Tasks** and **goals** for what isn't today's problem yet.
+- **Jobs** for your applications, from sent to offer.
+- **Learning** for courses and books, finished or not.
+- **Evening review** to close the day and move what's left to tomorrow.
+- **Notes** for the rest.
 
-Want to work on the code? Besides uv you need [git](https://git-scm.com/downloads) and [just](https://just.systems/man/en/packages.html):
+## Fair questions
+
+**Where is my journal?** In a folder on your computer. Beton never sends it anywhere.
+
+**Is there a password?** No. Lock your computer.
+
+**Does it work on my phone?** Only the [demo](https://bombicc.github.io/beton/).
+
+**Can I leave?** Yes. Export puts everything in one zip, photos included.
+
+**How do I stop or update it?** `Ctrl+C` in the terminal stops it. `uvx beton@latest` gets the newest version, and your journal stays as it is.
+
+## Work on the code
+
+Besides uv you need [git](https://git-scm.com/downloads) and [just](https://just.systems/man/en/packages.html):
 
 ```sh
 git clone https://github.com/bombicc/beton.git

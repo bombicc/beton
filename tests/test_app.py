@@ -169,6 +169,11 @@ def test_quick_add_starts_with_what_belongs_to_the_page(client, page, first):
     assert form.split('class="button" value="')[1].startswith(first)
 
 
+def test_a_page_has_only_one_add_button(client):
+    for page, has_button in [("/", True), ("/search", True), ("/tasks", False), ("/notes", False)]:
+        assert ('id="add-anything"' in client.get(page).text) == has_button
+
+
 def test_quick_add_leaves_out_modules_that_are_off(client):
     assert 'value="task"' in client.get("/insights").text
     use_modules(client, without="tasks")

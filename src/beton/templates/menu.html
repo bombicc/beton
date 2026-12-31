@@ -8,7 +8,8 @@
 {% endfor %}
 {{ item("/insights", "Insights", path == "/insights") }}
 {{ item("/search", "Search", path == "/search") }}
-<button id="add-anything" class="button">Add</button>
+{# These pages have their own Add, and two would be confusing. The N key works on all. #}
+{% if path not in ["/tasks", "/jobs", "/learning", "/habits", "/notes", "/goals"] %}<button id="add-anything" class="button">Add</button>{% endif %}
 <div class="switches">
   <button id="theme" aria-label="Light Dark, switch the theme"><span>Light</span> <span>Dark</span></button>
   <button id="sleep" aria-label="Sleep, show the start screen">Sleep</button>
