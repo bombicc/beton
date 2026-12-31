@@ -10,18 +10,15 @@ let failed = false;
 // ---- The way into the demo and back ----
 
 const go = find("#go");
-let label;  // what the button says while nobody waits
 go.onclick = () => {
   if (failed) return location.assign(`${PROJECT}#readme`);
   if (ready) return enter();
-  if (!wanted) label = go.textContent;
   wanted = true;
   go.textContent = "Opening in a moment";
 };
 onpopstate = ({ state }) => show(Boolean(state?.demo));
 
 function enter() {
-  if (wanted) go.textContent = label;
   wanted = false;
   history.pushState({ demo: true }, "");  // so that the browser's Back button leads back here
   show(true);
@@ -226,6 +223,7 @@ async function load() {
     ready = true;
     if (frame.contentDocument.documentElement.dataset.colour !== document.documentElement.dataset.colour) bringColour();
     find("#status").textContent = "The demo is ready.";
+    if (go.textContent !== "Now do a real one.") go.textContent = "Stop reading. Try it.";  // the first is for a full year
     if (wanted) enter();
   };
   frameSpace.append(frame);
