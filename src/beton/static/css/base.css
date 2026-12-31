@@ -145,7 +145,7 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 .page p { max-width: 60ch; color: var(--soft); text-wrap: pretty; }
 .page h1 + p { margin-top: .75rem; }
 .page .empty { margin-bottom: 2rem; }
-#summary { margin: 0 0 1.75rem; padding: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; word-spacing: .08em; white-space: normal; }
+#summary { margin: 0 0 1.75rem; padding: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; word-spacing: .08em; text-wrap: balance; white-space: normal; }
 #summary b { color: var(--colour-text); font-weight: inherit; }
 .page > form { margin-bottom: 2rem; }
 .page > form .add { border-bottom: 2px solid var(--ink); }

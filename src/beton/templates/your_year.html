@@ -1,0 +1,37 @@
+{% from "macros.html" import short_date %}
+<div id="your-year">
+  <header>
+    <h2>Your year</h2>
+    {% if years | length > 1 %}
+      <nav aria-label="What to show">
+        {% for each in years %}<a href="/insights?{{ {"show": each.id} | urlencode }}" hx-get="/insights?{{ {"show": each.id} | urlencode }}" hx-target="#your-year" hx-select="#your-year" hx-swap="outerHTML" hx-replace-url="true" {% if each.id == year.id %}aria-current="true"{% endif %}>{{ each.name }}</a>{% endfor %}
+      </nav>
+    {% endif %}
+  </header>
+  <h3>{{ year.sentence }}</h3>
+
+  {# The same columns from top to bottom: the months, the days and the weeks #}
+  <div class="picture" aria-hidden="true"><div>
+    <div class="months">{% for column, day in months.items() %}<small style="grid-column: {{ column + 1 }}">{{ month_names[day.month][:3] }}</small>{% endfor %}</div>
+
+    <div class="days">
+      <div class="names">{% for name in day_names %}<small>{{ name[:3] }}</small>{% endfor %}</div>
+      {% for square in year.squares %}<a class="{{ square.style }}" {% if square.shade %}style="--shade: {{ square.shade }}%"{% endif %} href="/day/{{ square.day }}" tabindex="-1"><span>{{ day_names[square.day.weekday()][:3] }} {{ short_date(square.day) }}{{ ": " ~ square.label if square.label }}</span></a>{% endfor %}
+      <div class="averages">{% for number in range(7) %}<small><b>{{ day_names[number][:3] }}</b> {{ year.scale.short(year.weekdays[number]) if number in year.weekdays }}</small>{% endfor %}</div>
+    </div>
+
+    {% if year.has_enough %}
+      <div class="weeks">
+        {% set line = year.height(year.average) %}
+        {% for week in year.weeks %}{% if week %}{% set height = year.height(week.value) %}<i class="{{ 'above' if height >= line }}" style="--from: {{ [height, line] | min }}%; --to: {{ [height, line] | max }}%"><span>Week of {{ short_date(week.monday) }}: {{ week.label }}</span></i>{% else %}<i></i>{% endif %}{% endfor %}
+        <div class="average" style="--from: {{ line }}%"><small>Average</small><small>{{ year.average_label }}</small></div>
+      </div>
+    {% endif %}
+  </div></div>
+
+  {% if year.has_enough %}
+    <p>{{ year.lately }} <span class="key"><i class="above"></i>A week above it <i></i>A week below</span></p>
+  {% else %}
+    <p>After a few weeks, you also see here how each week compares with your average.</p>
+  {% endif %}
+</div>

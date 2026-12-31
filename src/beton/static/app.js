@@ -138,7 +138,7 @@ document.addEventListener("click", ({ target }) => {
   if (list) arrive([...list.children].slice(1));
 });
 
-const wholeParts = { calendar: "#calendar > :not(header)", day: "#day", graph: "#graph", trends: "#trends > :not(.tools)" };
+const wholeParts = { calendar: "#calendar > :not(header)", day: "#day", "your-year": "#your-year > :not(header)" };
 const rows = ":is(li, header, .job)[id]";
 let known;
 
@@ -227,12 +227,6 @@ document.addEventListener("input", ({ target }) => {
     page.style.setProperty("--own", target.value);
     page.style.setProperty("--own-hand", `url(/settings/arrow/${target.value.slice(1)}.svg) 3 3, pointer`);
   }
-});
-
-// Insights: with many graphs to choose from, make sure you see the one you picked.
-
-document.addEventListener("htmx:afterSettle", ({ target }) => {
-  if (target.id === "graph") target.scrollIntoView({ block: "nearest" });
 });
 
 // Settings: Up moves a row, and htmx saves the new order.

@@ -15,7 +15,7 @@
 </div>
 {% endmacro %}
 
-{% macro short_date(day) %}{{ day.day }} {{ month_names[day.month][:3] }}{{ "" if day.year == today().year else " " ~ day.year }}{% endmacro %}
+{% macro short_date(day, year=true) %}{{ day.day }} {{ month_names[day.month][:3] }}{{ " " ~ day.year if year and day.year != today().year }}{% endmacro %}
 
 {% macro times(item) %}{{ clock(item.start) if item.start }}{{ "–" ~ clock(item.end) if item.end }}{% endmacro %}
 
