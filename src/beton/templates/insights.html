@@ -47,7 +47,7 @@
     {% else %}
       <div class="covers">
         {% for period in covers %}
-          {% set words = [period.title[:2], period.title[2:]] if period.kind == "year" else ["All", "time"] if period.kind == "all" else [period.title] * 6 %}
+          {% set words = [period.title[:2], period.title[2:]] if period.kind == "year" else ["All", "time"] if period.kind == "all" else [period.title] * 3 %}
           <a class="{{ period.kind }}" href="{{ period.path }}" aria-label="Look back on {{ period.title }}" style="--letters: {{ words | map("length") | max }}">{% for word in words %}<b>{{ word }}</b>{% endfor %}</a>
         {% endfor %}
       </div>
