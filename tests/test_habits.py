@@ -156,3 +156,30 @@ def test_a_habit_colours_its_day(client):
     assert 'class="square today shade' in client.get("/").text
     page = client.post(f"/day/{TODAY}/habit", data={"habit": "Read"}).text
     assert 'class="square today"' in page
+
+
+def test_capitals_do_not_make_another_habit(client):
+    answer = client.post("/lists/habits", data={"entry": "read"})
+    assert "Read" in answer.headers["hx-trigger"]
+    client.request("PUT", "/lists/habits", data={"old": "Read", "new": "READ"})
+    assert load_preferences().habits[0] == "READ"
+
+
+def test_halves_are_rounded_up():
+    monday = TODAY - timedelta(days=TODAY.weekday())
+    before = {monday - timedelta(days=ago) for ago in (1, 2, 8, 9, 10)}  # two days, then three
+    assert habit_week("Read", before).usually == "3"
+
+
+def test_half_an_hour_can_be_enough(client):
+    client.request("PUT", "/habits/sleep", data={"hours": 7.5})
+    assert 'value="7.5"' in client.get("/habits").text
+    sleep(client, 7.3333)
+    assert ">7.3</a>" in client.get("/habits").text
+
+
+def test_the_weeks_before_appear_once_there_is_one(client):
+    check(client, 0)
+    assert "The weeks before" not in client.get("/habits").text
+    check(client, 7)
+    assert "The weeks before" in client.get("/habits").text

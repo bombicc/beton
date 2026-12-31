@@ -60,7 +60,7 @@
               {% if loop.last and preferences.sleep %}
                 {{ actions("Slept", "/habits/sleep", "Remove “Slept”?" ~ kept) }}
                 <form class="change" hx-put="/habits/sleep">
-                  <label>Enough sleep <input class="hours" type="number" name="hours" value="{{ preferences.good_sleep }}" min="1" max="24" required> hours</label>
+                  <label>Enough sleep <input class="hours" type="number" name="hours" value="{{ "%g" % preferences.good_sleep }}" min="1" max="24" step="any" required> hours</label>
                   {{ save() }}
                 </form>
               {% else %}{{ lists.tools("ratings", row.name, "Remove “" ~ row.name ~ "”?" ~ kept) }}{% endif %}
@@ -68,7 +68,7 @@
           {% endfor %}
         </ul>
         {{ lists.add("ratings") }}
-        {% if not preferences.sleep %}<button class="quiet" hx-post="/habits/sleep">Add how long you slept</button>{% endif %}
+        {% if not preferences.sleep %}<button class="quiet add-sleep" hx-post="/habits/sleep">Add how long you slept</button>{% endif %}
         {% if preferences.examples and ratings_are_unused %}{{ examples.strips({"Focus": "3243542", "Calm": "2332144"}) }}{% endif %}
       </div>
     </section>

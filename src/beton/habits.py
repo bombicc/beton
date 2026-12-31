@@ -109,6 +109,11 @@ def weeks_before(done: set[date], number: int) -> list[EarlierWeek]:
     return weeks
 
 
+def round_half_up(value: float) -> int:
+    """Python rounds 2.5 to 2 and 3.5 to 4, which looks like a mistake."""
+    return int(value + 0.5)
+
+
 def habit_week(habit: str, done: set[date]) -> Row:
     cells = [habit_cell(day, day in done) for day in this_week()]
     before = [week.done for week in weeks_before(done, USUAL_WEEKS) if week.done is not None]
@@ -116,7 +121,7 @@ def habit_week(habit: str, done: set[date]) -> Row:
         habit,
         cells,
         so_far=str(len(done.intersection(this_week()))),
-        usually=f"{mean(before):.0f}" if before else "",
+        usually=str(round_half_up(mean(before))) if before else "",
     )
 
 
@@ -155,6 +160,7 @@ def scored(day: date, score: int | None) -> Cell:
 def slept(day: date, hours: float | None) -> Cell:
     """Nine hours or more is the darkest square, five or less the lightest."""
     if hours is None:
-        return Cell(day, 0, "Not rated")
-    level = min(max(round(hours) - 4, 1), MAX_LEVEL)
-    return Cell(day, level, f"{hours:g} hours", f"{hours:g}")
+        return Cell(day, 0, "Not filled in")
+    level = min(max(round_half_up(hours) - 4, 1), MAX_LEVEL)
+    short = f"{round(hours, 1):g}"
+    return Cell(day, level, f"{short} hours", short)

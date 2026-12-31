@@ -56,7 +56,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 #sleep:hover { color: #fff; }
 #theme span { color: light-dark(#fff, #a2a29f); transition: color var(--quick); }
 #theme span + span { margin-left: .5rem; color: light-dark(#a2a29f, #fff); }
-#theme:hover span { color: #fff; }
+@media (hover: hover) { #theme:hover span:first-child { color: light-dark(#fff, #d2d2cf); } #theme:hover span + span { color: light-dark(#d2d2cf, #fff); } }
 #more, #add-anything { display: none; }  /* only on small screens; a keyboard has N */
 #add-anything:hover { background: #fff; color: #101010; }
 #menu :focus-visible { outline-color: #fff; }
@@ -249,8 +249,8 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
   .switches button, [type="date"] { min-height: 2.75rem; }
   a.quiet { display: inline-block; }
   .actions { opacity: 1; }
-  .actions .quiet:not(.edit), .editing .actions .edit { display: none; }
+  .actions button:not(.edit), .editing .actions .edit { display: none; }
   .editing > .actions { display: flex; order: 1; }
-  .editing .actions .quiet:not(.edit) { display: block; }
+  .editing .actions button:not(.edit) { display: block; }
   .button:hover, #add-anything:hover { background: var(--colour); color: #fff; }
 }

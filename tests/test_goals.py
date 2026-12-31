@@ -90,3 +90,25 @@ def test_ticking_a_goal_again_keeps_what_you_reached_before(client):
         assert reached(last_year, last_year) == 1
     client.delete("/goals/1")
     assert reached(last_year, last_year) == 0
+
+
+def test_the_same_goal_is_only_added_once(client):
+    for _ in range(2):
+        answer = client.post("/goals", data={"measure": "plan", "period": "week", "target": 5})
+    assert answer.status_code == 204
+    assert "already have" in answer.headers["hx-trigger"]
+    client.post("/goals", data={"measure": "plan", "period": "month", "target": 5})
+    assert client.get("/goals").text.count("of 5</strong>") == 2
+
+
+def test_how_often_a_goal_counts_can_change(client):
+    client.post("/goals", data={"measure": "plan", "period": "week", "target": 5})
+    page = client.put("/goals/1", data={"target": 5, "period": "month"}).text
+    assert "this month" in page
+    assert "this month" in client.put("/goals/1", data={"target": 5, "period": "once"}).text
+
+
+def test_only_spaces_are_not_a_day_written_about(client):
+    client.post("/goals", data={"measure": "journal", "period": "week", "target": 3})
+    client.put(f"/day/{TODAY}/journal", data={"text": " \n "})
+    assert "0 of 3" in client.get("/goals").text

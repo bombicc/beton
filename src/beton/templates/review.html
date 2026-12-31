@@ -17,14 +17,14 @@
 
   <div id="questions" hx-target="this" hx-select="#questions" hx-swap="outerHTML">
     <ul>
-      {% for question in preferences.questions %}
+      {% for question in preferences.questions + removed %}
         <li id="question-{{ question | urlencode }}" class="editable">
           <form class="question" hx-put="/review/{{ reviewed }}/answers" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
             <input type="hidden" name="question" value="{{ question }}">
             <label><strong>{{ question }}</strong><textarea name="text">
-{{ answers[question] }}</textarea></label>
+{{ answers[question] or "" }}</textarea></label>
           </form>
-          {{ lists.tools("questions", question, "Remove “" ~ question ~ "”? What you answered stays on its days.", day=reviewed) }}
+          {% if question not in removed %}{{ lists.tools("questions", question, "Remove “" ~ question ~ "”? What you answered stays on its days.", day=reviewed) }}{% endif %}
         </li>
       {% endfor %}
     </ul>

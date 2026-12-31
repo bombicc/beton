@@ -51,7 +51,7 @@ def write_note(
     text: Annotated[str, Form()] = "",
 ):
     note = find(database, Note, note_id)
-    note.title = one_line(title) or "Untitled"
+    note.title = one_line(title)
     note.text = text
     note.changed = datetime.now()
     database.add(note)

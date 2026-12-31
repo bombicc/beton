@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Form, Request, Response
 from fastapi.responses import RedirectResponse
 
-from beton.database import Database, save_row
+from beton.database import Database, plain, save_row
 from beton.habits import rename
 from beton.preferences import change_preferences, load_preferences
 from beton.tables import HabitCheck, ReviewAnswer, Score
@@ -26,8 +26,8 @@ DAYS = {"habits": HabitCheck.habit, "ratings": Score.rating}  # what has a list'
 @router.post("")
 def add_entry(request: Request, name: ListName, entry: Entry):
     entries, entry = getattr(load_preferences(), name), entry.strip()
-    if entry in entries:
-        return refuse(entry)
+    if same := find_same(entries, entry):
+        return refuse(same)
     if entry:
         change_preferences(**{name: [*entries, entry]})
     return show_page_again(request)
@@ -49,8 +49,8 @@ def rename_entry(
     entries, new = getattr(load_preferences(), name), new.strip()
     if not new or new == old or old not in entries:
         return show_page_again(request)
-    if new in entries:
-        return refuse(new)
+    if same := find_same([each for each in entries if each != old], new):
+        return refuse(same)
     if name in DAYS:
         rename(database, DAYS[name], old, new)
     elif answer := database.get(ReviewAnswer, (day, old)):
@@ -82,6 +82,11 @@ def remove_entry(request: Request, name: ListName, entry: str):
 def show_page_again(request: Request):
     page = urlsplit(request.headers.get("hx-current-url", "/habits")).path
     return RedirectResponse(page, status_code=303)
+
+
+def find_same(entries: list[str], entry: str) -> str | None:
+    """ "read" is the same as "Read"."""
+    return next((each for each in entries if plain(each) == plain(entry)), None)
 
 
 def refuse(entry: str):

@@ -4,7 +4,7 @@
 #your-year > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem 2rem; }
 .example #your-year > header { display: none; }
 #your-year nav { display: flex; flex-wrap: wrap; gap: 3px; }
-#your-year nav a { padding: .4rem .8rem; background: var(--level-0); font-size: .9375rem; font-weight: 560; text-decoration: none; }
+#your-year nav a { max-width: 100%; overflow-wrap: anywhere; padding: .4rem .8rem; background: var(--level-0); font-size: .9375rem; font-weight: 560; text-decoration: none; }
 @media (hover: hover) { #your-year nav a:not([aria-current]):hover { background: var(--level-1); } }
 #your-year nav [aria-current] { background: var(--colour); color: #fff; }
 #your-year h2 { font-size: 1.125rem; letter-spacing: -.02em; }
@@ -12,6 +12,7 @@
 
 .picture { --left: 2.5rem; --right: 3.5rem; }
 .picture > div { position: relative; }
+.picture > div:not(:has(.weeks)) { padding-bottom: 2rem; }  /* for the words of the day you point at */
 .picture small { color: var(--soft); font-size: .75rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 :is(.months, .days, .weeks) { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-template-columns: repeat(53, minmax(0, 1fr)); gap: 2px; margin: 0 var(--right) 0 var(--left); }
 .months small { width: 0; padding-bottom: .45rem; color: var(--ink); font-weight: 580; }

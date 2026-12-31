@@ -10,6 +10,7 @@
 #goals small { flex: none; width: 5rem; text-align: right; }
 #goals p { padding-block: .6rem; }
 #goals .change > span { flex: 1; }
+.new-goal .title { flex: 1 1 14rem; width: auto; }
 
 @media (max-width: 66em) {
   #goals .track { width: 6rem; }
@@ -21,4 +22,7 @@
   #goals :is(strong, small) { width: auto; }
   #goals li:not(.editing) .actions { margin-left: auto; }
   .new-goal select { flex: 1; }
+  .new-goal .title { order: -1; flex-basis: 100%; }
+  #goals .change > span { flex: 1 0 100%; }
+  #goals .change select { flex: 1 0 calc(100% - 6rem); }
 }

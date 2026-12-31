@@ -124,10 +124,13 @@ def planned_items(database: Session, day: date) -> list[PlanItem]:
     ).all()
 
 
-def get_days(database: Session, days: Iterable[date]) -> list[tuple[Square, list[PlanItem]]]:
-    """Squares together with what is planned on them."""
+def get_days(
+    database: Session, days: Iterable[date]
+) -> list[tuple[Square, list[PlanItem], list[Task]]]:
+    """Squares together with what is planned on them, and the tasks that count there too."""
     squares = get_squares(database, sorted(days))
-    return [(square, planned_items(database, square.day)) for square in squares]
+    tasks = tasks_by_day(database, squares[0].day, squares[-1].day)
+    return [(each, planned_items(database, each.day), tasks[each.day]) for each in squares]
 
 
 def days_in_week(day: date) -> list[date]:

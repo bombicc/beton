@@ -42,7 +42,8 @@ def move_to_stage(database: Session, application: Application, stage: str) -> No
         if undone and change.day == today:
             database.delete(change)
     if not reached_before:
-        database.add(StageChange(application_id=application.id, stage=stage, day=today))
+        day = application.applied_on if stage == "Applied" else today
+        database.add(StageChange(application_id=application.id, stage=stage, day=day))
     database.commit()
 
 
@@ -51,12 +52,22 @@ def is_later(stage: str, other: str) -> bool:
 
 
 def applications_by_stage(database: Session) -> dict[str, list[Application]]:
+    """What comes next is at the top of its stage, then the newest."""
     stages = {stage: [] for stage in STAGES}
-    follow_ups_first = (Application.follow_up.is_(None), Application.follow_up)
-    newest_first = Application.id.desc()
-    for application in database.exec(select(Application).order_by(*follow_ups_first, newest_first)):
+    for application in database.exec(select(Application).order_by(Application.id.desc())):
         stages[application.stage].append(application)
+    for stage in STAGES:
+        if stage not in CLOSED:
+            stages[stage].sort(key=next_date)
     return stages
+
+
+def next_date(application: Application) -> date:
+    """The day of the interview or the follow-up, whichever comes first."""
+    dates = [application.follow_up] if application.follow_up else []
+    if application.interview and application.interview.date() >= date.today():
+        dates.append(application.interview.date())
+    return min(dates, default=date.max)
 
 
 def summarise(stages: dict[str, list[Application]]) -> tuple[int, str]:

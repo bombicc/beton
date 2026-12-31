@@ -33,7 +33,7 @@ class Preferences(Choices):
     order: list[str] = []  # of the modules in the menu
     habits: list[str] = ["Read", "Exercise"]
     sleep: bool = True
-    good_sleep: int = Field(7, ge=1, le=24)  # hours
+    good_sleep: float = Field(7, ge=1, le=24)  # hours
     ratings: list[str] = ["Mood", "Energy"]
     questions: list[str] = ["What went well?", "What was hard?", "What did you learn?"]
 

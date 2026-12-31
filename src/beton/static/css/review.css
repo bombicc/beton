@@ -1,3 +1,5 @@
+html { scroll-padding-bottom: 7rem; }  /* what you write never ends up behind Finish */
+
 /* Evening review: one calm page. Its name takes the place of the menu. */
 
 #menu { display: none; }

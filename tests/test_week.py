@@ -17,7 +17,7 @@ LATER = TODAY + timedelta(days=9)
     ],
 )
 def test_the_title_says_which_week(client, day, title):
-    assert f"<h2>{title}</h2>" in client.get(f"/calendar/week/{day}").text
+    assert f">{title}</h2>" in client.get(f"/calendar/week/{day}").text
 
 
 def test_a_week_shows_its_seven_days_and_their_plans(client):
@@ -78,3 +78,18 @@ def test_the_week_shows_interviews(client):
     assert "14:30 Interview at Contoso" in client.get(f"/calendar/week/{TODAY}").text
     use_modules(client, without="jobs")
     assert "Contoso" not in client.get(f"/calendar/week/{TODAY}").text
+
+
+def test_a_week_also_shows_tasks_that_were_due(client):
+    monday = date.today() - timedelta(days=date.today().weekday())
+    client.post("/tasks", data={"title": "Pay the rent", "due": monday})
+    page = client.get(f"/calendar/week/{monday}").text
+    assert "Pay the rent" in page.split(f'id="items-{monday}"')[1].split("</ul>")[0]
+
+
+def test_moving_an_item_says_where_it_went(client):
+    today = date.today()
+    client.post(f"/day/{today}/plan", data={"text": "Gym"})
+    day = {"text": "Gym", "day": today + timedelta(days=1)}
+    assert "Moved to tomorrow" in client.put("/plan/1", data=day).headers["hx-trigger"]
+    assert "hx-trigger" not in client.put("/plan/1", data=day).headers

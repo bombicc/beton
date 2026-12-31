@@ -35,7 +35,7 @@ def shown(client, show=""):
 
 
 def choices(client):
-    menu = shown(client).split('aria-label="What to show">')[1].split("</nav>")[0]
+    menu = shown(client).split('aria-label="What to show"')[1].split("</nav>")[0]
     return re.findall(r">([^<]+)</a>", menu)
 
 

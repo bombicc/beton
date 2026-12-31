@@ -4,6 +4,8 @@ import mimetypes
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -82,3 +84,11 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 @app.exception_handler(404)
 async def not_found(request: Request, _error: Exception) -> HTMLResponse:
     return render(request, "not_found.html", status_code=404)
+
+
+@app.exception_handler(RequestValidationError)
+async def wrong_address(request: Request, error: RequestValidationError):
+    """An address like /day/2026-02-30 is a page that doesn't exist."""
+    if request.method == "GET":
+        return await not_found(request, error)
+    return await request_validation_exception_handler(request, error)

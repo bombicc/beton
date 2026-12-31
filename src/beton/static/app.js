@@ -36,14 +36,18 @@ document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
 });
 
 for (const [failure, advice] of [
-  ["htmx:sendError", "Not saved. Check that Beton is still running, then try again."],
-  ["htmx:responseError", "Not saved. Reload the page and try again."],
+  ["htmx:sendError", "Check that Beton is still running, then try again."],
+  ["htmx:responseError", "Reload the page and try again."],
 ]) {
   document.addEventListener(failure, ({ target, detail }) => {
     const isRefused = detail.xhr.status >= 400 && detail.xhr.status < 500;  // the same again won't help
-    const isKept = target.matches(SAVES_ITSELF) && !isRefused;
-    if (isKept) unsaved.add(target);
-    find("#save-error").textContent = isKept ? "Not saved yet. Start Beton again, and keep this page open." : advice;
+    const isWriting = target.matches(SAVES_ITSELF);
+    const isReading = detail.requestConfig.verb === "get" || target.matches(".search");
+    if (isWriting && !isRefused) unsaved.add(target);
+    find("#save-error").textContent = isReading ? `Beton didn't answer. ${advice}`
+      : !isWriting ? `Not saved. ${advice}`
+      : isRefused ? "Not saved. Copy your words, then reload the page."
+      : "Not saved yet. Start Beton again, and keep this page open.";
     find("#save-error").hidden = false;
   });
 }
@@ -53,7 +57,28 @@ setInterval(() => {
   const [field] = unsaved;
   if (field) htmx.trigger(field, "change");
 }, 5_000);
-addEventListener("beforeunload", (event) => { if (unsaved.size && !isOutdated) event.preventDefault(); });
+addEventListener("beforeunload", (event) => {
+  if ((unsaved.size || isTooLongToSaveLate()) && !isOutdated) event.preventDefault();
+});
+
+// Browsers send at most 64 KB from a page that is closing.
+function isTooLongToSaveLate() {
+  const { value } = document.activeElement;
+  return saved !== typed && value?.length > 15_000 && new Blob([value]).size > 60_000;
+}
+
+// Only spaces are not enough to add something.
+document.addEventListener("input", ({ target }) => {
+  if (target.matches(".add[required]:not([type])")) target.setCustomValidity(target.value && !target.value.trim() ? "Type a few words" : "");
+});
+
+// A note and a job carry their name above the page too.
+document.addEventListener("input", ({ target }) => {
+  if (!target.matches(".note [name=title], .details [name=company]")) return;
+  const name = target.value.trim() || target.defaultValue.trim() || "Untitled";
+  document.title = `${name} · Beton`;
+  if (target.name === "company") find("h1").textContent = name;
+});
 
 // A half-typed date keeps its old value, so it can't hold back the rest of a job.
 function keepOldDates(form, values) {
@@ -100,9 +125,29 @@ addEventListener("pageshow", ({ persisted }) => {
 });
 
 // Other open tabs show the change too, or their old text could be saved over the new one.
-// A tab with words that aren't saved yet stays as it is.
+// A tab where you are in the middle of something waits until you are done.
 
 let reload;
+
+function isBusy() {
+  const isHalfTyped = (field) => field.value !== field.defaultValue && !field.closest(SAVES_ITSELF);
+  return typed !== saved || find(".editing, dialog[open], .htmx-request") || [...document.querySelectorAll("main :is(.add, textarea)")].some(isHalfTyped);
+}
+
+function showChange() {
+  if (isBusy()) return reload = setTimeout(showChange, 2_000);
+  const { id, selectionStart: start, selectionEnd: end } = document.activeElement;
+  if (id) sessionStorage.setItem("cursor", JSON.stringify({ id, start, end }));
+  location.reload();
+}
+
+const cursor = JSON.parse(sessionStorage.getItem("cursor"));
+sessionStorage.removeItem("cursor");
+if (cursor) {
+  const field = document.getElementById(cursor.id);
+  field?.focus();
+  if (field?.matches("textarea")) field.setSelectionRange(cursor.start, cursor.end);
+}
 
 document.addEventListener("htmx:afterRequest", ({ detail }) => {
   if (detail.successful && detail.requestConfig.verb !== "get") localStorage.setItem("changed", Date.now());
@@ -110,11 +155,7 @@ document.addEventListener("htmx:afterRequest", ({ detail }) => {
 addEventListener("storage", ({ key }) => {
   if (key !== "changed") return;
   clearTimeout(reload);
-  reload = setTimeout(() => {
-    const field = document.activeElement;
-    const isAdding = field.matches("input:not([type]), textarea") && !field.closest(SAVES_ITSELF) && field.value;
-    if (typed === saved && !isAdding) location.reload();
-  }, 500);
+  reload = setTimeout(showChange, 500);
 });
 
 // After an import, not even words that aren't saved yet may go over the new journal.
@@ -150,13 +191,16 @@ document.addEventListener("click", ({ target }) => {
 const wholeParts = { calendar: "#calendar > :not(header)", day: "#day", "your-year": "#your-year > :not(header)" };
 const rows = ":is(li, header, .job)[id]";
 let known;
+let scrolled;  // how far your year is, where it doesn't fit
 
 document.addEventListener("htmx:beforeSwap", () => {
+  scrolled = find(".picture")?.scrollLeft;
   known = new Set([...document.querySelectorAll(rows)].filter((row) => !row.matches(".editing")).map(({ id }) => id));
 });
 document.addEventListener("htmx:afterSwap", ({ detail }) => {
   if (!known) return;  // htmx tells it for every new element, once is enough
   const part = wholeParts[detail.target.id];
+  if (detail.target.id === "your-year") find(".picture").scrollLeft = scrolled;
   arrive([...document.querySelectorAll(part ?? rows)].filter(({ id }) => part || !known.has(id)));
   known = undefined;
 });
@@ -207,13 +251,16 @@ document.addEventListener("htmx:confirm", async (event) => {
 let openLists = [];
 let byKeyboard = false;
 let places = [];  // the row you are in, or the ones next to it if you remove it
+let moving;  // the row that goes up, and what you typed in it
 
-document.addEventListener("htmx:beforeRequest", () => {
+document.addEventListener("htmx:beforeRequest", ({ detail }) => {
   openLists = [...document.querySelectorAll("details[open]")].map(({ id }) => id);
   const focused = document.activeElement;
   byKeyboard = focused.matches(":focus-visible") && !focused.closest("dialog");
   const row = focused.closest(".editable[id]");
   places = [row, row?.nextElementSibling, row?.previousElementSibling].map((each) => each?.id);
+  const isUp = detail.elt.id.startsWith("up-");
+  if (isUp) moving = { id: detail.elt.id, row: detail.elt.closest(".editable").id, name: detail.elt.closest(".editable").querySelector(".change .add").value };
 });
 
 document.addEventListener("htmx:afterSwap", () => {
@@ -221,6 +268,14 @@ document.addEventListener("htmx:afterSwap", () => {
 });
 
 document.addEventListener("htmx:afterSettle", () => {
+  if (moving) {  // stay in it, so a few clicks bring it to the top
+    const row = document.getElementById(moving.row);
+    row.classList.add("editing");
+    row.querySelector(".change .add").value = moving.name;
+    if (byKeyboard) (document.getElementById(moving.id) ?? row.querySelector(".cancel")).focus();
+    moving = undefined;
+    return;
+  }
   if (!byKeyboard || document.activeElement !== document.body) return;
   const row = places.map((id) => id && document.getElementById(id)).find(Boolean);
   (row?.querySelector(".edit") ?? find("main .add:not(.change *)"))?.focus();
@@ -296,9 +351,13 @@ function openQuickAdd() {
   if (find("#menu").offsetHeight) find("#quick").showModal();
 }
 
+let pressed;  // selecting words may end outside of the window, which is no click there
+
+document.addEventListener("pointerdown", ({ target }) => { pressed = target; });
 document.addEventListener("click", ({ target }) => {
   if (target.closest("#add-anything")) openQuickAdd();
-  if (target.matches("#quick, #quick .quiet")) find("#quick").close();  // the first is the space around it
+  const isAround = target.id === "quick" && pressed === target;
+  if (isAround || target.matches("#quick .quiet")) find("#quick").close();
 });
 
 document.addEventListener("keydown", (event) => {
@@ -379,11 +438,32 @@ if (search) {
   search.value = sessionStorage.getItem("search") ?? "";
   search.addEventListener("input", () => sessionStorage.setItem("search", search.value));
   addEventListener("load", () => { if (search.value) htmx.trigger(search, "search"); });
+
+  // Going back also returns to the result you came from.
+  const [visit] = performance.getEntriesByType("navigation");
+  const top = visit?.type === "back_forward" && Number(sessionStorage.getItem("searchTop"));
+  if (top) document.addEventListener("htmx:afterSettle", () => scrollTo({ top, behavior: "instant" }), { once: true });
+  addEventListener("pagehide", () => sessionStorage.setItem("searchTop", scrollY));
+
+  // A new tab doesn't know the words, so they are left for it once.
+  for (const name of ["click", "auxclick"]) {
+    document.addEventListener(name, ({ target, metaKey, ctrlKey, shiftKey, button }) => {
+      const isNewTab = button === 1 || metaKey || ctrlKey || shiftKey;
+      if (target.closest("#results a") && isNewTab) localStorage.setItem("searchInNewTab", search.value);
+    });
+  }
+}
+
+const searched = () => plain(sessionStorage.getItem("search") ?? "").split(/\s+/).filter(Boolean);
+
+if (location.hash && localStorage.getItem("searchInNewTab")) {
+  sessionStorage.setItem("search", localStorage.getItem("searchInNewTab"));
+  localStorage.removeItem("searchInNewTab");
 }
 
 // A result opens at its exact place. Words inside a text field get selected, but typing doesn't replace them.
 
-const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/[‘’]/g, "'").replace(/[“”„]/g, '"').toLowerCase();
 
 // Some letters, like the heart in an emoji or an accent, are longer or shorter once they are plain.
 function placesOf(text) {
@@ -396,18 +476,32 @@ function placesOf(text) {
   return [...places, place];
 }
 
+// Where most of the words are close to each other, or else the first of them. The same as in search.py.
+function findTogether(value) {
+  const text = [...value].map(plain).join("");
+  const found = [];
+  for (const word of new Set(searched())) {
+    for (let at = text.indexOf(word), n = 0; at >= 0 && n < 200; at = text.indexOf(word, at + word.length), n++) found.push({ at, word });
+  }
+  if (!found.length) return;
+  const near = ({ at }) => new Set(found.filter((each) => each.at >= at && each.at < at + 60).map(({ word }) => word)).size;
+  const [best] = found.map((each) => ({ ...each, near: near(each) })).sort((a, b) => b.near - a.near || a.at - b.at);
+  const places = placesOf(value);
+  return [places[best.at], places[best.at + best.word.length]];
+}
+
 function selectFound() {
-  const words = plain(sessionStorage.getItem("search") ?? "").split(/\s+/).filter(Boolean);
   for (const field of document.querySelectorAll("#text, .note textarea, .details :is(input:not([type]), textarea)")) {
-    const places = placesOf(field.value);
-    const text = [...field.value].map(plain).join("");
-    const word = words.find((each) => text.includes(each));
-    if (!word) continue;
-    const start = places[text.indexOf(word)];
-    const end = places[text.indexOf(word) + word.length];
-    scrollToLetter(field, start);
+    const found = findTogether(field.value);
+    if (!found) continue;
+    const [start, end] = found;
+    if (field.matches("textarea")) scrollToLetter(field, start);
     field.focus({ preventScroll: true });
     field.setSelectionRange(start, end);
+    if (field.matches("input")) {  // a long one shows its beginning
+      field.scrollIntoView({ block: "center" });
+      field.scrollLeft = field.scrollWidth * start / field.value.length - field.clientWidth / 2;
+    }
     for (const typing of ["keypress", "beforeinput"]) {  // Safari needs the first, phones the second
       field.addEventListener(typing, () => {
         if (field.selectionStart === start && field.selectionEnd === end) field.setSelectionRange(end, end);
@@ -429,9 +523,26 @@ function scrollToLetter(field, position) {
 
 if (location.hash) {
   if (location.hash === "#found") document.fonts.ready.then(selectFound);  // another font wraps differently
-  const place = find(":is(li, p, header):target");
+  const id = location.hash.slice(1);
+  const place = document.getElementById(id) ?? document.getElementById(decodeURIComponent(id));
   place?.closest("details")?.setAttribute("open", "");
   place?.scrollIntoView();
+  if (place?.matches(".answers p")) addEventListener("load", () => setTimeout(() => markFound(place)));  // the browser scrolls first
+}
+
+// An answer can be longer than the screen.
+function markFound({ firstChild: text }) {
+  const found = findTogether(text.data);
+  if (!found) return;
+  const range = document.createRange();
+  range.setStart(text, found[0]);
+  range.setEnd(text, found[1]);
+  getSelection().removeAllRanges();
+  getSelection().addRange(range);
+  const scroller = find("#day");
+  const by = range.getBoundingClientRect().top - innerHeight / 2;
+  scroller.scrollBy(0, by);
+  scrollBy(0, range.getBoundingClientRect().top - innerHeight / 2);  // on a phone, the page scrolls
 }
 
 // Clicking the chosen score again clears it. defaultChecked remembers what was chosen before the click.
@@ -444,6 +555,20 @@ document.addEventListener("click", ({ target: score }) => {
   if (!clear) return;
   score.checked = false;
   score.dispatchEvent(new Event("change", { bubbles: true }));
+});
+document.addEventListener("keydown", ({ key, target }) => {
+  if (!["Backspace", "Delete"].includes(key) || !target.matches(".ratings [type=radio]:checked")) return;
+  target.checked = target.defaultChecked = false;
+  target.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+// Scrolling with a finger that starts on a progress bar must not change it.
+let progress;
+document.addEventListener("pointerdown", ({ target }) => { if (target.type === "range") progress = target.value; }, { capture: true });
+document.addEventListener("pointercancel", ({ target }) => {
+  if (target.type !== "range") return;
+  target.value = progress;
+  target.oninput();
 });
 
 // Drag a job to another stage, or a plan item to another day of the week
@@ -461,14 +586,49 @@ for (const name of ["dragover", "drop", "dragend"]) {
       event.preventDefault();
       place.classList.add("drop-here");
     }
+    if (name === "drop") event.preventDefault();  // or a text field would take its address
     if (name === "drop" && place) {
-      event.preventDefault();
       const values = { ...place.dataset, ...find("[data-open]")?.dataset };
       htmx.ajax("POST", dragged.dataset.move, { target: "#board, #plan", swap: "outerHTML", values });
     }
     if (name !== "dragover") dragged = undefined;
   });
 }
+
+// Photos and files: drop them on the open day, or paste them into the journal.
+
+let isFromHere = false;  // a photo of this page is not a new one
+let dropping;
+
+document.addEventListener("dragstart", () => { isFromHere = true; });
+document.addEventListener("dragend", () => { isFromHere = false; });
+
+function addFiles(files) {
+  const field = find("#day .attach input");
+  if (field.disabled) return tell("Still adding the ones before");
+  field.files = files;
+  field.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+for (const name of ["dragover", "drop"]) {
+  document.addEventListener(name, (event) => {
+    if (isFromHere || !event.dataTransfer?.types.includes("Files") || event.target.type === "file") return;
+    event.preventDefault();  // or the browser leaves Beton to show the file
+    const journal = event.target.closest?.("#day") && find(".journal");
+    clearTimeout(dropping);
+    journal?.classList.toggle("drop-here", name === "dragover");
+    dropping = setTimeout(() => find(".journal.drop-here")?.classList.remove("drop-here"), 600);
+    if (name === "drop" && journal) addFiles(event.dataTransfer.files);
+  });
+}
+
+document.addEventListener("paste", (event) => {
+  const { files, types } = event.clipboardData;
+  if (event.target.closest?.(".journal") && files.length && !types.includes("text/plain")) {
+    event.preventDefault();
+    addFiles(files);
+  }
+});
 
 // Calendar
 
@@ -571,7 +731,7 @@ if (calendar) {
     const isNew = thisDay() !== calendar.dataset.today;
     const isInUse = Date.now() - lastUsed < 10 * 60_000;
     if (!isNew || isInUse || unsaved.size) return false;
-    location.assign("/");
+    location.assign(openDay() === calendar.dataset.today ? "/" : `/day/${openDay()}`);  // another day stays open
     return true;
   }
 
@@ -590,7 +750,7 @@ const viewer = find("#viewer");
 
 if (viewer) {
   const part = (selector) => viewer.querySelector(selector);
-  let shown, touched;
+  let shown, touched, openedAt;
 
   const near = (step) => {
     const photos = [...document.querySelectorAll("[data-photo]")];
@@ -625,6 +785,7 @@ if (viewer) {
     if (viewer.open) arrive([image]);
     if (document.activeElement.disabled) viewer.focus();  // or the arrow keys stop at the first and last
     if (!viewer.open) {
+      openedAt = Date.now();
       viewer.showModal();
       viewer.focus();  // or the first button gets a ring
     }
@@ -641,9 +802,11 @@ if (viewer) {
   viewer.addEventListener("pointerdown", ({ clientX }) => { touched = clientX; });
   viewer.addEventListener("pointerup", ({ clientX, pointerType }) => {
     const moved = clientX - touched;
-    if (pointerType === "touch" && Math.abs(moved) > 40) showPhoto(near(-Math.sign(moved)));
+    const isZoomed = visualViewport.scale > 1.05;  // then a finger moves the photo
+    if (pointerType === "touch" && !isZoomed && Math.abs(moved) > 40) showPhoto(near(-Math.sign(moved)));
   });
-  viewer.addEventListener("click", ({ target }) => {
+  viewer.addEventListener("click", ({ target, detail }) => {
+    if (detail > 1 && Date.now() - openedAt < 500) return;  // the second half of a double click
     if (target.matches("img")) showPhoto(near(1));
     else if (target.dataset.step) showPhoto(near(+target.dataset.step));
     else if (target.matches("#viewer, #viewer div, .close, .remove")) viewer.close();  // the first two are the space around it
@@ -662,7 +825,8 @@ if (viewer) {
 
 document.addEventListener("click", ({ detail }) => {
   const clicked = document.activeElement;
-  if (!detail || !clicked.matches("a, button:not([name]), summary")) return;  // the keyboard clicks with 0, a name is still to be sent
+  const isKeyboard = !detail || clicked.matches(":focus-visible");  // it clicks with 0, but not in Firefox
+  if (isKeyboard || !clicked.matches("a, button:not([name]), summary")) return;  // a name is still to be sent
   const dialog = clicked.closest("dialog");
   clicked.blur();
   dialog?.focus();  // so it still hears the arrow keys

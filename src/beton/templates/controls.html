@@ -1,7 +1,7 @@
 {# The controls of the settings screen. Import them "with context", for the preferences. #}
 
 {% macro options() %}
-<form class="options" hx-post="/settings/choices" hx-trigger="change" hx-swap="none" hx-sync="closest main:queue all">{{ caller() }}</form>
+<form class="options" autocomplete="off" hx-post="/settings/choices" hx-trigger="change" hx-swap="none" hx-sync="closest main:queue all">{{ caller() }}</form>
 {% endmacro %}
 
 {# One of a few. A caller can add something at the end. #}

@@ -9,11 +9,11 @@
 {% endif %}
 {{ calendar_header(title, "Week", "week/%s" % back, "week/%s" % next, near) }}
 <ol class="week">
-  {% for square, items in week %}
+  {% for square, items, tasks in week %}
     <li data-day="{{ square.day }}">{{ calendar_square(square) }}
       <div>
         {% if week_events[square.day] and "jobs" not in preferences.disabled_modules %}{{ event_links(week_events[square.day]) }}{% endif %}
-        {{ week_items(square.day, items) }}
+        {{ week_items(square.day, items, tasks) }}
       </div>
     </li>
   {% endfor %}

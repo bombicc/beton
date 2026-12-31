@@ -20,6 +20,7 @@ IPHONE_PHOTOS = {".heic", ".heif"}  # most browsers can't show these
 ORIENTATION = ExifTags.Base.Orientation
 SMALL = 800  # pixels on the shortest side of a preview
 register_heif_opener()
+Image.MAX_IMAGE_PIXELS = None  # these are your own photos, and some phones take huge ones
 
 
 def files_dir() -> Path:
@@ -52,7 +53,7 @@ def get_pictures(database: Session) -> list[Attachment]:
 
 
 def keep_file(database: Session, day: date, upload: UploadFile) -> None:
-    name = Path(upload.filename).name
+    name = Path(upload.filename).name.replace("%22", '"')  # how browsers send a quote
     attachment = Attachment(day=day, name=name, stored_as=new_name(name))
     path = path_of(attachment)
     files_dir().mkdir(exist_ok=True)

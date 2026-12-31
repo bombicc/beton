@@ -3,7 +3,7 @@
 <div class="actions">
   <button type="button" class="quiet edit" aria-label="Edit {{ name }}">Edit</button>
   {% if caller %}{{ caller() }}{% endif %}
-  <button class="quiet" hx-delete="{{ address }}" hx-swap="outerHTML swap:.15s" hx-on::before-on-load="this.closest('.editable').classList.add('gone')" hx-confirm="{{ question or "Remove “" ~ name ~ "”?" }}" aria-label="Remove {{ name }}">Remove</button>
+  <button class="quiet" hx-delete="{{ address }}" hx-swap="outerHTML swap:.15s" hx-on::before-on-load="if (event.detail.xhr.status < 400) this.closest('.editable').classList.add('gone')" hx-confirm="{{ question or "Remove “" ~ name ~ "”?" }}" aria-label="Remove {{ name }}">Remove</button>
 </div>
 {% endmacro %}
 
@@ -36,17 +36,18 @@
 <ul class="events">{% for event in events %}<li><a href="/jobs/{{ event.application.id }}">{{ event.text }}</a></li>{% endfor %}</ul>
 {% endmacro %}
 
-{# What is planned on a day of the week. Drag it to another day to move it. #}
-{% macro week_items(day, items, update=false) %}
+{# What is planned on a day of the week. Drag it to another day to move it. Tasks that are due stay on their day. #}
+{% macro week_items(day, items, tasks, update=false) %}
 <ul id="items-{{ day }}" {% if update %}hx-swap-oob="true"{% endif %}>
   {% for item in items %}<li class="{{ 'done' if item.done }}" data-move="/plan/{{ item.id }}/move" draggable="true"><time>{{ times(item) }}</time> <span>{{ item.title }}</span></li>{% endfor %}
+  {% for task in tasks %}<li class="{{ 'done' if task.done_on == day }}"><time></time> <span>{{ task.title }}</span></li>{% endfor %}
 </ul>
 {% endmacro %}
 
 {# `near` is the day that the other views continue from. #}
 {% macro calendar_header(title, view, back, next, near) %}
 <header>
-  <h2>{{ title }}</h2>
+  <h2 style="--letters: {{ title | string | length }}">{{ title }}</h2>
   <div class="tools" hx-target="#calendar">
     <button class="quiet" id="back" hx-get="/calendar/{{ back }}">Back</button>
     <button class="quiet" id="next" hx-get="/calendar/{{ next }}">Next</button>

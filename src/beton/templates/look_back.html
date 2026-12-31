@@ -13,7 +13,7 @@
     <canvas width="1080" height="1920" role="img" data-kind="{{ period.kind }}" data-title="{{ period.title }}" data-year="{{ period.year or "" }}" data-file="beton-{{ period.title | lower | replace(" ", "-") }}{% if period.month %}-{{ period.year }}{% endif %}"></canvas>
     <script id="screens" type="application/json">{{ screens | tojson }}</script>
   {% else %}
-    <p>Nothing to look back on in {{ period.title }} yet. Tick something off in your plan, and it starts here.</p>
+    <p>Nothing to look back on{{ "" if period.kind == "all" else " in " ~ period.title }} yet. Tick something off in your plan, and it starts here.</p>
   {% endif %}
   <footer>
     {% if screens %}

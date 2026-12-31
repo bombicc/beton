@@ -6,10 +6,11 @@
 #topics header .actions { margin-top: .4rem; }
 .rows li { align-items: center; }
 .rows li > :is(a, span) { flex: 1; min-width: 0; padding: .6rem 0; overflow-wrap: anywhere; }
+.rows li > a { flex: 0 1 auto; margin-right: auto; }  /* beside the words is not the link */
 output { width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Progress: a flat bar you can drag */
-[type="range"] { appearance: none; width: 12rem; height: 1.1rem; background: linear-gradient(var(--colour) 0 0) 0 / var(--done) 100% no-repeat var(--level-0); }
+[type="range"] { appearance: none; touch-action: pan-y; width: 12rem; height: 1.1rem; background: linear-gradient(var(--colour) 0 0) 0 / var(--done) 100% no-repeat var(--level-0); }
 [type="range"]::-webkit-slider-thumb { appearance: none; width: 4px; height: 1.1rem; background: var(--ink); }
 [type="range"]::-moz-range-thumb { width: 4px; height: 1.1rem; border: 0; border-radius: 0; background: var(--ink); }
 
@@ -20,7 +21,7 @@ output { width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
   #topics header .actions { margin: 0; }
   .rows li { flex-wrap: wrap; row-gap: 0; }
   .rows li > .actions { margin-left: auto; }
-  .rows li > :is(a, span) { flex-basis: 100%; padding-bottom: 0; }
+  #topics .rows li > :is(a, span) { flex-basis: 100%; padding-bottom: 0; }
   [type="range"] { flex: 1; }
 }
 @media (hover: none) {

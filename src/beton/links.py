@@ -2,7 +2,13 @@
 
 import re
 
-ADDRESS = re.compile(r"[\w.-]+(:\d+)?([/?#]|$)")
+ADDRESS = re.compile(r"(localhost|[\w-]+(\.[\w-]+)+)(:\d+)?([/?#]|$)")
+
+# The same for a text field, which says so when something else is typed
+LINK_PATTERN = (
+    r"\s*([Hh]ttps?:\/\/\S+|"
+    r"(localhost|[\p{L}\p{N}_\-]+(\.[\p{L}\p{N}_\-]+)+)(:\d+)?([\/?#].*)?)\s*"
+)
 
 
 def complete_link(link: str) -> str:

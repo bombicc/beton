@@ -19,6 +19,7 @@ from beton.preferences import data_dir
 from beton.upgrade import upgrade_database
 
 BACKUPS_KEPT = 14
+QUOTES = str.maketrans("‘’“”„", '\'\'"""')  # noqa: RUF001
 opening = Lock()
 
 
@@ -35,8 +36,11 @@ def open_database(folder: Path):
 
 
 def plain(text: str) -> str:
-    """Text without accents and capitals, so that searching for "cafe" finds "Café"."""
-    letters = unicodedata.normalize("NFD", text.lower())
+    """Text without accents and capitals, so that searching for "cafe" finds "Café".
+
+    Phones type curly quotes, so those are the same as straight ones.
+    """
+    letters = unicodedata.normalize("NFD", text.lower().translate(QUOTES))
     return "".join(letter for letter in letters if not unicodedata.combining(letter))
 
 
