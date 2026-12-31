@@ -4,10 +4,11 @@ from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, HTTPException, Request
+from sqlalchemy import delete
 
 from beton.database import Database, find
-from beton.goals import MEASURES, PERIODS, available_measures, goal_progress, period_dates
-from beton.tables import Goal
+from beton.goals import MEASURES, PERIODS, available_measures, goal_progress, ticks_in_period
+from beton.tables import Goal, GoalTick
 from beton.templating import render
 
 router = APIRouter()
@@ -56,11 +57,12 @@ def edit_goal(
 
 @router.post("/{goal_id}/done")
 def tick_goal(request: Request, database: Database, goal_id: int):
-    goal = find(database, Goal, goal_id)
-    first, _last = period_dates(goal.period)
-    done = goal.done_on is not None and goal.done_on >= first
-    goal.done_on = None if done else date.today()
-    database.add(goal)
+    """Tick or untick a goal for now. What you reached before stays."""
+    ticks = ticks_in_period(database, find(database, Goal, goal_id))
+    for tick in ticks:
+        database.delete(tick)
+    if not ticks:
+        database.add(GoalTick(goal_id=goal_id, day=date.today()))
     database.commit()
     return render_goals(request, database, "goal_list.html")
 
@@ -68,6 +70,7 @@ def tick_goal(request: Request, database: Database, goal_id: int):
 @router.delete("/{goal_id}")
 def remove_goal(request: Request, database: Database, goal_id: int):
     database.delete(find(database, Goal, goal_id))
+    database.exec(delete(GoalTick).where(GoalTick.goal_id == goal_id))
     database.commit()
     return render_goals(request, database, "goal_list.html")
 

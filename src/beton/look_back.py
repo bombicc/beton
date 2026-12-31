@@ -17,10 +17,11 @@ from sqlmodel import Session, func, select
 
 from beton.calendar import Square, days_in_month, get_squares
 from beton.files import get_pictures
+from beton.goals import times_reached
 from beton.habits import days_checked, hours_slept, scores_of
 from beton.insights import job_results, what_goes_together
 from beton.preferences import load_preferences
-from beton.tables import Goal, HabitCheck, JournalPage, PlanItem, Resource, Task
+from beton.tables import HabitCheck, JournalPage, PlanItem, Resource, Task
 
 DAYS_TO_START = 7  # with something done, before Look back is offered
 ENOUGH_DAYS = 7  # with a rating or sleep, to say something about them
@@ -320,7 +321,8 @@ def also(database: Session, days: list[date], disabled: set[str]) -> Screen | No
         ("photo", "photos"): len(pictures),
         ("course or book finished", "courses and books finished"): "learning" not in disabled
         and count(Resource.finished_on),
-        ("goal reached", "goals reached"): "goals" not in disabled and count(Goal.done_on),
+        ("goal reached", "goals reached"): "goals" not in disabled
+        and times_reached(database, days[0], days[-1]),
     }
     rows = [
         {"name": one if number == 1 else more, "count": number}

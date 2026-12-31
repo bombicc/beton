@@ -1,6 +1,12 @@
-from datetime import date
+from datetime import date, timedelta
 
 from conftest import use_modules
+from sqlmodel import Session
+
+from beton.database import open_database
+from beton.goals import times_reached
+from beton.preferences import data_dir
+from beton.tables import Goal, GoalTick, JournalPage, PlanItem
 
 TODAY = date.today()
 
@@ -43,3 +49,44 @@ def test_the_heading_counts_the_goals_you_reached(client):
     page = client.post("/goals", data={"measure": "own", "period": "once", "title": "Move"}).text
     assert "<b>0</b> of 1 goal reached" in page
     assert "<b>1</b> of 1 goal reached" in client.post("/goals/1/done").text
+
+
+def reached(first, last):
+    with Session(open_database(data_dir())) as database:
+        return times_reached(database, first, last)
+
+
+def save(*rows):
+    with Session(open_database(data_dir())) as database:
+        database.add_all(rows)
+        database.commit()
+
+
+def test_a_weekly_goal_counts_each_week_you_reach_it(client):
+    monday = date(2026, 3, 2)
+    save(Goal(measure="plan", period="week", target=2, since=monday))
+    for week, items in enumerate([2, 1, 3]):
+        day = monday + timedelta(weeks=week)
+        save(*[PlanItem(title="Gym", day=day + timedelta(days=n), done=True) for n in range(items)])
+    assert reached(date(2026, 3, 1), date(2026, 3, 31)) == 2
+    assert reached(monday, monday) == 0  # it was full on Tuesday
+    assert reached(date(2026, 4, 1), date(2026, 4, 30)) == 0
+
+
+def test_a_new_goal_does_not_count_what_was_before(client):
+    today = date.today()
+    save(*[JournalPage(day=today - timedelta(days=n), text="Hello") for n in range(400)])
+    client.post("/goals", data={"measure": "journal", "period": "year", "target": 1})
+    assert reached(date.min, today - timedelta(days=1)) == 0
+    assert reached(today, today) == 1  # full from the start
+
+
+def test_ticking_a_goal_again_keeps_what_you_reached_before(client):
+    last_year = date.today().replace(day=1, month=1) - timedelta(days=1)
+    save(Goal(measure="own", period="year", title="Swim"), GoalTick(goal_id=1, day=last_year))
+    assert 'aria-pressed="false"' in client.get("/goals").text
+    for pressed in ("true", "false"):
+        assert f'aria-pressed="{pressed}"' in client.post("/goals/1/done").text
+        assert reached(last_year, last_year) == 1
+    client.delete("/goals/1")
+    assert reached(last_year, last_year) == 0

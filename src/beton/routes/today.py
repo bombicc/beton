@@ -134,8 +134,10 @@ def plan_task(request: Request, database: Database, day: date, task_id: int):
 @router.post("/day/{day}/plan/task/{task_id}/done")
 def tick_task(request: Request, database: Database, day: date, task_id: int):
     """On a past day it is something you did then."""
-    switch_task(database, find(database, Task, task_id), day)
-    return show_plan(request, database, day)
+    task = find(database, Task, task_id)
+    changed = {day, date.today(), task.done_on or day}
+    switch_task(database, task, day)
+    return show_plan(request, database, day, changed)
 
 
 @router.post("/day/{day}/plan/again/{item_id}")

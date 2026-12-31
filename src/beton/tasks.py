@@ -62,18 +62,24 @@ def task_of(database: Session, item: PlanItem) -> Task | None:
 
 
 def follow_plan(database: Session, item: PlanItem) -> None:
-    """Tick or untick the task that a plan item was made from."""
+    """Tick or untick the task that a plan item was made from. On a past day you did it then."""
     if task := task_of(database, item):
-        task.done_on = date.today() if item.done else None
+        task.done_on = min(item.day, date.today()) if item.done else None
         database.add(task)
 
 
 def switch_task(database: Session, task: Task, day: date | None = None) -> None:
-    """Tick or untick a task, together with its plan item. A day that is over stays as it was."""
-    task.done_on = None if task.done_on else day or date.today()
+    """Tick or untick a task, together with its plan item. A day that is over stays as it was.
+
+    On the page of a day, a task you finished later is still open, so you can tick it there too.
+    """
+    is_done = task.done_on == day if day else task.done_on is not None
+    task.done_on = None if is_done else day or date.today()
     item = plan_item_of(database, task)
     if item and (item.done or item.day >= date.today()):
         item.done = task.done_on is not None
+        if item.done:
+            item.day = min(item.day, task.done_on)  # you did it before the day you planned it for
         database.add(item)
     database.add(task)
     database.commit()

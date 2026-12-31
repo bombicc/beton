@@ -8,7 +8,7 @@ const SAVES_ITSELF = "[hx-put]:not(.change, button)";
 const SAYS_SAVED = "#text, .note, .details, .question";  // these have "Saved" on their page
 let typed = 0;
 let saved = 0;
-const unsaved = new Set();  // what could not be saved
+const unsaved = new Set();  // what could not be saved yet
 
 document.addEventListener("input", ({ target }) => {
   if (target.closest(SAVES_ITSELF)) typed++;
@@ -36,15 +36,24 @@ document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
 });
 
 for (const [failure, advice] of [
-  ["htmx:sendError", "Check that Beton is still running, then try again."],
-  ["htmx:responseError", "Reload the page and try again."],
+  ["htmx:sendError", "Not saved. Check that Beton is still running, then try again."],
+  ["htmx:responseError", "Not saved. Reload the page and try again."],
 ]) {
-  document.addEventListener(failure, ({ target }) => {
-    if (target.matches(SAVES_ITSELF)) unsaved.add(target);
-    find("#save-error").textContent = `Not saved. ${advice}`;
+  document.addEventListener(failure, ({ target, detail }) => {
+    const isRefused = detail.xhr.status >= 400 && detail.xhr.status < 500;  // the same again won't help
+    const isKept = target.matches(SAVES_ITSELF) && !isRefused;
+    if (isKept) unsaved.add(target);
+    find("#save-error").textContent = isKept ? "Not saved yet. Start Beton again, and keep this page open." : advice;
     find("#save-error").hidden = false;
   });
 }
+
+// Until Beton is back, try again by itself, and ask before the page closes.
+setInterval(() => {
+  const [field] = unsaved;
+  if (field) htmx.trigger(field, "change");
+}, 5_000);
+addEventListener("beforeunload", (event) => { if (unsaved.size && !isOutdated) event.preventDefault(); });
 
 // A half-typed date keeps its old value, so it can't hold back the rest of a job.
 function keepOldDates(form, values) {
@@ -168,7 +177,9 @@ document.addEventListener("click", ({ target }) => {
   const row = target.closest(".editable");
   row.classList.add("editing");
   arrive(row.querySelectorAll(".change > *"));
-  row.querySelector(".change input").focus();
+  const field = row.querySelector(".change input");
+  field.focus();
+  if (field.type === "text") field.setSelectionRange(field.value.length, field.value.length);
 });
 
 document.addEventListener("keydown", ({ key, target }) => {
@@ -177,8 +188,10 @@ document.addEventListener("keydown", ({ key, target }) => {
 
 // A list that is replaced must not take a half-typed correction with it, so that is saved first.
 
+document.addEventListener("input", ({ target }) => { target.closest("[data-saved]")?.removeAttribute("data-saved"); });
 document.addEventListener("htmx:confirm", async (event) => {
   const { target, elt, issueRequest } = event.detail;
+  if (elt.matches("[type=range]") && Number(elt.value) < 100) return;  // the list stays, so Cancel still works
   const forms = [...target.querySelectorAll(".editing > .change:not([data-saved])")];
   const others = forms.filter((form) => !form.parentElement.contains(elt) && form.checkValidity());
   if (!others.length) return;
@@ -193,10 +206,14 @@ document.addEventListener("htmx:confirm", async (event) => {
 
 let openLists = [];
 let byKeyboard = false;
+let places = [];  // the row you are in, or the ones next to it if you remove it
 
 document.addEventListener("htmx:beforeRequest", () => {
   openLists = [...document.querySelectorAll("details[open]")].map(({ id }) => id);
-  byKeyboard = document.activeElement.matches(":focus-visible");
+  const focused = document.activeElement;
+  byKeyboard = focused.matches(":focus-visible") && !focused.closest("dialog");
+  const row = focused.closest(".editable[id]");
+  places = [row, row?.nextElementSibling, row?.previousElementSibling].map((each) => each?.id);
 });
 
 document.addEventListener("htmx:afterSwap", () => {
@@ -204,7 +221,9 @@ document.addEventListener("htmx:afterSwap", () => {
 });
 
 document.addEventListener("htmx:afterSettle", () => {
-  if (byKeyboard && document.activeElement === document.body) find("main .add:not(.change *)")?.focus();
+  if (!byKeyboard || document.activeElement !== document.body) return;
+  const row = places.map((id) => id && document.getElementById(id)).find(Boolean);
+  (row?.querySelector(".edit") ?? find("main .add:not(.change *)"))?.focus();
 });
 
 // New colours are there all at once, or some parts would fade behind the rest.
@@ -326,18 +345,32 @@ function tell(text) {
 
 document.addEventListener("tell", ({ detail }) => tell(detail.value));  // Beton answered with something to say
 
-// Evening review: "Finish" also adds what is still in the text field.
+// "Finish" in the evening review and "Start my first day" also add what is still in a text field.
+
+const stillTyped = () => [...document.querySelectorAll("#add, .new-entry .add")].filter(({ value }) => value.trim());
+
+async function addTyped() {
+  for (const { form } of stillTyped()) {
+    await htmx.ajax("POST", form.getAttribute("hx-post"), { source: form, swap: "none" });
+  }
+}
 
 document.addEventListener("click", (event) => {
   const link = event.target.closest(".review a, #panel a");
-  const add = find("#add");
-  if (!link || !add?.value.trim()) return;
+  if (!link || !stillTyped().length) return;
   event.preventDefault();
-  document.addEventListener("htmx:afterRequest", ({ detail }) => {
-    if (detail.successful) location.assign(link.href);
-  }, { once: true });
-  add.form.requestSubmit();
+  addTyped().then(() => location.assign(link.href), () => {});  // the page already says what was not saved
 });
+document.addEventListener("submit", (event) => {
+  if (!event.target.matches(".begin") || !stillTyped().length) return;
+  event.preventDefault();
+  addTyped().finally(() => event.target.submit());
+});
+
+// Scrolling with the mouse over a number must not change it.
+document.addEventListener("wheel", ({ target }) => {
+  if (target.type === "number" && target === document.activeElement) target.blur();
+}, { passive: true });
 
 // Search: remember the words, so going back shows the same results. Forgotten with the tab.
 
@@ -352,16 +385,28 @@ if (search) {
 
 const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
+// Some letters, like the heart in an emoji or an accent, are longer or shorter once they are plain.
+function placesOf(text) {
+  const places = [];
+  let place = 0;
+  for (const letter of text) {
+    for (const _ of plain(letter)) places.push(place);
+    place += letter.length;
+  }
+  return [...places, place];
+}
+
 function selectFound() {
   const words = plain(sessionStorage.getItem("search") ?? "").split(/\s+/).filter(Boolean);
   for (const field of document.querySelectorAll("#text, .note textarea, .details :is(input:not([type]), textarea)")) {
-    const text = plain(field.value);
+    const places = placesOf(field.value);
+    const text = [...field.value].map(plain).join("");
     const word = words.find((each) => text.includes(each));
     if (!word) continue;
-    const start = text.indexOf(word);
+    const start = places[text.indexOf(word)];
+    const end = places[text.indexOf(word) + word.length];
     scrollToLetter(field, start);
     field.focus({ preventScroll: true });
-    const end = start + word.length;
     field.setSelectionRange(start, end);
     for (const typing of ["keypress", "beforeinput"]) {  // Safari needs the first, phones the second
       field.addEventListener(typing, () => {
@@ -509,6 +554,7 @@ if (calendar) {
   document.addEventListener("click", ({ target }) => { if (target.id === "focus") changePage(toggleFocus); });
 
   document.addEventListener("keydown", (event) => {
+    if (find("dialog[open]")) return;  // a photo lies over the day
     if (document.body.classList.contains("focused")) return event.key === "Escape" && changePage(toggleFocus);
     const row = find(".week") ? 1 : 7;
     const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row }[event.key];
@@ -518,11 +564,24 @@ if (calendar) {
     moveBy(days);
   });
 
-  // Start a new page at midnight, unless you are still writing.
-  setInterval(() => {
-    const changed = thisDay() !== calendar.dataset.today;
-    if (changed && !document.activeElement.matches("input, select, textarea")) location.assign("/");
-  }, 30_000);
+  // A new day opens by itself once you have stopped, or with the first key in the morning.
+  let lastUsed = Date.now();
+
+  function openNewDay() {
+    const isNew = thisDay() !== calendar.dataset.today;
+    const isInUse = Date.now() - lastUsed < 10 * 60_000;
+    if (!isNew || isInUse || unsaved.size) return false;
+    location.assign("/");
+    return true;
+  }
+
+  setInterval(openNewDay, 30_000);
+  for (const name of ["keydown", "pointerdown"]) {
+    addEventListener(name, (event) => {
+      if (openNewDay()) event.preventDefault();  // the key was meant for the new day
+      lastUsed = Date.now();
+    }, { capture: true });
+  }
 }
 
 // Photos: a click shows one large. The arrow keys, a swipe or a click on it go to the next.
@@ -603,7 +662,7 @@ if (viewer) {
 
 document.addEventListener("click", ({ detail }) => {
   const clicked = document.activeElement;
-  if (!detail || !clicked.matches("a, button, summary")) return;  // the keyboard clicks with 0
+  if (!detail || !clicked.matches("a, button:not([name]), summary")) return;  // the keyboard clicks with 0, a name is still to be sent
   const dialog = clicked.closest("dialog");
   clicked.blur();
   dialog?.focus();  // so it still hears the arrow keys

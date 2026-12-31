@@ -127,7 +127,14 @@ class Goal(SQLModel, table=True):
     measure: str
     period: str
     target: int = 1
-    done_on: date | None = None  # only for goals you tick off yourself
+    since: date = Field(default_factory=date.today)  # what you did before doesn't count as reached
+
+
+class GoalTick(SQLModel, table=True):
+    """A day you ticked off a goal of your own, once in each week, month or year."""
+
+    goal_id: int = Field(primary_key=True)
+    day: date = Field(primary_key=True)
 
 
 class Note(SQLModel, table=True):

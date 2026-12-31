@@ -131,6 +131,7 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 /* Choosing a file: the browser's own field, invisible under the words */
 .attach input { position: absolute; inset: 0; z-index: 1; width: 100%; overflow: clip; opacity: 0; }
 .attach:has(:focus-visible) { outline: 2px solid var(--colour); outline-offset: 3px; }
+.attach:has(:disabled) > span:first-child, .attach:not(:has(:disabled)) > [role] { display: none; }
 
 /* Examples: faint, and only to look at */
 .example { opacity: .16; user-select: none; }

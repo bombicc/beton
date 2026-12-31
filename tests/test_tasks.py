@@ -1,6 +1,13 @@
 from datetime import date, timedelta
 
+from sqlmodel import Session
+
+from beton.database import open_database
+from beton.preferences import data_dir
+from beton.tables import Task
+
 TODAY = date.today()
+YESTERDAY = TODAY - timedelta(days=1)
 
 
 def test_tasks_are_grouped_by_urgency(client):
@@ -178,3 +185,49 @@ def test_an_open_task_belongs_to_the_day_it_was_due(client):
     client.post(f"/day/{due}/plan/task/1/done")  # you did it then
     assert ">1 of 1 done</span>" in client.get(f"/day/{due}").text
     assert "Send CV" not in client.get("/").text
+
+
+def label_of(client, day):
+    """What the calendar says about a day."""
+    page = client.get(f"/day/{day}").text
+    return page.split('<p class="date">')[1].split("</p>")[0]
+
+
+def test_a_task_finished_late_leaves_its_day_as_it_was(client):
+    client.post(f"/day/{YESTERDAY}/plan", data={"text": "Swim"})  # done already
+    client.post("/tasks", data={"title": "Late invoice", "due": str(YESTERDAY)})
+    assert "1 of 2 done" in label_of(client, YESTERDAY)
+    client.post(f"/day/{TODAY}/plan/task/1/done")
+    assert "1 of 2 done" in label_of(client, YESTERDAY)
+    assert "1 of 1 done" in label_of(client, TODAY)
+    assert "done today" in client.get(f"/day/{YESTERDAY}").text
+
+
+def test_planning_a_late_task_again_leaves_its_day_as_it_was(client):
+    client.post(f"/day/{YESTERDAY}/plan", data={"text": "Swim"})
+    client.post("/tasks", data={"title": "Late invoice", "due": str(YESTERDAY)})
+    client.post("/tasks/1/today")
+    assert "1 of 2 done" in label_of(client, YESTERDAY)
+    client.post("/tasks/1/done")
+    assert "1 of 2 done" in label_of(client, YESTERDAY)
+    client.post(f"/day/{YESTERDAY}/plan/task/1/done")  # it was done that day after all
+    assert "2 of 2 done" in label_of(client, YESTERDAY)
+    assert "done" not in label_of(client, TODAY)
+
+
+def test_a_planned_task_counts_on_the_day_you_did_it(client):
+    tomorrow = TODAY + timedelta(days=1)
+    client.post("/tasks", data={"title": "Pack"})
+    client.post(f"/day/{tomorrow}/plan/task/1")
+    client.post("/tasks/1/done")
+    assert "1 of 1 done" in label_of(client, TODAY)
+    assert "planned" not in label_of(client, tomorrow)
+
+
+def test_ticking_a_planned_task_on_a_past_day_counts_then(client):
+    client.post("/tasks", data={"title": "Pack"})
+    client.post("/tasks/1/today")
+    client.put("/plan/1", data={"text": "Pack", "day": str(YESTERDAY)})
+    client.post("/plan/1/done")
+    with Session(open_database(data_dir())) as database:
+        assert database.get(Task, 1).done_on == YESTERDAY
