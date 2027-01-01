@@ -24,6 +24,7 @@ from beton.preferences import load_preferences
 
 WEEKS = 53
 LATELY = 4  # weeks
+ENOUGH_DAYS = 7  # for an average
 ENOUGH_TIMES = 3  # for a weekday to be your best
 SMALLEST_GRAPH = 0.4  # of all possible values
 Values = dict[date, float]
@@ -69,6 +70,8 @@ class Year:
     @property
     def sentence(self) -> str:
         """What the picture says, in words."""
+        if not self.has_average:
+            return self.so_far
         words = self.scale.average.format(name=self.name, value=self.scale.write(self.average))
         written = {day: self.scale.short(value) for day, value in self.weekdays.items()}
         highest = max(self.weekdays.values())
@@ -77,6 +80,14 @@ class Year:
         if self.has_enough and len(best) == 1 and times.count(best[0]) >= ENOUGH_TIMES:
             words += " " + self.scale.best_day.format(day=f"{first_day() + timedelta(best[0]):%A}")
         return words
+
+    @property
+    def has_average(self) -> bool:
+        return len(self.values) >= ENOUGH_DAYS
+
+    @property
+    def so_far(self) -> str:
+        return f"{len(self.values)} day{'s' if len(self.values) > 1 else ''} so far"
 
     @property
     def lately(self) -> str:

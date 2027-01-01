@@ -19,6 +19,20 @@ def test_goals_fill_in_from_what_you_record(client):
     assert "1 of 2" in client.get("/goals").text
 
 
+def test_a_finished_task_counts_like_on_its_day(client):
+    client.post("/goals", data={"measure": "plan", "period": "week", "target": 2})
+    client.post("/tasks", data={"title": "Pay the rent", "due": TODAY})
+    client.post("/tasks/1/done")
+    assert "1 of 1 done" in client.get("/").text
+    assert "1 of 2" in client.get("/goals").text
+    client.post("/tasks", data={"title": "Call mum"})
+    client.post(f"/day/{TODAY}/plan/task/2")
+    client.post("/plan/1/done")  # in the plan and a task, but only once
+    assert "2 of 2" in client.get("/goals").text
+    use_modules(client, without="tasks")
+    assert "1 of 2" in client.get("/goals").text
+
+
 def test_own_goals_are_ticked_by_hand(client):
     goal = {"measure": "own", "period": "month", "title": "Finish portfolio"}
     client.post("/goals", data=goal)

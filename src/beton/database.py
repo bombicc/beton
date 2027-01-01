@@ -18,7 +18,8 @@ from beton.backups import back_up, put_back
 from beton.preferences import data_dir
 from beton.upgrade import upgrade_database
 
-QUOTES = str.maketrans("‘’“”„", '\'\'"""')  # noqa: RUF001
+# Written differently, but searched for like this. The same as in app.js.
+ALIKE = str.maketrans("‘’“”„łøđ", '\'\'"""lod')  # noqa: RUF001
 opening = Lock()
 
 
@@ -45,7 +46,7 @@ def plain(text: str) -> str:
 
     Phones type curly quotes, so those are the same as straight ones.
     """
-    letters = unicodedata.normalize("NFD", text.lower().translate(QUOTES))
+    letters = unicodedata.normalize("NFD", text.lower().translate(ALIKE))
     return "".join(letter for letter in letters if not unicodedata.combining(letter))
 
 

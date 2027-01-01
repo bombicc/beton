@@ -171,6 +171,8 @@ def test_the_history_can_be_corrected(client):
     day = long_ago + timedelta(days=4)
     assert client.put("/jobs/1/history/2", data={"day": day}).status_code == 204
     assert "Days until a reply: 4" in insights(client)
+    for impossible in ("", "0202-05-01", "3000-01-01"):
+        assert client.put("/jobs/1/history/2", data={"day": impossible}).status_code == 422
     assert client.put("/jobs/2/history/2", data={"day": day}).status_code == 404
 
 
@@ -184,6 +186,15 @@ def test_a_new_stage_answers_with_the_page_you_are_on(client):
     page = {"HX-Current-URL": "http://127.0.0.1/jobs/1"}
     answer = client.post("/jobs/1/stage", data={"stage": "Offer"}, headers=page)
     assert "<h1>Northwind</h1>" in answer.text
+
+
+def test_the_history_stays_when_the_stage_changes(client):
+    add(client)
+    page = {"HX-Current-URL": "http://testserver/jobs/1"}
+    answer = client.post("/jobs/1/stage", data={"stage": "Interview"}, headers=page)
+    assert "swap-oob" not in answer.text.split('id="rest"')[1].split(">")[0]
+    answer = client.put("/jobs/1", data={"role": "Analyst"})
+    assert "swap-oob" in answer.text.split('id="rest"')[1].split(">")[0]
 
 
 def test_the_history_knows_an_earlier_application_date(client):

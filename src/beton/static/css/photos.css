@@ -5,6 +5,7 @@
 .pictures img { display: block; width: 100%; height: 100%; aspect-ratio: var(--ratio); background: var(--level-0); object-fit: cover; object-position: 50% 35%; }
 .pictures a:focus-visible { outline: 4px solid var(--ink); outline-offset: -4px; }
 .pictures a:focus-visible img { filter: opacity(.6); }
+.pictures li:target { outline: 4px solid var(--colour); }
 .pictures .file { flex: 1 0 100%; max-width: none; padding: .6rem .7rem; background: var(--level-0); font-size: .875rem; overflow-wrap: anywhere; }
 .pictures .file a { text-decoration: none; }
 
