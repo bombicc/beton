@@ -113,6 +113,14 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 .button { padding: .7rem 1.3rem; background: var(--colour); color: #fff; font-weight: 600; transition: background var(--quick); }
 .button:hover { background: var(--ink); color: var(--paper); }
 
+/* Choices: one of a few, side by side */
+.choices { display: flex; flex-wrap: wrap; gap: 4px; }
+.choices label { position: relative; min-width: 3rem; padding: .5rem .9rem; background: var(--level-0); font-weight: 560; text-align: center; transition: background var(--quick), color var(--quick); }
+@media (hover: hover) { .choices label:hover { background: var(--level-1); } }
+.choices label:has(:checked) { background: var(--colour); color: #fff; }
+.choices label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.choices [type="radio"] { position: absolute; appearance: none; }
+
 /* Edit: a row makes place for its form */
 .change { display: none; flex: 1; align-items: center; gap: 1rem; }
 .save { display: flex; gap: .75rem; margin-left: auto; }

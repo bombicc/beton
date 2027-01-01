@@ -11,7 +11,9 @@
 #plan .change .add { flex: 1 0 100%; }
 #plan .change label { color: var(--soft); }
 #plan .change :is([type="date"], select) { padding-block: .6rem; color: var(--ink); }
-#plan .change p { flex: 1 0 100%; color: var(--soft); font-size: .875rem; }
+#plan .change .choices { flex: 1 0 100%; margin: .3rem 0 .6rem; }
+#plan .change .choices label { color: var(--ink); }
+#plan .change .choices label:has(:checked) { color: #fff; }
 
 .events { margin-top: .5rem; }
 .events a { display: block; margin-bottom: 4px; padding: .5rem .75rem; background: var(--level-1); text-decoration: none; overflow-wrap: anywhere; }
@@ -43,7 +45,7 @@
 
 @media (max-width: 44em), (hover: none) {
   #plan .editing { column-gap: .6rem; }
-  #plan .change label { flex: 1 0 44%; }  /* Save and Remove go below the day and how often */
+  #plan .change > label { flex: 1 0 44%; }  /* Save and Remove go below the day and how often */
   #plan .change select { flex: 1 0 48%; }
   .habits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .habit { padding: .85rem .75rem; }

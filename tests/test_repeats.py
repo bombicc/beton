@@ -25,8 +25,8 @@ class Planner:
         self.client.post(f"/day/{day}/plan", data={"text": text})
         return self.items(day)[text]
 
-    def change(self, item, text, every=None):
-        data = {"text": text} | ({"every": every} if every else {})
+    def change(self, item, text, every=None, later=True, **more):
+        data = {"text": text, "later": later} | ({"every": every} if every else {}) | more
         assert self.client.put(f"/plan/{item}", data=data).status_code == 200
 
     def days(self, text, first=MONDAY, count=14) -> list[int]:
@@ -155,9 +155,41 @@ def test_moving_one_day_leaves_the_others_alone(client, planner):
     week = client.get(f"/calendar/week/{day(16)}").text
     assert week.count("Gym") == 1
     third = planner.items(day(14))["Gym"]
-    client.put(f"/plan/{third}", data={"text": "Swim", "every": "weekly", "day": day(15)})
-    assert planner.days("Swim", count=29) == [15, 21, 28]
-    assert planner.days("Gym", count=29) == [0, 9]
+    planner.change(third, "Swim", "weekly", later=False, day=day(15))
+    assert planner.days("Swim", count=29) == [15]
+    assert planner.days("Gym", count=29) == [0, 9, 21, 28]
+
+
+@pytest.mark.parametrize(("new_day", "expected"), [(8, [0, 8, 15, 22]), (14, [0, 14, 21, 28])])
+def test_a_weekly_item_can_get_another_weekday(planner, new_day, expected):
+    planner.change(planner.add(MONDAY, "Gym"), "Gym", "weekly")
+    planner.days("Gym", count=29)
+    planner.change(planner.items(day(7))["Gym"], "Gym", "weekly", day=day(new_day))
+    assert planner.days("Gym", count=29) == expected
+
+
+def test_a_change_for_one_day_only(planner):
+    planner.change(planner.add(MONDAY, "Gym"), "Gym", "daily")
+    planner.change(planner.items(day(2))["Gym"], "Gym with Ana", "daily", later=False)
+    assert planner.days("Gym", count=5) == [0, 1, 3, 4]
+    planner.change(planner.items(day(1))["Gym"], "Swim", "daily")
+    assert planner.days("Swim", count=5) == [1, 3, 4]
+    assert planner.days("Gym with Ana", count=5) == [2]  # your own words stay
+    planner.change(planner.items(day(1))["Swim"], "Swim", "never", later=False)
+    assert planner.days("Swim", count=5) == [1]
+    assert planner.days("Gym with Ana", count=5) == [2]
+
+
+@pytest.mark.parametrize(
+    ("every", "expected"), [("daily", [0, 3, 4, 5, 6, 7, 8, 9]), ("weekly", [0, 7])]
+)
+def test_what_repeats_from_a_past_day_on_starts_today(planner, every, expected):
+    first = TODAY - timedelta(days=3)
+    item = planner.add(first, "Gym")
+    planner.change(item, "Gym", every)
+    assert planner.days("Gym", first=first, count=10) == expected
+    planner.change(item, "Swim", every)
+    assert planner.days("Swim", first=first, count=10) == expected
 
 
 def test_the_calendar_follows_a_change_of_rhythm(client, planner):

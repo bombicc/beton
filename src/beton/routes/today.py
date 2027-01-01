@@ -109,7 +109,7 @@ def add_to_plan(
     is_over = day < date.today()
     words, other_day = (text, None) if is_over else read_day(text, day)
     if item := read_plan(words, other_day or day):
-        item.done = is_over
+        item.done = item.day < date.today()
         database.add(item)
         database.commit()
     open_day = open_day or day
@@ -164,11 +164,16 @@ def edit_plan(
     text: Annotated[str, Form()],
     every: Annotated[Literal["never", "daily", "weekdays", "weekly"] | None, Form()] = None,
     day: Annotated[date | None, Form()] = None,
+    later: Annotated[bool, Form()] = False,
 ):
-    """Correct an item, how often it repeats, and move it if another day was picked."""
+    """Correct an item, how often it repeats, and move it if another day was picked.
+
+    When it repeats, the days after it change too if you chose that.
+    """
     item = find(database, PlanItem, item_id)
     old_day = item.day
-    changed = {old_day, day or old_day}
+    new_day = day or old_day
+    changed = {old_day, new_day}
     task = task_of(database, item)
     if task:
         every = None  # a task is done once
@@ -176,13 +181,11 @@ def edit_plan(
         if task and corrected.title != item.title:
             task.title = corrected.title
             database.add(task)
-        if change_item(database, item, corrected, every):
+        if change_item(database, item, corrected, every, new_day, later):
             around = {*days_in_month(old_day.year, old_day.month), *days_in_week(old_day)}
+            around |= {*days_in_month(new_day.year, new_day.month), *days_in_week(new_day)}
             fill_days(database, min(around), max(around))
             changed |= around
-        item.day = day or old_day  # only this one moves, the days after it stay
-        database.add(item)
-        database.commit()
     answer = show_plan(request, database, old_day, changed)
     if day not in (None, old_day):
         answer.headers["HX-Trigger"] = json.dumps({"tell": f"Moved to {write_day(day)}"})

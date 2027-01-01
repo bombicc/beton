@@ -35,6 +35,15 @@ TOMORROW = TODAY + timedelta(days=1)
         ("at 6pm Drinks", time(18), None, "Drinks"),
         ("at home", None, None, "at home"),
         ("9 to do", None, None, "9 to do"),
+        ("Gym at 7", time(19), None, "Gym"),
+        ("Gym at 07", time(7), None, "Gym"),
+        ("Dentist at 9", time(9), None, "Dentist"),
+        ("Dinner at 20", time(20), None, "Dinner"),
+        ("Run in the morning at 7", time(7), None, "Run in the morning"),
+        ("Breakfast at 7", time(7), None, "Breakfast"),
+        ("Drinks in the evening at 9", time(21), None, "Drinks in the evening"),
+        ("9:00 Look at 7", time(9), None, "Look at 7"),
+        ("Look at 75", None, None, "Look at 75"),
     ],
 )
 def test_reading_times(text, start, end, title):
@@ -51,6 +60,7 @@ IN_THREE_DAYS = TODAY + timedelta(days=3)
     [
         ("Dentist tomorrow 11:00", "Dentist 11:00", TOMORROW),
         ("Dentist tomorrow at 11", "Dentist at 11", TOMORROW),
+        ("Run tomorrow morning at 7", "Run in the morning at 7", TOMORROW),
         ("11:00 Dentist tomorrow", "11:00 Dentist", TOMORROW),
         ("Tomorrow, 11:00 Dentist", "11:00 Dentist", TOMORROW),
         ("Gym TODAY 6-7pm", "Gym 6pm-7pm", TODAY),
@@ -79,6 +89,60 @@ IN_THREE_DAYS = TODAY + timedelta(days=3)
 )
 def test_reading_days(text, words, day):
     assert read_day(text, TODAY) == (words, day)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Party {}", "Party on {}", "{} Party", "{}: Party", "Party on Friday, {}", "Party on the {}"],
+)
+@pytest.mark.parametrize("written", ["{0.day} {0:%B}", "{0.day}th of {0:%b}", "{0.day} {0:%b %Y}"])
+@pytest.mark.parametrize("days", [3, 40, 330, -5])
+def test_reading_dates(text, written, days):
+    day = TODAY + timedelta(days=days)
+    assert read_day(text.format(written.format(day)), TODAY) == ("Party", day)
+
+
+@pytest.mark.parametrize(
+    ("text", "words"),
+    [
+        ("Party January 9", "Party"),
+        ("Party jan 9 at 7", "Party at 7"),
+        ("Party 9 January 20:00", "Party 20:00"),
+        ("20:00 Party 9 Jan", "20:00 Party"),
+        ("January 9, party", "party"),
+    ],
+)
+def test_ways_to_write_a_date(text, words):
+    found, day = read_day(text, TODAY)
+    assert (found, day.month, day.day) == (words, 1, 9)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Slides for 9 January",
+        "Trip 9 January to 12 January",
+        "9 January to 12 January trip",
+        "Trip 9 - 12 January",
+        "Party 30 February",
+        "Party 42 January",
+        "March 5 km",
+        "9 January",
+        "Read the 9 January issue",
+        "Meet Jan",
+        "Marching 9 marches",
+    ],
+)
+def test_words_that_are_no_date(text):
+    assert read_day(text, TODAY) == (text, None)
+
+
+def test_a_date_with_a_year(client):
+    assert read_day("Party 29 February 2028", TODAY) == ("Party", date(2028, 2, 29))
+    later = TODAY.replace(year=TODAY.year + 1, day=1)
+    text = f"Party {later:%d %B %Y}"
+    answer = client.post(f"/day/{TODAY}/plan", data={"text": text})
+    assert f"{later:%B %Y}" in answer.headers["HX-Trigger"]
 
 
 @pytest.mark.parametrize("text", ["Send it by {}", "Send it due {}", "Send it, due by {}."])
