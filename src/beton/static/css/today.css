@@ -148,7 +148,7 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   body { display: block; height: auto; overflow: auto; }
   #calendar { padding: 1rem var(--gap) 1px; }
   #calendar header { position: static; gap: 0 1rem; padding: 0 0 .5rem; }
-  #calendar h2 { flex-basis: 100%; font-size: 2.25rem; }
+  #calendar h2 { flex-basis: 100%; font-size: min(2.25rem, 200cqi / var(--letters)); }
   .tools { margin: 0; }
   .look-back { margin: .6rem 0 .4rem; }
   #calendar .tools [aria-pressed="true"], #calendar :is(.wall, .week) ~ .legend { display: none; }

@@ -103,4 +103,5 @@ def test_the_website_is_complete(tmp_path, monkeypatch):
             assert (site / file.name).exists(), file.name
     assert (site / "preview.png").exists()
     packed = ZipFile(site / "beton.zip").namelist()
+    assert "data/previews/coffee0-800.webp" in packed  # a phone is slow at making them
     assert {"server.py", "journal.py", "beton/app.py", "fastapi/__init__.py"} <= set(packed)
