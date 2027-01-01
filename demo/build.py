@@ -1,5 +1,6 @@
 """Builds the website with the demo into the folder site, ready for GitHub Pages."""
 
+import json
 import re
 import shutil
 from importlib import metadata
@@ -28,6 +29,7 @@ PAGE = [
 # Not in Pyodide, or only in an old version
 PACKAGES = ["fastapi", "starlette", "opentelemetry-api", "sqlmodel", "python-multipart"]
 # Addresses in Beton's own scripts and styles, like "/tasks", url(/static/...) or assign("/")
+LOOK = {".css", ".js", ".svg"}  # what the demo keeps for when there is no connection
 ADDRESS = re.compile(r"""(?<=["`(])/(?=[a-z][\w-]*[/"`])|(?<=assign\(")/""")
 
 
@@ -36,6 +38,13 @@ def main() -> None:
     shutil.copytree(BETON / "static", SITE / "app" / "static")
     for file in [*SITE.rglob("*.css"), *SITE.glob("app/static/*.js")]:
         file.write_text(ADDRESS.sub(APP, file.read_text("utf-8")), "utf-8")
+    static = SITE / "app" / "static"
+    look = [file for file in static.rglob("*") if file.suffix in LOOK]
+    look = [file.relative_to(static).as_posix() for file in look]
+    (static / "look.json").write_text(json.dumps(look))
+    with (static / "css" / "base.css").open("a") as style:
+        # The demo is often shown smaller, and then Firefox leaves out thinner lines
+        style.write("\n.tick i { border-width: 2px; }\n")
     for name in PAGE:
         shutil.copy(HERE / name, SITE / name)
     shutil.copy(HERE.parent / "docs" / "preview.png", SITE)  # for shared links

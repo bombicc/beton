@@ -9,9 +9,23 @@ onmessage = (event) => event.waitUntil(clients.claim());  // a page that was loa
 
 onfetch = (event) => {
   const { origin, pathname, search } = new URL(event.request.url);
-  if (origin !== location.origin || !pathname.startsWith(APP) || pathname.startsWith(`${APP}static/`)) return;
+  const isClock = pathname.endsWith("/clock.js");
+  if (origin !== location.origin || !(pathname.startsWith(APP) || isClock)) return;
+  if (pathname.startsWith(`${APP}static/`) || isClock) return event.respondWith(look(event.request));
   event.respondWith(ask(event.request, `/${pathname.slice(APP.length)}`, search.slice(1)));
 };
+
+// Styles and scripts come from the internet, or are the ones from before if there is no connection.
+async function look(request) {
+  const kept = await caches.open("look");
+  try {
+    const answer = await fetch(request);
+    if (answer.status === 200) kept.put(request, answer.clone());
+    return answer;
+  } catch {
+    return await kept.match(request) ?? Response.error();
+  }
+}
 
 async function ask(request, path, query) {
   const pages = (await clients.matchAll({ includeUncontrolled: true })).filter(({ url }) => !new URL(url).pathname.startsWith(APP));

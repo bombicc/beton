@@ -6,11 +6,13 @@ const PROJECT = "https://github.com/bombicc/beton";
 let ready = false;
 let wanted = false;
 let failed = false;
+let lost = false;  // the connection, while loading
 
 // ---- The way into the demo and back ----
 
 const go = find("#go");
 go.onclick = () => {
+  if (lost) return location.reload();
   if (failed) return location.assign(`${PROJECT}#readme`);
   if (ready) return enter();
   wanted = true;
@@ -188,6 +190,13 @@ function fail(error) {
   if (ready) return;
   failed = true;
   go.classList.add("failed");
+  lost = !navigator.onLine || /fetch|network|load/i.test(error);
+  if (lost) {
+    find("#status").textContent = "The connection was lost.";
+    go.textContent = "Try again.";
+    addEventListener("online", () => location.reload());
+    return;
+  }
   find("#status").textContent = "The demo can’t run in this browser.";
   go.textContent = "See the pictures instead.";
 }
@@ -230,10 +239,17 @@ async function load() {
     find("#status").textContent = "The demo is ready.";
     if (go.textContent !== "Now do a real one.") go.textContent = "Stop reading. Try it.";  // the first is for a full year
     if (wanted) enter();
+    keepLook();
   };
   frameSpace.append(frame);
 }
 load().catch(fail);
+
+// Once it is loaded, the demo works without a connection. The service worker keeps what gets fetched here.
+async function keepLook() {
+  const files = await (await fetch("app/static/look.json")).json();
+  for (const file of files) fetch(`app/static/${file}`).catch(() => {});
+}
 
 // Browsers don't ask the service worker for downloads, so the page fetches the file itself.
 async function save(event) {
