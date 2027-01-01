@@ -68,12 +68,14 @@ def change_item(
 ) -> bool:
     """Correct an item, its day and how often it repeats. Earlier days always stay.
 
-    Other days get the new text, and a weekly item its new weekday, only if "later" is true.
+    Other days get the new text, and a weekly item its new weekday, only if "later" is true
+    or the rhythm is another one.
     Says whether other days may have changed.
     """
     repeat = repeats_on(database, item.day).get(item.id)
     before = repeat.every if repeat else NEVER
     every = every or before
+    later = later or every != before
     is_same = text_of(item) == text_of(new) and item.day == day
     if every == before and (is_same or not repeat or not later):
         copy_text(new, item)

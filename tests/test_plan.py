@@ -28,6 +28,7 @@ TOMORROW = TODAY + timedelta(days=1)
         ("11:30-1pm Lunch", time(11, 30), time(13), "Lunch"),
         ("Gym at 7pm", time(19), None, "Gym"),
         ("Gym 18:00-19:30", time(18), time(19, 30), "Gym"),
+        ("Gym from 18:00 to 19:00", time(18), time(19), "Gym"),
         ("9:00 Book the 18:00", time(9), None, "Book the 18:00"),
         ("Pay 12.50 at the bank", None, None, "Pay 12.50 at the bank"),
         ("6-7pm Yoga", time(18), time(19), "Yoga"),

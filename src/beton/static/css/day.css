@@ -11,6 +11,7 @@
 #plan .change label { color: var(--soft); }
 #plan .change :is([type="date"], select) { padding-block: .6rem; color: var(--ink); }
 #plan .change .choices { flex: 1 0 100%; margin: .3rem 0 .6rem; }
+#plan .change:not(:has(option[selected]:checked)) .choices { display: none; }  /* another rhythm is always for the days after it too */
 #plan .change .choices label { color: var(--ink); }
 #plan .change .choices label:has(:checked) { color: #fff; }
 

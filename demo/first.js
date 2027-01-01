@@ -157,8 +157,9 @@ async function bringColour() {
 // A whole day needs some height. In a low window, the demo gets a little smaller instead of being cut off.
 const DAY_HEIGHT = 890;
 const frameSpace = find("#window");
+const isOnItsSide = matchMedia("(hover: none) and (max-height: 30rem)");
 new ResizeObserver(() => {
-  const isPhone = frameSpace.clientWidth < 720;
+  const isPhone = frameSpace.clientWidth < 720 || isOnItsSide.matches;
   const scale = isPhone ? 1 : Math.min(1, Math.max(.7, frameSpace.clientHeight / DAY_HEIGHT));
   frameSpace.style.setProperty("--scale", scale);
 }).observe(frameSpace);

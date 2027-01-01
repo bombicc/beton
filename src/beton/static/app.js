@@ -242,10 +242,21 @@ document.addEventListener("htmx:afterSwap", ({ detail }) => {
 
 // Words that are still in the plan's field come along to the day you open.
 
-let words;
+let words = sessionStorage.getItem("words");
+sessionStorage.removeItem("words");
+if (words && find("#add")) find("#add").value = words;
 
-document.addEventListener("htmx:beforeSwap", ({ detail }) => { words = detail.target.id === "day" && find("#add").value; });
+document.addEventListener("htmx:beforeSwap", ({ detail }) => {
+  words = detail.target.id === "day" && find("#add").value;
+  // An answer that isn't shown must not take the field with it.
+  if (detail.swapOverride === "none") detail.serverResponse = detail.serverResponse.replaceAll("hx-preserve", "");
+});
 document.addEventListener("htmx:afterSwap", ({ detail }) => { if (words && detail.target.id === "day") find("#add").value = words; });
+
+function openPage(address) {
+  sessionStorage.setItem("words", find("#add").value);
+  location.assign(address);
+}
 
 // Edit buttons: show a row's form. Cancel and Escape put the row back.
 
@@ -726,7 +737,7 @@ function moveBy(days) {
   const square = () => document.getElementById(`square-${target}`);
   const show = () => square()?.scrollIntoView({ block: "nearest" }); // a full week can be longer than the screen
   const isInYear = find(".year") && find("#calendar h2").textContent === target.slice(0, 4);
-  if (!square() && !find(".week") && !isInYear) return location.assign(`/day/${target}`);
+  if (!square() && !find(".week") && !isInYear) return openPage(`/day/${target}`);
   find("[data-open]").dataset.open = target; // so a second quick key press counts from here
   if (isInYear) return loadDay(target);
   if (square()) {
@@ -811,7 +822,7 @@ if (calendar) {
     const isNew = thisDay() !== calendar.dataset.today;
     const isInUse = Date.now() - lastUsed < 10 * 60_000;
     if (!isNew || isInUse || unsaved.size) return false;
-    location.assign(openDay() === calendar.dataset.today ? "/" : `/day/${openDay()}`);  // another day stays open
+    openPage(openDay() === calendar.dataset.today ? "/" : `/day/${openDay()}`);  // another day stays open
     return true;
   }
 

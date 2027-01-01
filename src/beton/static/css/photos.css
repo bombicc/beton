@@ -13,7 +13,7 @@
 #photos { display: flex; flex-wrap: wrap; align-content: start; }
 #photos :is(section, .pictures) { --row: 14rem; --highest: 26rem; display: contents; }
 #photos header { flex: 1.35 1 18rem; display: flex; flex-direction: column; justify-content: end; min-height: 13rem; padding: 1rem 1.25rem; background: var(--colour); color: #fff; }
-#photos h2 { font-size: 3.75rem; font-weight: 680; line-height: .95; letter-spacing: -.055em; }
+#photos h2 { font-size: min(3.75rem, 17vw); font-weight: 680; line-height: .95; letter-spacing: -.055em; }
 #photos header p { margin-top: .5rem; font-weight: 560; }
 #photos .date { position: absolute; left: 0; bottom: 0; padding: .3rem .6rem; background: var(--paper); font-size: .875rem; font-weight: 560; text-decoration: none; transition: color var(--quick); }
 #photos .date:hover { color: var(--colour-text); }
