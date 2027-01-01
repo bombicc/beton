@@ -14,7 +14,7 @@
   --level-5: color-mix(in oklab, var(--colour) 62%, light-dark(#000, #fff));
 }
 [data-colour="cobalt"], [data-pick="cobalt"] { --colour: #2438f0; }
-[data-colour="rust"], [data-pick="rust"] { --colour: #b93613; }
+[data-colour="rust"], [data-pick="rust"] { --colour: #a83110; }
 [data-colour="moss"], [data-pick="moss"] { --colour: #3a6630; }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
