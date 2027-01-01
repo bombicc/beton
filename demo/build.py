@@ -4,7 +4,10 @@ import re
 import shutil
 from importlib import metadata
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
+
+from beton.files import SMALL, convert
 
 HERE = Path(__file__).parent
 BETON = HERE.parent / "src" / "beton"
@@ -50,6 +53,12 @@ def main() -> None:
                     archive.write(file, Path(folder.name, inside))
         for name in ("journal.py", "server.py"):
             archive.write(HERE / name, name)
+        # Made here, because on a phone Python would need seconds for them
+        with TemporaryDirectory() as folder:
+            for photo in (HERE / "photos").glob("*.jpg"):
+                small = Path(folder, f"coffee{photo.stem}-{SMALL}.webp")
+                convert(photo, small, shortest=SMALL)
+                archive.write(small, f"data/previews/{small.name}")
 
 
 if __name__ == "__main__":

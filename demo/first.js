@@ -80,7 +80,7 @@ function carryMonth() {
 // The first two are on the page for Today. Nothing interrupts a story.
 const HINTS = [
   { text: "Try it: tick off “Gym”.", doing: /^POST \/plan\/\d+\/done/, on: /app\/(day\/.*)?$/ },
-  { text: "See? One thing done. Now click another day.", doing: /^GET \/day\//, on: /app\/(day\/.*)?$/ },
+  { text: "See? One thing done. Now pick another day.", doing: /^GET \/day\//, on: /app\/(day\/.*)?$/ },
   { text: "Now look back at the whole year.", doing: /^GET \/look-back\/\d+$/, on: /app\/(?!look-back)/ },
 ];
 const LAST = { text: "That’s it. Now start your own.", on: /app\/(?!look-back)/ };
