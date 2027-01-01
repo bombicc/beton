@@ -6,13 +6,13 @@ const PROJECT = "https://github.com/bombicc/beton";
 let ready = false;
 let wanted = false;
 let failed = false;
-let lost = false;  // the connection, while loading
+let canTryAgain = false;
 
 // ---- The way into the demo and back ----
 
 const go = find("#go");
 go.onclick = () => {
-  if (lost) return location.reload();
+  if (canTryAgain) return location.reload();
   if (failed) return location.assign(`${PROJECT}#readme`);
   if (ready) return enter();
   wanted = true;
@@ -172,29 +172,45 @@ const waiting = new Map();
 let asks = 0;
 const worker = new Worker(`worker.js?theme=${theme}`, { type: "module" });
 let start;
+let isStarted = false;
 const started = new Promise((done) => { start = done; });
+const PATIENCE = 60_000;  // a slow phone needs a while to start Python
+let stuck = setTimeout(giveUp, PATIENCE);
 worker.onmessage = ({ data }) => {
   if (data.ready) {
+    clearTimeout(stuck);
+    isStarted = true;
     start();
   } else if (data.answer) {
     waiting.get(data.id).postMessage(data.answer);
     waiting.delete(data.id);
   } else if (data.error) {
-    fail(data.error);
+    fail(data.error, !sessionStorage.failed);
   } else if (data.loaded && !ready && !failed) {
+    clearTimeout(stuck);
+    stuck = setTimeout(giveUp, PATIENCE);
     find("#status").textContent = `Loading the demo: ${Math.round(data.loaded * 100)}%`;
   }
 };
-worker.onerror = fail;
+worker.onerror = ({ message }) => fail(message ?? "The worker did not load.");
 
-function fail(error) {
+// Some connections neither break nor bring anything.
+function giveUp() {
+  fail("The network is too slow.");
+}
+
+// A file that broke off has a different error in every browser. So if it isn't clear what went wrong,
+// it is worth another try, but only one.
+function fail(error, isUnclear = false) {
   console.error(error);
-  if (ready) return;
+  if (ready || failed) return;
   failed = true;
   go.classList.add("failed");
-  lost = !navigator.onLine || /fetch|network|load/i.test(error);
-  if (lost) {
-    find("#status").textContent = "The connection was lost.";
+  const isLost = !navigator.onLine || /fetch|network|load|importing a module/i.test(error);  // the last one is from Safari
+  canTryAgain = isLost || isUnclear;
+  if (canTryAgain) {
+    if (!isLost) sessionStorage.failed = true;
+    find("#status").textContent = isLost ? "The connection was lost." : "The demo didn’t load.";
     go.textContent = "Try again.";
     addEventListener("online", () => location.reload());
     return;
@@ -214,6 +230,7 @@ function loadAgain() {
 async function load() {
   const { serviceWorker } = navigator;
   serviceWorker.onmessage = ({ data, ports }) => {
+    if (!isStarted) return ports[0].postMessage(null);
     guide(`${data.method} ${data.path}`);
     waiting.set(++asks, ports[0]);
     worker.postMessage({ id: asks, ...data });
@@ -236,6 +253,7 @@ async function load() {
     frame.contentDocument.addEventListener("click", save);
     if (ready || failed) return;
     sessionStorage.removeItem("again");
+    sessionStorage.removeItem("failed");
     ready = true;
     if (frame.contentDocument.documentElement.dataset.colour !== document.documentElement.dataset.colour) bringColour();
     find("#status").textContent = "The demo is ready.";

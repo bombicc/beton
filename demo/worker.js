@@ -12,7 +12,7 @@ const theme = new URL(location).searchParams.get("theme");
 let loaded = 0;
 const get = fetch;
 self.fetch = async (...request) => {
-  const answer = await get(...request).catch(isLost);
+  const answer = await get(...request).catch(() => get(...request)).catch(isLost);
   if (!answer.ok || !answer.body) return answer;
   const count = new TransformStream({
     transform(part, out) {
