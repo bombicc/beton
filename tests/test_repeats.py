@@ -192,6 +192,17 @@ def test_what_repeats_from_a_past_day_on_starts_today(planner, every, expected):
     assert planner.days("Swim", first=first, count=10) == expected
 
 
+def test_an_item_follows_only_its_new_repeat(planner):
+    planner.change(planner.add(MONDAY, "Gym"), "Gym", "daily")
+    third = planner.items(day(2))["Gym"]
+    planner.client.post(f"/plan/{third}/done")
+    planner.change(planner.items(MONDAY)["Gym"], "Gym", "weekly")  # the ticked one stays
+    planner.client.post(f"/plan/{third}/done")
+    planner.change(third, "Gym", "daily")
+    planner.change(planner.items(MONDAY)["Gym"], "Gym", "never")
+    assert planner.days("Gym", count=5) == [0, 2, 3, 4]
+
+
 def test_the_calendar_follows_a_change_of_rhythm(client, planner):
     page = client.put(
         f"/plan/{planner.add(MONDAY, 'Gym')}", data={"text": "Gym", "every": "daily"}

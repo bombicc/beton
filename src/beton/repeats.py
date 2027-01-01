@@ -134,6 +134,7 @@ def copy_text(source: PlanItem, target: PlanItem | Repeat) -> None:
 
 def start_repeat(database: Session, item: PlanItem, every: str) -> None:
     """From a past day it starts today, so the days between stay as they were."""
+    skip_day(database, item)  # a repeat it came from must not change or remove it anymore
     repeat = Repeat(every=every, since=first_day(every, item.day, date.today()))
     copy_text(item, repeat)
     database.add(repeat)

@@ -41,6 +41,10 @@ TOMORROW = TODAY + timedelta(days=1)
         ("Dinner at 20", time(20), None, "Dinner"),
         ("Run in the morning at 7", time(7), None, "Run in the morning"),
         ("Breakfast at 7", time(7), None, "Breakfast"),
+        ("Wake up at 6", time(6), None, "Wake up"),
+        ("Dinner at 8", time(20), None, "Dinner"),
+        ("Bed at 11", time(23), None, "Bed"),
+        ("Sleep at 12", None, None, "Sleep at 12"),
         ("Drinks in the evening at 9", time(21), None, "Drinks in the evening"),
         ("9:00 Look at 7", time(9), None, "Look at 7"),
         ("Look at 75", None, None, "Look at 75"),
@@ -96,7 +100,7 @@ def test_reading_days(text, words, day):
     ["Party {}", "Party on {}", "{} Party", "{}: Party", "Party on Friday, {}", "Party on the {}"],
 )
 @pytest.mark.parametrize("written", ["{0.day} {0:%B}", "{0.day}th of {0:%b}", "{0.day} {0:%b %Y}"])
-@pytest.mark.parametrize("days", [3, 40, 330, -5])
+@pytest.mark.parametrize("days", [0, 3, 40, 330])
 def test_reading_dates(text, written, days):
     day = TODAY + timedelta(days=days)
     assert read_day(text.format(written.format(day)), TODAY) == ("Party", day)
@@ -110,6 +114,10 @@ def test_reading_dates(text, written, days):
         ("Party 9 January 20:00", "Party 20:00"),
         ("20:00 Party 9 Jan", "20:00 Party"),
         ("January 9, party", "party"),
+        ("Party Sat 9 Jan", "Party"),
+        ("Party 9. January", "Party"),
+        ("Party Jan. 9", "Party"),
+        ("Party at 8, 9 January", "Party at 8"),
     ],
 )
 def test_ways_to_write_a_date(text, words):
@@ -130,11 +138,25 @@ def test_ways_to_write_a_date(text, words):
         "9 January",
         "Read the 9 January issue",
         "Meet Jan",
+        "Gym 9, 12 January",
+        "10 may be enough",
+        "The 9 January issue",
         "Marching 9 marches",
     ],
 )
 def test_words_that_are_no_date(text):
     assert read_day(text, TODAY) == (text, None)
+
+
+def test_a_month_can_be_a_name_or_a_word():
+    assert read_day("Call April tomorrow", TODAY) == ("Call April", TOMORROW)
+    assert read_day("Protest march tomorrow", TODAY) == ("Protest march", TOMORROW)
+
+
+def test_a_date_that_is_over_is_the_one_next_year():
+    yesterday = TODAY - timedelta(days=1)
+    _, day = read_day(f"Party {yesterday:%d %B}", TODAY)
+    assert day > TODAY and (day.month, day.day) == (yesterday.month, yesterday.day)
 
 
 def test_a_date_with_a_year(client):
