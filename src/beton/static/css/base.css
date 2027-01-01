@@ -124,12 +124,13 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 
 /* Edit has its own place and is always there, so nothing flickers under the mouse.
    A row makes place for its form, and only then shows Remove. */
-.change { display: none; flex: 1; align-items: center; gap: 1rem; }
+.change { display: none; flex: 1; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+.change .add:not(.number) { flex: 1 1 11rem; }  /* with large text, the rest goes below it */
 .save { display: flex; gap: .75rem; margin-left: auto; }
 .editing > * { display: none; }
 .editing > .change { display: flex; }
 .actions button:not(.edit), .editing .edit { display: none; }
-.editing > .actions { display: flex; order: 1; }
+.editing > .actions { display: flex; }
 .editing .actions button:not(.edit) { display: block; }
 .gone, section:has(> .gone) { opacity: 0; transition: opacity var(--quick); }  /* just before a removed row leaves the list */
 
@@ -212,7 +213,7 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
   #menu:not(.open) :is(.switches, a:nth-of-type(n + 6):not([aria-current])),
   #menu:not(.open):has(a[aria-current]:nth-of-type(n + 6)) a:nth-of-type(5) { display: none; }
 
-  #menu.open { position: fixed; inset: 0; flex-direction: column; align-items: stretch; gap: 0; overflow-y: auto; }
+  #menu.open { position: fixed; inset: 0; padding-inline: max(var(--gap), env(safe-area-inset-left), env(safe-area-inset-right)); flex-direction: column; align-items: stretch; gap: 0; overflow-y: auto; }
   #menu.open a { padding: .13em 0; font-size: clamp(1.25rem, (100dvh - 9rem) / 16.5, 2.25rem); line-height: 1.15; letter-spacing: -.05em; }  /* all twelve fit without scrolling */
   .open .switches { order: 1; margin: 1.5rem 0 0; }
   .open .switches button { padding: .75rem 0; }

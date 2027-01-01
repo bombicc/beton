@@ -192,6 +192,13 @@ def test_what_repeats_from_a_past_day_on_starts_today(planner, every, expected):
     assert planner.days("Swim", first=first, count=10) == expected
 
 
+def test_another_rhythm_is_always_for_the_days_after_too(planner):
+    planner.change(planner.add(MONDAY, "Gym"), "Gym", "daily")
+    planner.change(planner.items(day(1))["Gym"], "Swim", "weekly", later=False)
+    assert planner.days("Gym") == [0]
+    assert planner.days("Swim") == [1, 8]
+
+
 def test_an_item_follows_only_its_new_repeat(planner):
     planner.change(planner.add(MONDAY, "Gym"), "Gym", "daily")
     third = planner.items(day(2))["Gym"]

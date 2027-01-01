@@ -87,7 +87,9 @@ class Year:
 
     @property
     def so_far(self) -> str:
-        return f"{len(self.values)} day{'s' if len(self.values) > 1 else ''} so far"
+        # A habit also knows the days without a tick, and those don't count here
+        number = sum(1 for value in self.values.values() if value or not self.scale.write_week)
+        return f"{number} day{'s' if number > 1 else ''} so far"
 
     @property
     def lately(self) -> str:
@@ -107,7 +109,7 @@ class Year:
 
     @property
     def has_enough(self) -> bool:
-        return sum(1 for week in self.weeks if week) > LATELY
+        return self.has_average and sum(1 for week in self.weeks if week) > LATELY
 
     @cached_property
     def weekdays(self) -> dict[int, float]:

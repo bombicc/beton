@@ -10,8 +10,8 @@ from beton.tables import PlanItem
 
 CLOCK = r"((?:[01]?\d|2[0-3])[:.][0-5]\d(?:\s*[ap]m)?|(?:1[0-2]|0?[1-9])\s*[ap]m)"
 TIMES = rf"{CLOCK}(?:\s*(?:[-–]|to)\s*{CLOCK})?"  # noqa: RUF001
-TIME_FIRST = re.compile(rf"^(?:(?:at\s+)?{TIMES},?\s+)?(.+)$", re.IGNORECASE)
-TIME_LAST = re.compile(rf"^(.+?),?\s+(?:at\s+)?({TIMES})$", re.IGNORECASE)
+TIME_FIRST = re.compile(rf"^(?:(?:(?:at|from)\s+)?{TIMES},?\s+)?(.+)$", re.IGNORECASE)
+TIME_LAST = re.compile(rf"^(.+?),?\s+(?:(?:at|from)\s+)?({TIMES})$", re.IGNORECASE)
 HOUR_LAST = re.compile(r"^(.+?),?\s+at\s+([01]?\d|2[0-3])[.!]*$", re.IGNORECASE)
 SHARED_HALF = re.compile(
     r"\b(\d{1,2})([:.]\d\d)?(?=\s*(?:[-–]|to)\s*(\d{1,2})([:.]\d\d)?\s*([ap]m)\b)",  # noqa: RUF001
@@ -28,11 +28,12 @@ DATE += r"(?:,?\s+20\d\d\b(?![:.]\d))?"
 DAY = r"(?P<which>on\s+|this\s+|next\s+)?"
 DAY += rf"(?P<day>today|tomorrow|(?P<date>{DATE})|{'|'.join(WEEKDAYS)})"
 DAY_FIRST = re.compile(
-    rf"^(?P<before>(?:at\s+)?{TIMES},?\s+)?{DAY}(?P<comma>[,:])?\s+(?P<after>.+)$", re.IGNORECASE
+    rf"^(?P<before>(?:(?:at|from)\s+)?{TIMES},?\s+)?{DAY}(?P<comma>[,:])?\s+(?P<after>.+)$",
+    re.IGNORECASE,
 )
 DAY_LAST = re.compile(
     rf"^(?P<before>.+?),?\s+{DAY}(?:\s+(?P<part>morning|afternoon|evening|night))?"
-    rf"(?P<after>,?\s+(?:(?:at\s+)?{TIMES}|at\s+\d\d?))?[.!]*$",
+    rf"(?P<after>,?\s+(?:(?:(?:at|from)\s+)?{TIMES}|at\s+\d\d?))?[.!]*$",
     re.IGNORECASE,
 )
 ONLY_A_TIME = re.compile(rf"(?:at\s+)?(?:{TIMES}|\d\d?)", re.IGNORECASE)

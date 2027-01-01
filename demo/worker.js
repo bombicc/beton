@@ -12,7 +12,7 @@ const theme = new URL(location).searchParams.get("theme");
 let loaded = 0;
 const get = fetch;
 self.fetch = async (...request) => {
-  const answer = await get(...request);
+  const answer = await get(...request).catch(isLost);
   if (!answer.ok || !answer.body) return answer;
   const count = new TransformStream({
     transform(part, out) {
@@ -21,8 +21,19 @@ self.fetch = async (...request) => {
       out.enqueue(part);
     },
   });
-  return new Response(answer.body.pipeThrough(count), answer);
+  answer.body.pipeTo(count.writable).catch(isLost).catch(() => {});
+  return new Response(count.readable, answer);
 };
+
+// In Firefox, a file that breaks off looks complete until it is used.
+const instantiate = WebAssembly.instantiateStreaming;
+WebAssembly.instantiateStreaming = (...all) => instantiate(...all).catch(isLost);
+
+// Pyodide waits forever for a file that breaks off, so the page hears it from here.
+function isLost(error) {
+  fail(`The network is gone: ${error}`);
+  throw error;
+}
 
 async function start() {
   const files = fetch("beton.zip").then((answer) => answer.arrayBuffer());

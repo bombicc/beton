@@ -92,8 +92,9 @@ def change_preferences(**changes) -> Preferences:
 def are_settings_broken() -> bool:
     try:
         if not is_first_start():
-            json.loads(settings_file().read_bytes())
-    except ValueError:
+            values = dict(json.loads(settings_file().read_bytes()))
+            Preferences.model_validate(upgrade_settings(values))
+    except (TypeError, ValueError):
         return True
     return False
 

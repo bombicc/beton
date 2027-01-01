@@ -73,6 +73,14 @@ def test_a_few_days_are_not_an_average(client):
     assert "<b>1</b> day with a plan so far" in page
     assert "<h3>1 day so far</h3>" in page
     assert "100%" not in page.split('class="averages"')[1].split("</div>")[0]
+    tick(client, "Read", 5)  # five days without it came after
+    assert "<h3>1 day so far</h3>" in shown(client, "habit Read")
+
+
+def test_a_few_days_in_many_weeks_are_not_an_average(client):
+    for week in range(5):
+        plan(client, 7 * week, done=1)
+    assert "Average" not in shown(client)
 
 
 def test_your_plan_has_the_colours_of_the_calendar(client):

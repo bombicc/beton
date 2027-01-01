@@ -4,6 +4,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 
 /* Calendar */
 #calendar { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-left: var(--gap); overflow: hidden auto; scroll-padding: 7rem 0 1rem; }
+#calendar, .week { touch-action: pan-y pinch-zoom; }  /* a swipe to the side is ours */
 #calendar header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: end; gap: 0 1.5rem; padding: var(--gap) var(--gap) 1rem 0; background: var(--paper); }
 #calendar h2 { flex: 1 0 auto; }
 
@@ -87,7 +88,7 @@ main { min-height: 0; }
 .felt h2 { display: flex; justify-content: space-between; }
 .felt h2 a { text-decoration: none; }
 .journal { flex: 1; display: flex; flex-direction: column; }
-.journal h2 { display: flex; gap: .75rem; margin-bottom: .35rem; }
+.journal h2 { display: flex; gap: .5rem; margin-bottom: .35rem; }
 :is(.journal, .felt) .quiet { font-weight: 560; }
 
 @supports (field-sizing: content) {  /* where the text field grows by itself, a photo comes right after the last line */
@@ -148,7 +149,7 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
 /* Phones: a small calendar with the open day right below it */
 @media (max-width: 44em) {
   body { display: block; height: auto; overflow: auto; }
-  #calendar { padding: 1rem var(--gap) 1px; touch-action: pan-y pinch-zoom; }  /* a swipe to the side is ours */
+  #calendar { padding: 1rem var(--gap) 1px; }
   #calendar header { position: static; gap: 0 1rem; padding: 0 0 .5rem; }
   #calendar h2 { flex-basis: 100%; font-size: min(2.25rem, 200cqi / var(--letters)); }
   .tools { margin: 0; }

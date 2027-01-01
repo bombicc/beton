@@ -218,3 +218,12 @@ def test_odd_input_does_not_break(client):
         answer = client.get(address)
         assert (answer.status_code, "Not here" in answer.text) == (404, True)
     assert client.post("/search", data={"words": "\u0301"}).status_code == 200  # only an accent
+
+
+@pytest.mark.parametrize("content", ['["Swim"]', '{"theme": 5}'])
+def test_settings_that_make_no_sense_are_told_and_kept(client, content):
+    settings_file().write_text(content)
+    assert "There is a mistake in settings.json" in client.get("/").text
+    client.post("/settings/defaults")
+    assert settings_file().with_suffix(".broken.json").read_text() == content
+    assert "There is a mistake in settings.json" not in client.get("/").text

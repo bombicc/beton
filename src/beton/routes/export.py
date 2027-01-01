@@ -44,7 +44,7 @@ def replace_everything(
     except CannotImport as reason:
         can_skip = isinstance(reason, FilesMissing)
         return render(request, "import_problem.html", reason=reason, can_skip=can_skip)
-    return open_new_journal()
+    return Response(headers={"HX-Redirect": "/", "HX-Trigger": "imported"})
 
 
 @router.post("/go-back")
@@ -52,8 +52,4 @@ def return_to_copy(name: Annotated[str, Form()]):
     if name not in get_copies(data_dir()):
         raise HTTPException(status_code=404)
     go_back(name)
-    return open_new_journal()
-
-
-def open_new_journal():
-    return Response(headers={"HX-Redirect": "/", "HX-Trigger": "imported"})
+    return Response(headers={"HX-Redirect": "/"})
