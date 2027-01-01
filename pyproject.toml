@@ -1,6 +1,6 @@
 [project]
 name = "beton"
-version = "0.1.0"
+version = "0.2.0"
 description = "Your day on one page, your year on one wall. A private journal and planner that runs on your own computer."
 keywords = ["journal", "planner", "diary", "habit tracker", "private"]
 readme = "README.md"
