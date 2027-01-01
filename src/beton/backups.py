@@ -4,11 +4,10 @@ import logging
 import shutil
 import sqlite3
 from contextlib import closing, suppress
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 DAYS_KEPT = 14
-RETURNS_KEPT = 5
 DAY, MOMENT = "%Y-%m-%d", "%Y-%m-%d %H-%M-%S"  # how the copies are called
 
 
@@ -27,14 +26,10 @@ def back_up(folder: Path) -> None:
         if health != "ok":
             raise sqlite3.DatabaseError(health)  # the older copies are better
         unfinished.replace(copy)
-        remove_old(copies.glob("????-??-??.db"), DAYS_KEPT)
+        for old in sorted(copies.glob("????-??-??.db"))[:-DAYS_KEPT]:
+            old.unlink()
     except (OSError, sqlite3.Error) as error:
         logging.getLogger(__name__).warning("No copy of today: %s", error)
-
-
-def remove_old(copies, kept: int) -> None:
-    for old in sorted(copies)[:-kept]:
-        old.unlink()
 
 
 def get_copies(folder: Path) -> dict[str, datetime]:
@@ -56,4 +51,7 @@ def put_back(folder: Path, name: str) -> None:
         with suppress(FileNotFoundError):
             Path(f"{journal}{end}").replace(f"{before}{end}")
     new.replace(journal)
-    remove_old(copies.glob("????-??-?? *.db"), RETURNS_KEPT)
+    oldest = f"{date.today() - timedelta(days=DAYS_KEPT)}"
+    for copy in copies.glob("????-??-?? *.db"):
+        if copy.stem < oldest:
+            copy.unlink()

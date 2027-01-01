@@ -22,7 +22,7 @@ onpopstate = ({ state }) => show(Boolean(state?.demo));
 
 function enter() {
   wanted = false;
-  history.pushState({ demo: true }, "");  // so that the browser's Back button leads back here
+  if (!history.state?.demo) history.pushState({ demo: true }, "");  // so that the browser's Back button leads back here
   show(true);
 }
 
@@ -103,6 +103,7 @@ find("#story").onclick = () => {
   const day = new demo.Date();
   day.setDate(day.getDate() - 60);  // in January, the year to look back at is the last one
   demo.location.assign(new URL(`app/look-back/${day.getFullYear()}`, location));
+  demo.focus();  // for the arrow keys
 };
 
 async function copy(text, answer) {

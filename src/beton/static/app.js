@@ -8,7 +8,7 @@ const SAVES_ITSELF = "[hx-put]:not(.change, button)";
 const SAYS_SAVED = "#text, .note, .details, .question";  // these have "Saved" on their page
 let typed = 0;
 let saved = 0;
-const unsaved = new Set();  // what could not be saved yet
+const unsaved = new Set();  // what to save again. Until that worked, it also has data-unsaved.
 
 document.addEventListener("input", ({ target }) => {
   if (target.closest(SAVES_ITSELF)) typed++;
@@ -29,6 +29,7 @@ document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
   if (!detail.successful) return;
   if (!unsaved.size) find("#save-error").hidden = true;
   if (target.matches(SAVES_ITSELF)) saved = detail.xhr.typed;
+  target.removeAttribute("data-unsaved");
   if (target.matches(".details")) {
     for (const field of target.querySelectorAll("input:valid")) field.defaultValue = field.value;
   }
@@ -45,6 +46,7 @@ for (const [failure, advice] of [
     const isWriting = target.matches(SAVES_ITSELF);
     const isReading = detail.requestConfig.verb === "get" || target.matches(".search");
     if (isWriting && !isRefused) unsaved.add(target);
+    target.toggleAttribute("data-unsaved", isWriting && !isRefused);
     find("#save-error").textContent = detail.xhr.status === 507 ? detail.xhr.responseText
       : isReading ? `Beton didn't answer. ${advice}`
       : !isWriting ? `Not saved. ${advice}`
@@ -60,7 +62,7 @@ setInterval(() => {
   if (field) htmx.trigger(field, "change");
 }, 5_000);
 addEventListener("beforeunload", (event) => {
-  if ((unsaved.size || isTooLongToSaveLate()) && !isOutdated) event.preventDefault();
+  if ((find("[data-unsaved]") || isTooLongToSaveLate()) && !isOutdated) event.preventDefault();
 });
 
 // Browsers send at most 64 KB from a page that is closing.
@@ -103,8 +105,8 @@ document.addEventListener("keyup", ({ target }) => {
 addEventListener("pagehide", () => {
   if (isOutdated) return;
   const edited = saved !== typed && document.activeElement?.closest(SAVES_ITSELF);
-  if (edited) unsaved.add(edited);
-  for (const field of unsaved) {
+  for (const field of new Set([...document.querySelectorAll("[data-unsaved]"), edited])) {
+    if (!field) continue;
     sessionStorage.setItem("savedLate", "yes");
     const values = field.matches("form") ? keepOldDates(field, new FormData(field)) : new FormData();
     if (field.name) values.set(field.name, field.value);
@@ -133,7 +135,7 @@ let reload;
 
 function isBusy() {
   const isHalfTyped = (field) => field.value !== field.defaultValue && !field.closest(SAVES_ITSELF);
-  return typed !== saved || find(".editing, dialog[open], .htmx-request") || [...document.querySelectorAll("main :is(.add, textarea)")].some(isHalfTyped);
+  return typed !== saved || find("[data-unsaved], .editing, dialog[open], .htmx-request") || [...document.querySelectorAll("main :is(.add, textarea)")].some(isHalfTyped);
 }
 
 function showChange() {
@@ -143,18 +145,23 @@ function showChange() {
   location.reload();
 }
 
+// Only where nothing is being typed or still waits to be saved, and only from the very same place:
+// by now, this address may be another day, and the questions may have another order.
 async function takeNewTexts() {
-  const before = typed;
+  const place = (form) => form.getAttribute("hx-put") + (form.querySelector("[name=question]")?.value ?? "");
+  const fields = (form) => form.matches("textarea") ? [form] : [...form.querySelectorAll("input, textarea")];
+  const words = (form) => fields(form).map(({ value }) => value).join("\n");
+  const isInUse = (form) => form.matches("[data-unsaved], .htmx-request") || (typed !== saved && form.contains(document.activeElement));
+
+  const forms = [...document.querySelectorAll(SAYS_SAVED)].filter((form) => !isInUse(form)).map((form) => [form, words(form)]);
   const answer = await fetch(location.pathname);
   const page = new DOMParser().parseFromString(await answer.text(), "text/html");
-  const texts = (place) => [...place.querySelectorAll("#text, .question textarea, .note textarea, .details :is(input, textarea)")];
-  const [old, now] = [texts(document), texts(page)];
-  if (old.length !== now.length) return;
-  const isWriting = typed !== saved || typed !== before;
-  old.forEach((field, n) => {
-    if (field.value === now[n].value || (isWriting && field === document.activeElement)) return;
-    field.defaultValue = field.value = now[n].value;
-  });
+  for (const [form, before] of forms) {
+    const now = [...page.querySelectorAll(SAYS_SAVED)].find((each) => place(each) === place(form));
+    if (!now || isInUse(form) || words(form) !== before) continue;
+    const values = fields(now).map(({ value }) => value);
+    fields(form).forEach((field, n) => { if (field.value !== values[n]) field.defaultValue = field.value = values[n]; });
+  }
 }
 
 const cursor = JSON.parse(sessionStorage.getItem("cursor"));
@@ -173,7 +180,7 @@ addEventListener("storage", ({ key }) => {
   if (key !== "changed") return;
   clearTimeout(reload);
   reload = setTimeout(() => {
-    if (isBusy()) takeNewTexts();
+    if (isBusy()) takeNewTexts().catch(() => {});  // without an answer, they stay
     showChange();
   }, 500);
 });
@@ -287,7 +294,11 @@ document.addEventListener("keydown", ({ key, target }) => {
 
 document.addEventListener("input", ({ target }) => { target.closest("[data-saved]")?.removeAttribute("data-saved"); });
 document.addEventListener("htmx:confirm", async (event) => {
-  const { target, elt, verb, triggeringEvent, issueRequest } = event.detail;
+  const { target, elt, verb, path, triggeringEvent, issueRequest } = event.detail;
+  if (verb === "get" && target.querySelector("[data-unsaved]")) {  // opens as a new page, which asks first
+    event.preventDefault();
+    return location.assign(path);
+  }
   if (verb === "delete" && triggeringEvent?.detail > 1) return event.preventDefault();  // a double click on Edit
   if (elt.matches("[type=range]") && Number(elt.value) < 100) return;  // the list stays, so Cancel still works
   const forms = [...target.querySelectorAll(".editing > .change:not([data-saved])")];
@@ -821,7 +832,7 @@ if (calendar) {
   function openNewDay() {
     const isNew = thisDay() !== calendar.dataset.today;
     const isInUse = Date.now() - lastUsed < 10 * 60_000;
-    if (!isNew || isInUse || unsaved.size) return false;
+    if (!isNew || isInUse || find("[data-unsaved]")) return false;
     openPage(openDay() === calendar.dataset.today ? "/" : `/day/${openDay()}`);  // another day stays open
     return true;
   }

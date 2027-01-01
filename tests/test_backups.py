@@ -88,3 +88,14 @@ def test_a_full_disk_is_told_without_your_words_in_the_terminal(copied, caplog):
     assert answer.status_code == 507
     assert "Keep this page open" in answer.text
     assert "My secret" not in caplog.text
+
+
+def test_you_can_look_at_many_days_and_still_return(copied):
+    backups = data_dir() / "backups"
+    for second in range(10, 20):
+        (backups / f"{date.today()} 00-00-{second}.db").write_bytes(b"from an earlier return")
+    (backups / "2001-01-01 10-00-00.db").write_bytes(b"from long ago")
+    copied.post("/go-back", data={"name": YESTERDAY})
+    returns = [name for name in get_copies(data_dir()) if " " in name]
+    assert len(returns) == 11
+    assert "2001-01-01 10-00-00" not in returns
