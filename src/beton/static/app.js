@@ -121,7 +121,7 @@ if (sessionStorage.getItem("savedLate")) {
 const opened = Date.now();
 addEventListener("pageshow", ({ persisted }) => {
   if (persisted && Number(localStorage.getItem("changed")) > opened) location.reload();
-  if (persisted && find("#menu.open")) toggleMenu();
+  if (persisted && find("#menu.open")) toggleMenu(false);
 });
 
 // Other open tabs show the change too, or their old text could be saved over the new one.
@@ -170,10 +170,24 @@ document.addEventListener("htmx:beforeRequest", (event) => { if (isOutdated) eve
 // What you open or add arrives softly. You see it from the first moment, so nothing waits for it.
 
 const isCalm = matchMedia("(prefers-reduced-motion: reduce)");
+const isPhone = matchMedia("(max-width: 44em)");
+const easing = "cubic-bezier(.2, .8, .2, 1)";
 
-function arrive(elements) {
+// On a phone, the next month or photo comes from the right (way 1) and the one before from the left (-1).
+function arrive(elements, way = 0) {
   if (isCalm.matches) return;
-  for (const element of elements) element.animate({ opacity: [.3, 1] }, { duration: 250, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  const from = way && isPhone.matches ? { translate: [`${way * 30}%`, "0"] } : {};
+  for (const element of elements) element.animate({ opacity: [.3, 1], ...from }, { duration: 250, easing });
+}
+
+function onSwipe(element, go) {
+  let start;
+  element.addEventListener("pointerdown", (event) => { start = event; });
+  element.addEventListener("pointerup", ({ clientX, clientY, pointerType }) => {
+    const [x, y] = [clientX - start?.clientX, clientY - start?.clientY];
+    const isZoomed = visualViewport.scale > 1.05;  // then a finger moves the page
+    if (pointerType === "touch" && !isZoomed && Math.abs(x) > Math.max(40, Math.abs(y))) go(-Math.sign(x));
+  });
 }
 
 // A large change, like Focus, moves the way a new page does.
@@ -201,7 +215,8 @@ document.addEventListener("htmx:afterSwap", ({ detail }) => {
   if (!known) return;  // htmx tells it for every new element, once is enough
   const part = wholeParts[detail.target.id];
   if (detail.target.id === "your-year") find(".picture").scrollLeft = scrolled;
-  arrive([...document.querySelectorAll(part ?? rows)].filter(({ id }) => part || !known.has(id)));
+  const way = { next: 1, back: -1 }[detail.requestConfig.elt.id];
+  arrive([...document.querySelectorAll(part ?? rows)].filter(({ id }) => part || !known.has(id)), way);
   known = undefined;
 });
 
@@ -328,13 +343,19 @@ document.addEventListener("click", ({ target }) => {
   htmx.ajax("POST", "/settings/choices", { swap: "none", values: { theme } });
 });
 
-// Menu on a phone: "More" opens all of it
+// Menu on a phone: "More" opens all of it. It grows out of the bar and goes back into it.
 
-function toggleMenu() {
-  const isOpen = find("#menu").classList.toggle("open");
-  find("#more").textContent = isOpen ? "Close" : "More";
-  find("#more").ariaExpanded = isOpen;
-  arrive(find("#menu").children);
+async function toggleMenu(isMoving = isPhone.matches && !isCalm.matches) {
+  const [menu, more] = [find("#menu"), find("#more")];
+  const shapes = ["inset(calc(100% - var(--bar)) 0 0)", "inset(0)"];
+  const move = (from, to) => menu.animate({ clipPath: [from, to] }, { duration: 250, easing }).finished;
+  const isOpen = more.ariaExpanded !== "true";
+  more.textContent = isOpen ? "Close" : "More";
+  more.ariaExpanded = isOpen;
+  if (isMoving && !isOpen) await move(...shapes.toReversed());
+  menu.classList.toggle("open", more.ariaExpanded === "true");  // a quick tap can open it again on its way down
+  if (isMoving && isOpen) move(...shapes);
+  else if (!isMoving) arrive(menu.children);
 }
 
 document.addEventListener("click", ({ target }) => {
@@ -693,8 +714,10 @@ if (calendar) {
 
   // On a phone the day is below the calendar, so make sure you see the one you picked.
   document.addEventListener("htmx:afterSettle", ({ detail }) => {
-    if (detail.target.id === "day" && detail.requestConfig.elt !== detail.target) find("#day h1").scrollIntoView({ block: "nearest" });
+    if (detail.target.id === "day" && detail.requestConfig.elt !== detail.target) find("#day h1").scrollIntoView({ block: "nearest", behavior: isCalm.matches ? "auto" : "smooth" });
   });
+
+  onSwipe(calendar, (way) => find(way > 0 ? "#next" : "#back").click());
 
   // In a short window the calendar scrolls, so start at the open day.
   if (calendar.scrollHeight > calendar.clientHeight) calendar.querySelector(".open")?.scrollIntoView({ block: "nearest" });
@@ -751,14 +774,14 @@ const viewer = find("#viewer");
 
 if (viewer) {
   const part = (selector) => viewer.querySelector(selector);
-  let shown, touched, openedAt;
+  let shown, openedAt;
 
   const near = (step) => {
     const photos = [...document.querySelectorAll("[data-photo]")];
     return photos[photos.indexOf(shown) + step];
   };
 
-  function showPhoto(link) {
+  function showPhoto(link, way) {
     if (!link) return;
     shown = link;
     const photos = [...document.querySelectorAll("[data-photo]")];
@@ -783,7 +806,7 @@ if (viewer) {
       button.disabled = !next;
       if (next) next.querySelector("img").loading = "eager";
     }
-    if (viewer.open) arrive([image]);
+    if (viewer.open) arrive([image], way);
     if (document.activeElement.disabled) viewer.focus();  // or the arrow keys stop at the first and last
     if (!viewer.open) {
       openedAt = Date.now();
@@ -800,16 +823,11 @@ if (viewer) {
     showPhoto(link);
   });
 
-  viewer.addEventListener("pointerdown", ({ clientX }) => { touched = clientX; });
-  viewer.addEventListener("pointerup", ({ clientX, pointerType }) => {
-    const moved = clientX - touched;
-    const isZoomed = visualViewport.scale > 1.05;  // then a finger moves the photo
-    if (pointerType === "touch" && !isZoomed && Math.abs(moved) > 40) showPhoto(near(-Math.sign(moved)));
-  });
+  onSwipe(viewer, (way) => showPhoto(near(way), way));
   viewer.addEventListener("click", ({ target, detail }) => {
     if (detail > 1 && Date.now() - openedAt < 500) return;  // the second half of a double click
-    if (target.matches("img")) showPhoto(near(1));
-    else if (target.dataset.step) showPhoto(near(+target.dataset.step));
+    if (target.matches("img")) showPhoto(near(1), 1);
+    else if (target.dataset.step) showPhoto(near(+target.dataset.step), +target.dataset.step);
     else if (target.matches("#viewer, #viewer div, .close, .remove")) viewer.close();  // the first two are the space around it
     if (target.matches(".remove")) shown.closest("li").querySelector("button").click();
   });
