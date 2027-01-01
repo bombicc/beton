@@ -89,10 +89,16 @@ def change_preferences(**changes) -> Preferences:
     return preferences
 
 
-def keep_broken_file() -> None:
-    """After a typing mistake in the file, your settings are still in settings.broken.json."""
+def are_settings_broken() -> bool:
     try:
         if not is_first_start():
             json.loads(settings_file().read_bytes())
     except ValueError:
+        return True
+    return False
+
+
+def keep_broken_file() -> None:
+    """After a typing mistake in the file, your settings are still in settings.broken.json."""
+    if are_settings_broken():
         settings_file().replace(settings_file().with_suffix(".broken.json"))

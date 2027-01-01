@@ -1,5 +1,6 @@
 """The web application."""
 
+import logging
 import mimetypes
 from pathlib import Path
 
@@ -8,9 +9,12 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import DatabaseError, OperationalError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from beton.backups import get_copies
 from beton.modules import only_if_enabled
+from beton.preferences import data_dir
 from beton.routes import (
     attachments,
     export,
@@ -86,6 +90,20 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 @app.exception_handler(404)
 async def not_found(request: Request, _error: Exception) -> HTMLResponse:
     return render(request, "not_found.html", status_code=404)
+
+
+@app.exception_handler(DatabaseError)
+@app.exception_handler(OSError)
+async def cannot_open_journal(request: Request, error: Exception):
+    """The journal is damaged, its folder is locked or the disk is full."""
+    logging.getLogger(__name__).error("%s", getattr(error, "orig", error))
+    if request.method == "GET":
+        found = {"copies": get_copies(data_dir()), "data_dir": data_dir()}
+        return render(request, "unreadable.html", status_code=500, **found)
+    reason = "Beton can't write in its folder. Is the disk full, or the folder locked?"
+    if isinstance(error, DatabaseError) and not isinstance(error, OperationalError):
+        reason = "Your journal can't be opened. Another tab with Beton shows what you can do."
+    return PlainTextResponse(f"Not saved yet. {reason} Keep this page open.", status_code=507)
 
 
 @app.exception_handler(RequestValidationError)

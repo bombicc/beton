@@ -199,6 +199,23 @@ def test_missing_files_can_be_left_out(full):
     assert [row["id"] for row in everything()[0]["attachment"]] == [1, 3]
 
 
+def test_damaged_files_can_be_left_out(full):
+    content = bytearray(export(full))
+    with ZipFile(BytesIO(content)) as archive:
+        [photo] = [
+            each for each in archive.infolist() if each.filename.startswith("files/2024-02-29/2-")
+        ]
+    content[photo.header_offset + 30 + len(photo.filename.encode())] ^= 255
+    before = everything()
+    page = bring_back(full, bytes(content)).text
+    assert "Some files in this zip are damaged" in page
+    assert "Import without them" in page
+    assert everything() == before
+    bring_back(full, bytes(content), skip_missing="true")
+    assert [row["id"] for row in everything()[0]["attachment"]] == [1, 3]
+    assert len(list(files_dir().iterdir())) == 2
+
+
 def test_a_zip_cannot_write_outside_the_folder(full, tmp_path):
     def rename(tables):
         tables["attachment"][0] |= {"name": "../../x.html", "stored_as": "../../x.html"}

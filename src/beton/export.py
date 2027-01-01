@@ -8,7 +8,7 @@ from contextlib import suppress
 from datetime import datetime
 from pathlib import Path
 from typing import IO
-from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
+from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile, ZipInfo
 
 from sqlmodel import Session, SQLModel
 
@@ -73,7 +73,7 @@ def import_export(database: Session, upload: IO[bytes], skip_missing: bool = Fal
                 preferences = read_preferences(read_text(archive, settings))
             else:  # the first exports had none
                 preferences = load_preferences()
-            replace_journal(database, archive, tables, files, preferences)
+            replace_journal(database, archive, tables, files, preferences, skip_missing)
     except CannotImport:
         raise
     except Exception as error:
@@ -129,12 +129,15 @@ def match_files(
         files[path_of(Attachment(**row))] = entry
         attachments.append(row)
     if missing and not skip_missing:
-        names = ", ".join(missing[:3]) + (", …" if len(missing) > 3 else "")
-        raise FilesMissing(
-            f"Some files are missing from this zip, so nothing was changed yet: {names}"
-        )
+        raise FilesMissing(describe("Some files are missing from this zip", missing))
     tables["attachment"] = attachments
     return files
+
+
+def describe(problem: str, names: list[str]) -> str:
+    return f"{problem}, so nothing was changed yet: {', '.join(names[:3])}" + (
+        ", …" if len(names) > 3 else ""
+    )
 
 
 def replace_journal(
@@ -143,6 +146,7 @@ def replace_journal(
     tables: Rows,
     files: dict[Path, ZipInfo],
     preferences: Preferences,
+    skip_damaged: bool,
 ) -> None:
     """Nothing that exists is touched until the new rows are saved, all in one go."""
     files_dir().mkdir(exist_ok=True)
@@ -151,12 +155,22 @@ def replace_journal(
     copies.mkdir(exist_ok=True)
     safety_copy = copies / f"before-import-{datetime.now():%Y-%m-%d-%H%M%S-%f}.zip"
     settings = settings_file().with_suffix(".new")
-    written = [safety_copy, settings]
+    written, damaged = [safety_copy, settings], []
     try:
         for path, entry in files.items():
-            with archive.open(entry) as source, path.open("wb") as target:
-                written.append(path)
-                shutil.copyfileobj(source, target)
+            written.append(path)
+            try:
+                with archive.open(entry) as source, path.open("wb") as target:
+                    shutil.copyfileobj(source, target)
+            except BadZipFile:
+                path.unlink(missing_ok=True)
+                damaged.append(path.name)
+        if damaged:
+            rows = tables["attachment"]
+            names = [row["name"] for row in rows if row["stored_as"] in damaged]
+            if not skip_damaged:
+                raise FilesMissing(describe("Some files in this zip are damaged", names))
+            tables["attachment"] = [row for row in rows if row["stored_as"] not in damaged]
         connection = database.connection()
         connection.exec_driver_sql("BEGIN IMMEDIATE")  # from here on, other tabs wait to save
         settings.write_text(preferences.model_dump_json(indent=2), encoding="utf-8")

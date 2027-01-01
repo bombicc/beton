@@ -1,4 +1,6 @@
 import socket
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 from unittest.mock import Mock
 
 import pytest
@@ -27,9 +29,21 @@ def test_starts_beton(started, capsys):
     assert "is running at" in capsys.readouterr().out
 
 
-def test_a_second_start_only_opens_the_first(started, capsys):
+def test_a_second_start_only_opens_the_first(started, capsys, monkeypatch):
     started.other.listen()
+    monkeypatch.setattr(start, "is_beton", lambda: True)
     start.main()
     started.open.assert_called_once_with(f"http://{start.HOST}:{start.PORT}")
     started.run.assert_not_called()
     assert "already running" in capsys.readouterr().out
+
+
+def test_another_program_is_not_taken_for_beton(started, capsys):
+    with ThreadingHTTPServer((start.HOST, 0), SimpleHTTPRequestHandler) as server:
+        start.PORT = server.server_port
+        Thread(target=server.serve_forever).start()
+        start.main()
+        server.shutdown()
+    started.open.assert_not_called()
+    started.run.assert_not_called()
+    assert "Another program already uses" in capsys.readouterr().out

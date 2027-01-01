@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Form, Request, Response
 from fastapi import Path as PathParameter
 
+from beton.backups import get_copies
 from beton.export import get_safety_copies
 from beton.preferences import Choices, change_preferences, data_dir
 from beton.templating import render
@@ -18,7 +19,13 @@ ARROW = Path(__file__).parent.parent / "static" / "cursors" / "cobalt.svg"
 
 @router.get("")
 def settings(request: Request):
-    return render(request, "settings.html", safety_copies=get_safety_copies(), data_dir=data_dir())
+    return render(
+        request,
+        "settings.html",
+        safety_copies=get_safety_copies(),
+        copies=get_copies(data_dir()),
+        data_dir=data_dir(),
+    )
 
 
 @router.get("/arrow/{colour}.svg")
