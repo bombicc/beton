@@ -74,6 +74,11 @@ def hours_slept(database: Session) -> dict[date, float]:
     return dict(database.exec(select(Sleep.day, Sleep.hours).where(Sleep.hours.is_not(None))).all())
 
 
+def names_with_days(database: Session, column: InstrumentedAttribute) -> list[str]:
+    """Every habit or rating that has days, also those you removed."""
+    return list(database.exec(select(column).distinct()))
+
+
 def rename(database: Session, column: InstrumentedAttribute, old: str, new: str) -> None:
     """Give the days of a habit or rating its new name. A day that had both keeps one."""
     renamed = update(column.class_).where(column == old).values({column: new})

@@ -144,3 +144,8 @@ class Note(SQLModel, table=True):
     title: str
     text: str = ""
     changed: NaiveDatetime = Field(default_factory=datetime.now)
+
+
+# A removed number never comes back, because another tab may still show what had it.
+for table in SQLModel.metadata.tables.values():
+    table.dialect_options["sqlite"]["autoincrement"] = "id" in table.c

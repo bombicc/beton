@@ -12,7 +12,7 @@ from fastapi import APIRouter, Form, Request, Response
 from fastapi.responses import RedirectResponse
 
 from beton.database import Database, plain, save_row
-from beton.habits import rename
+from beton.habits import names_with_days, rename
 from beton.preferences import change_preferences, load_preferences
 from beton.tables import HabitCheck, ReviewAnswer, Score
 
@@ -24,11 +24,12 @@ DAYS = {"habits": HabitCheck.habit, "ratings": Score.rating}  # what has a list'
 
 
 @router.post("")
-def add_entry(request: Request, name: ListName, entry: Entry):
+def add_entry(request: Request, database: Database, name: ListName, entry: Entry):
     entries, entry = getattr(load_preferences(), name), entry.strip()
     if same := find_same(entries, entry):
         return refuse(same)
     if entry:
+        entry = find_same(known_names(database, name), entry) or entry
         change_preferences(**{name: [*entries, entry]})
     return show_page_again(request)
 
@@ -41,6 +42,7 @@ def rename_entry(
     old: Entry,
     new: Entry,
     day: Annotated[date | None, Form()] = None,
+    join: Annotated[bool, Form()] = False,
 ):
     """Give an entry another name. The days of a habit or rating come along.
 
@@ -51,6 +53,11 @@ def rename_entry(
         return show_page_again(request)
     if same := find_same([each for each in entries if each != old], new):
         return refuse(same)
+    removed = [each for each in known_names(database, name) if each != old]
+    if same := find_same(removed, new):
+        if not join:
+            return answer_with(ask=f"“{same}” has days from before. Put both together for good?")
+        new = same
     if name in DAYS:
         rename(database, DAYS[name], old, new)
     elif answer := database.get(ReviewAnswer, (day, old)):
@@ -84,6 +91,10 @@ def show_page_again(request: Request):
     return RedirectResponse(page, status_code=303)
 
 
+def known_names(database: Database, name: ListName) -> list[str]:
+    return names_with_days(database, DAYS[name]) if name in DAYS else []
+
+
 def find_same(entries: list[str], entry: str) -> str | None:
     """ "read" is the same as "Read"."""
     return next((each for each in entries if plain(each) == plain(entry)), None)
@@ -91,6 +102,8 @@ def find_same(entries: list[str], entry: str) -> str | None:
 
 def refuse(entry: str):
     """Two with the same name would share their days. What was typed stays in its field."""
-    return Response(
-        status_code=204, headers={"HX-Trigger": json.dumps({"tell": f"You already have “{entry}”"})}
-    )
+    return answer_with(tell=f"You already have “{entry}”")
+
+
+def answer_with(**events: str):
+    return Response(status_code=204, headers={"HX-Trigger": json.dumps(events)})

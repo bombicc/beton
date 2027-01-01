@@ -125,7 +125,7 @@ addEventListener("pageshow", ({ persisted }) => {
 });
 
 // Other open tabs show the change too, or their old text could be saved over the new one.
-// A tab where you are in the middle of something waits until you are done.
+// A tab where you are in the middle of something waits until you are done, but takes the new texts.
 
 let reload;
 
@@ -141,6 +141,20 @@ function showChange() {
   location.reload();
 }
 
+async function takeNewTexts() {
+  const before = typed;
+  const answer = await fetch(location.pathname);
+  const page = new DOMParser().parseFromString(await answer.text(), "text/html");
+  const texts = (place) => [...place.querySelectorAll("#text, .question textarea, .note textarea, .details :is(input, textarea)")];
+  const [old, now] = [texts(document), texts(page)];
+  if (old.length !== now.length) return;
+  const isWriting = typed !== saved || typed !== before;
+  old.forEach((field, n) => {
+    if (field.value === now[n].value || (isWriting && field === document.activeElement)) return;
+    field.defaultValue = field.value = now[n].value;
+  });
+}
+
 const cursor = JSON.parse(sessionStorage.getItem("cursor"));
 sessionStorage.removeItem("cursor");
 if (cursor) {
@@ -150,12 +164,16 @@ if (cursor) {
 }
 
 document.addEventListener("htmx:afterRequest", ({ detail }) => {
-  if (detail.successful && detail.requestConfig.verb !== "get") localStorage.setItem("changed", Date.now());
+  const isDone = detail.xhr.status >= 200 && detail.xhr.status < 400;  // also when it leads to another page
+  if (isDone && detail.requestConfig.verb !== "get") localStorage.setItem("changed", Date.now());
 });
 addEventListener("storage", ({ key }) => {
   if (key !== "changed") return;
   clearTimeout(reload);
-  reload = setTimeout(showChange, 500);
+  reload = setTimeout(() => {
+    if (isBusy()) takeNewTexts();
+    showChange();
+  }, 500);
 });
 
 // After an import, not even words that aren't saved yet may go over the new journal.
@@ -219,6 +237,13 @@ document.addEventListener("htmx:afterSwap", ({ detail }) => {
   arrive([...document.querySelectorAll(part ?? rows)].filter(({ id }) => part || !known.has(id)), way);
   known = undefined;
 });
+
+// Words that are still in the plan's field come along to the day you open.
+
+let words;
+
+document.addEventListener("htmx:beforeSwap", ({ detail }) => { words = detail.target.id === "day" && find("#add").value; });
+document.addEventListener("htmx:afterSwap", ({ detail }) => { if (words && detail.target.id === "day") find("#add").value = words; });
 
 // Edit buttons: show a row's form. Cancel and Escape put the row back.
 
@@ -424,6 +449,9 @@ function tell(text) {
 }
 
 document.addEventListener("tell", ({ detail }) => tell(detail.value));  // Beton answered with something to say
+document.addEventListener("ask", ({ target: form, detail }) => {  // or with a question
+  if (confirm(detail.value)) htmx.ajax("PUT", form.getAttribute("hx-put"), { source: form, values: { join: true } });
+});
 
 // "Finish" in the evening review and "Start my first day" also add what is still in a text field.
 

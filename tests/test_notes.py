@@ -55,6 +55,14 @@ def test_removing_a_note(client):
     assert client.put("/notes/1", data={"title": "Late", "text": "Save"}).status_code == 404
 
 
+def test_an_old_tab_cannot_write_over_a_new_note(client):
+    add(client, "Old list")
+    client.delete("/notes/1")
+    add(client, "New note")
+    assert client.put("/notes/1", data={"title": "Old list"}).status_code == 404
+    assert "New note" in client.get("/notes/2").text
+
+
 def test_notes_cannot_inject_html(client):
     add(client, HTML)
     client.put("/notes/1", data={"title": HTML, "text": f"</textarea>{HTML}"})

@@ -70,7 +70,7 @@ async def block_other_websites(request: Request, call_next):
 async def always_show_the_latest(request: Request, call_next):
     """Stop the browser from using old copies of pages, styles and photos.
 
-    A new photo can get the address of one that was removed.
+    After an import, another photo can have the same address.
     """
     response = await call_next(request)
     if request.url.path.startswith(("/static/", "/files/")):

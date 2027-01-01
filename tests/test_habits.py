@@ -1,3 +1,4 @@
+import json
 from datetime import date, timedelta
 
 from beton.habits import habit_week, weeks_before
@@ -119,14 +120,21 @@ def test_two_habits_cannot_get_the_same_name(client):
 def test_a_name_used_before_gets_the_days_of_both(client):
     check(client, 0, 1)
     client.post(f"/day/{TODAY - timedelta(days=2)}/habit", data={"habit": "Jog"})
-    assert "3 days in a row" in rename(client, "habits", "Read", "Jog").text
+    question = rename(client, "habits", "Read", "jog")
+    assert "“Jog” has days from before" in json.loads(question.headers["HX-Trigger"])["ask"]
+    assert load_preferences().habits == ["Read", "Exercise"]
+
+    answer = {"old": "Read", "new": "jog", "join": "true"}
+    assert "3 days in a row" in client.put("/lists/habits", data=answer).text
+    assert load_preferences().habits == ["Jog", "Exercise"]
 
 
 def test_a_removed_habit_comes_back_with_its_days(client):
     check(client, 0, 1)
     page = client.delete("/lists/habits", params={"entry": "Read"}).text
     assert "2 days in a row" not in page
-    assert "2 days in a row" in client.post("/lists/habits", data={"entry": "Read"}).text
+    assert "2 days in a row" in client.post("/lists/habits", data={"entry": "read"}).text
+    assert load_preferences().habits == ["Exercise", "Read"]
 
 
 def test_the_order_is_yours(client):
