@@ -75,7 +75,6 @@ def change_item(
     repeat = repeats_on(database, item.day).get(item.id)
     before = repeat.every if repeat else NEVER
     every = every or before
-    later = later or every != before
     is_same = text_of(item) == text_of(new) and item.day == day
     if every == before and (is_same or not repeat or not later):
         copy_text(new, item)
@@ -90,7 +89,7 @@ def change_item(
         copy_text(new, item)
         database.add(item)
         if repeat:
-            change_repeat(database, repeat, item, every, old_day, later)
+            change_repeat(database, repeat, item, every, old_day)
         else:
             start_repeat(database, item, every)
         database.commit()
@@ -98,7 +97,7 @@ def change_item(
 
 
 def change_repeat(
-    database: Session, repeat: Repeat, item: PlanItem, every: str, old_day: date, later: bool
+    database: Session, repeat: Repeat, item: PlanItem, every: str, old_day: date
 ) -> None:
     """Change the days after one that was changed already."""
     following = untouched_after(database, repeat, old_day)
@@ -110,19 +109,18 @@ def change_repeat(
         database.delete(repeat)
         return
     start = old_day
-    if later:
-        copy_text(item, repeat)
-        if every == "weekly" and item.day != old_day:
-            start = item.day
-            database.exec(rows.where(RepeatDay.day.in_([old_day, start])))
-            database.add(RepeatDay(repeat_id=repeat.id, day=start, plan_id=item.id))
+    copy_text(item, repeat)
+    if every == "weekly" and item.day != old_day:
+        start = item.day
+        database.exec(rows.where(RepeatDay.day.in_([old_day, start])))
+        database.add(RepeatDay(repeat_id=repeat.id, day=start, plan_id=item.id))
     repeat.every, repeat.since = every, first_day(every, start, repeat.since)
     database.add(repeat)
     for other in following:
         if not falls_on(repeat, other.day) or start == other.day != old_day:
             database.exec(rows.where(RepeatDay.plan_id == other.id))
             database.delete(other)
-        elif later:
+        else:
             copy_text(item, other)
 
 
