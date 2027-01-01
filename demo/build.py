@@ -29,7 +29,7 @@ PAGE = [
 # Not in Pyodide, or only in an old version
 PACKAGES = ["fastapi", "starlette", "opentelemetry-api", "sqlmodel", "python-multipart"]
 # Addresses in Beton's own scripts and styles, like "/tasks", url(/static/...) or assign("/")
-LOOK = {".css", ".js"}  # what the demo keeps for when there is no connection
+LOOK = {".css", ".js", ".svg"}  # what the demo keeps for when there is no connection
 ADDRESS = re.compile(r"""(?<=["`(])/(?=[a-z][\w-]*[/"`])|(?<=assign\(")/""")
 
 

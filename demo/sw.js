@@ -9,8 +9,9 @@ onmessage = (event) => event.waitUntil(clients.claim());  // a page that was loa
 
 onfetch = (event) => {
   const { origin, pathname, search } = new URL(event.request.url);
-  if (origin !== location.origin || !pathname.startsWith(APP)) return;
-  if (pathname.startsWith(`${APP}static/`)) return event.respondWith(look(event.request));
+  const isClock = pathname.endsWith("/clock.js");
+  if (origin !== location.origin || !(pathname.startsWith(APP) || isClock)) return;
+  if (pathname.startsWith(`${APP}static/`) || isClock) return event.respondWith(look(event.request));
   event.respondWith(ask(event.request, `/${pathname.slice(APP.length)}`, search.slice(1)));
 };
 
