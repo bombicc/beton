@@ -1,7 +1,8 @@
 [project]
 name = "beton"
 version = "0.1.0"
-description = "A private, configurable daily journal that runs on your own computer."
+description = "Your day on one page, your year on one wall. A private journal and planner that runs on your own computer."
+keywords = ["journal", "planner", "diary", "habit tracker", "private"]
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -18,7 +19,10 @@ dependencies = [
 ]
 
 [project.urls]
+Website = "https://bombicc.github.io/beton/"
 Repository = "https://github.com/bombicc/beton"
+"What's new" = "https://github.com/bombicc/beton/releases"
+"Report a problem" = "https://github.com/bombicc/beton/issues"
 
 [project.scripts]
 beton = "beton.__main__:main"

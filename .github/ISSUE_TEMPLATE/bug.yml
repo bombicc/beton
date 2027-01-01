@@ -1,0 +1,28 @@
+name: Something doesn't work
+description: Tell me what went wrong in Beton.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect? A screenshot helps, but leave out anything private from your journal.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you click or type before it happened?
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your computer
+      options: [Mac, Windows, Linux, Only the demo in the browser]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Beton
+      description: The terminal shows it when Beton starts.
+      placeholder: 0.1.0
