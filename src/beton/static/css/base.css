@@ -252,6 +252,15 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
   .rows .editing > .actions { margin-left: 0; }
 }
 
+/* A phone on its side: the open menu in two columns, so all of it is there */
+@media (max-width: 66em) and (max-height: 30em) {
+  #menu.open { display: grid; grid-template: repeat(6, 1fr) / auto auto 1fr; grid-auto-flow: column; gap: 0 3rem; }
+  #menu.open a { font-size: min(1.5rem, 9dvh); }
+  #menu.open #more { grid-area: 1 / 3; justify-self: end; align-self: start; }
+  .open .switches { grid-area: 6 / 3; margin: 0; }
+}
+body:has(#menu.open) #added { display: none; }
+
 /* Fingers: everything is big enough to hit */
 @media (hover: none) {
   .quiet, summary { min-height: 2.75rem; align-content: center; }
