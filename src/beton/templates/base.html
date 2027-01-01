@@ -24,6 +24,7 @@
   {% include "start.html" %}
   <nav id="menu" aria-label="Main">{% include "menu.html" %}</nav>
   {% block content %}{% endblock %}
+  {% if are_settings_broken() %}<p class="notice" role="alert">There is a mistake in settings.json, so Beton uses its defaults. Correct the file, or choose your settings again.</p>{% endif %}
   <p id="added" class="notice" role="status"></p>
   <p id="save-error" class="notice" role="alert" hidden></p>
 </body>

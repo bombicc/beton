@@ -60,9 +60,16 @@
         <small>Puts an export back, in place of what is here now.{% if safety_copies %} Your journal from before the last import is in {{ safety_copies[-1].name }}, in the backups folder.{% endif %}</small>
         {% with label = "Choose a zip" %}{% include "import.html" %}{% endwith %}
       </div>
+      {% if copies %}
+        <div class="option">
+          <strong>Go back to an earlier day</strong>
+          <small>What you wrote, as it was when you first opened Beton that day.</small>
+          {% include "go_back.html" %}
+        </div>
+      {% endif %}
       <div class="option">
         <strong>On this computer</strong>
-        <small>Your journal is in {{ data_dir }}. The backups folder in it has a copy of your texts from each of the last 14 days you used Beton. Photos are only in an export.</small>
+        <small>Your journal is in {{ data_dir }}. Photos are only safe in an export.</small>
       </div>
     </div>
   </section>

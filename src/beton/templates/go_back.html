@@ -1,0 +1,7 @@
+{# Return to a copy of an earlier day. Used in Settings and when the journal can't be read. #}
+<form class="back" hx-post="/go-back" hx-confirm="Go back to this copy? What you have now is kept in this list, so you can return to it. Settings stay as they are, and photos you removed don't come back.">
+  <select name="name" aria-label="Which copy">
+    {% for name, made in copies.items() %}<option value="{{ name }}">{{ day_names[made.weekday()][:3] }} {{ made.day }} {{ month_names[made.month][:3] }}{% if " " in name %} {{ clock(made) }}, before going back{% endif %}</option>{% endfor %}
+  </select>
+  <button class="button">Go back</button>
+</form>

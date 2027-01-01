@@ -11,7 +11,7 @@ from fastapi.templating import Jinja2Templates
 from beton.files import is_picture, shape_of
 from beton.links import LINK_PATTERN, is_web_link
 from beton.modules import modules_in_order
-from beton.preferences import load_preferences
+from beton.preferences import are_settings_broken, load_preferences
 from beton.reading import write_clock
 
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -20,6 +20,7 @@ templates.env.globals.update(
     month_names=month_name,
     day_names=day_name,
     clock=write_clock,
+    are_settings_broken=are_settings_broken,
     evening=time(18),  # for examples of what you can type
     is_picture=is_picture,
     shape_of=shape_of,

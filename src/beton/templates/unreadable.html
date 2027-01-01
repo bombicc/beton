@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Your journal can't be opened{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/settings.css">{% endblock %}
+
+{% block content %}
+<main class="page">
+  <h1>Your journal can't be opened</h1>
+  <p>The file beton.db may be damaged, or Beton may not use its folder: {{ data_dir }}</p>
+  {% if copies %}
+    <p>Beton keeps a copy from each day. Choose the last one that was good:</p>
+    {% include "go_back.html" %}
+  {% else %}
+    <p>If you have an export, move beton.db to another folder, open Beton again and import it in <a href="/settings#data">Settings</a>.</p>
+  {% endif %}
+</main>
+{% endblock %}

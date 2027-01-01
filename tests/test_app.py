@@ -3,8 +3,8 @@ from datetime import date, time, timedelta
 import pytest
 from conftest import use_modules
 
+from beton.backups import back_up
 from beton.calendar import Square
-from beton.database import back_up
 from beton.preferences import settings_file
 from beton.reading import read_plan
 
@@ -193,6 +193,15 @@ def test_a_typing_mistake_in_the_settings_file_loses_nothing(client):
     settings_file().write_text('{"habits": ["Swim"],}')
     client.post("/settings/choices", data={"theme": "dark"})
     assert "Swim" in settings_file().with_suffix(".broken.json").read_text()
+
+
+def test_a_mistake_in_the_settings_file_is_told(client):
+    told = "There is a mistake in settings.json"
+    assert told not in client.get("/").text
+    settings_file().write_text('{"habits": ["Swim"],}')
+    assert told in client.get("/").text
+    client.post("/settings/choices", data={"theme": "dark"})
+    assert told not in client.get("/").text
 
 
 def test_a_day_is_backed_up_while_beton_keeps_running(client, tmp_path):

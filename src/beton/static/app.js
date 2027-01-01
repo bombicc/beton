@@ -44,7 +44,8 @@ for (const [failure, advice] of [
     const isWriting = target.matches(SAVES_ITSELF);
     const isReading = detail.requestConfig.verb === "get" || target.matches(".search");
     if (isWriting && !isRefused) unsaved.add(target);
-    find("#save-error").textContent = isReading ? `Beton didn't answer. ${advice}`
+    find("#save-error").textContent = detail.xhr.status === 507 ? detail.xhr.responseText
+      : isReading ? `Beton didn't answer. ${advice}`
       : !isWriting ? `Not saved. ${advice}`
       : isRefused ? "Not saved. Copy your words, then reload the page."
       : "Not saved yet. Start Beton again, and keep this page open.";
