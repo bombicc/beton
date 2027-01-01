@@ -228,6 +228,8 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
   #quick .button { flex: 1; padding-inline: .5rem; text-align: center; }
 
   #menu.open { justify-content: safe end; height: auto; }
+  #menu.open a { font-size: clamp(1.25rem, (100dvh - 6rem) / 16.5, 2.25rem); }
+  #menu .switches { display: none; }  /* a phone locks itself, and Settings has the theme */
   .open #more { position: sticky; bottom: 0; order: 2; align-self: stretch; background: var(--panel); text-align: right; }
 
   /* Editing a row: the fields first, then Save and Remove below them */
