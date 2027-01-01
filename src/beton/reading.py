@@ -1,7 +1,8 @@
 """Read what you type, such as "Dentist tomorrow 11:00", and write times the way you prefer."""
 
 import re
-from calendar import day_name
+from calendar import day_name, month_name
+from contextlib import suppress
 from datetime import date, datetime, time, timedelta
 
 from beton.preferences import load_preferences
@@ -11,13 +12,21 @@ CLOCK = r"((?:[01]?\d|2[0-3])[:.][0-5]\d(?:\s*[ap]m)?|(?:1[0-2]|0?[1-9])\s*[ap]m
 TIMES = rf"{CLOCK}(?:\s*(?:[-–]|to)\s*{CLOCK})?"  # noqa: RUF001
 TIME_FIRST = re.compile(rf"^(?:(?:at\s+)?{TIMES},?\s+)?(.+)$", re.IGNORECASE)
 TIME_LAST = re.compile(rf"^(.+?),?\s+(?:at\s+)?({TIMES})$", re.IGNORECASE)
+HOUR_LAST = re.compile(r"^(.+?),?\s+at\s+([01]?\d|2[0-3])[.!]*$", re.IGNORECASE)
 SHARED_HALF = re.compile(
     r"\b(\d{1,2})([:.]\d\d)?(?=\s*(?:[-–]|to)\s*(\d{1,2})([:.]\d\d)?\s*([ap]m)\b)",  # noqa: RUF001
     re.IGNORECASE,
 )
 
 WEEKDAYS = [name.lower() for name in day_name]
-DAY = rf"(?P<which>on\s+|this\s+|next\s+)?(?P<day>today|tomorrow|{'|'.join(WEEKDAYS)})"
+MONTHS = [name.lower() for name in month_name]  # the first one is empty
+MONTH = rf"(?:{'|'.join(f'{name[:3]}(?:{name[3:]})?' for name in MONTHS[1:])}|sept)\b"
+NUMBER = r"\d\d?(?:st|nd|rd|th|\.)?"
+DATE = rf"(?:(?:{'|'.join(f'{name}|{name[:3]}' for name in WEEKDAYS)}),?\s+)?(?:the\s+)?"
+DATE += rf"(?:{NUMBER}\s+(?:of\s+)?{MONTH}\.?|{MONTH}\.?\s+{NUMBER}(?!\w))"
+DATE += r"(?:,?\s+20\d\d\b(?![:.]\d))?"
+DAY = r"(?P<which>on\s+|this\s+|next\s+)?"
+DAY += rf"(?P<day>today|tomorrow|(?P<date>{DATE})|{'|'.join(WEEKDAYS)})"
 DAY_FIRST = re.compile(
     rf"^(?P<before>(?:at\s+)?{TIMES},?\s+)?{DAY}(?P<comma>[,:])?\s+(?P<after>.+)$", re.IGNORECASE
 )
@@ -31,41 +40,63 @@ ONLY_A_TIME = re.compile(rf"(?:at\s+)?(?:{TIMES}|\d\d?)", re.IGNORECASE)
 NOT_WHEN = {"for", "until", "till", "by", "due", "before", "after", "since", "about", "than"}
 NOT_WHEN |= {"every", "each", "from", "to", "of", "plan", "it's", "black", "good"}
 NOT_WHEN |= {"on", "this", "next"}  # "next Monday" alone
-TWO_DAYS = {"and", "or", "&", "-", "–", *WEEKDAYS, "today", "tomorrow"}  # noqa: RUF001
+TWO_DAYS = {"and", "or", "to", "&", "-", "–", *WEEKDAYS, "today", "tomorrow"}  # noqa: RUF001
+# "Trip 9 January, 12 January" and "Gym 9, 12 January" are two days too,
+# but "Dinner at 8, 9 January" isn't.
+DATE_BEFORE = re.compile(rf"\b{DATE}$", re.IGNORECASE)
+NUMBER_BEFORE = re.compile(r"(?<!\bat )\b\d\d?$", re.IGNORECASE)
+# "9 January party" is about when, but "March 5 km", "10 may be enough"
+# and "The 9 January issue" aren't.
+UNCLEAR_DATE = re.compile(r"(?i:mar|may|the\b)|\d+ may")
+# When "at 8" is in the evening and "at 6" in the morning. Otherwise 1 to 7 is after noon.
+MORNING = {"morning", "breakfast", "wake", "alarm", "sunrise"}
+EVENING = {"evening", "night", "tonight", "dinner", "party", "drinks", "film", "movie", "cinema"}
+EVENING |= {"concert", "theatre", "theater", "pub", "bed", "sleep"}
 DEADLINE = re.compile(r"\s+(?:due(?:\s+by)?|by)$", re.IGNORECASE)
 
 
 def read_day(text: str, open_day: date, is_task: bool = False) -> tuple[str, date | None]:
-    """Take the day out of "Dentist tomorrow 11:00", "Call mum on Friday" or "Friday 9:00 Gym".
+    """Take the day out of "Dentist tomorrow 11:00", "Call mum on Friday" or "Party 9 January".
 
     For a task, "Send the report by Friday" is a day too.
     """
     text = write_both_halves(text.strip())
     if match := DAY_LAST.match(text):
         before = DEADLINE.sub("", match["before"]) if is_task else match["before"]
-        if before.split()[-1].lower().rstrip(",") in NOT_WHEN | TWO_DAYS:
+        if before.split()[-1].lower().rstrip(",") in NOT_WHEN | TWO_DAYS or DATE_BEFORE.search(
+            before
+        ):
+            return text, None
+        if match["date"] and NUMBER_BEFORE.search(before):
             return text, None
     elif match := DAY_FIRST.match(text):
         # "Monday blues" isn't about when, but "Monday, blues" and "Monday 20:00 blues" are.
         is_clear = match["before"] or match["which"] or match["comma"]
         is_clear = is_clear or match["day"].lower() in ("today", "tomorrow")
+        is_clear = is_clear or (match["date"] and not UNCLEAR_DATE.match(match["date"]))
         is_clear = is_clear or TIME_FIRST.match(match["after"])[1]
         if not is_clear or match["after"].split()[0].lower() in TWO_DAYS:
             return text, None
         before = match["before"]
     else:
         return text, None
-    part = (match.groupdict().get("part") or "").lower() if not match["after"] else ""
+    day = find_date(match["date"]) if match["date"] else find_day(match, open_day)
+    if not day:
+        return text, None
+    part = (match.groupdict().get("part") or "").lower()
+    if match["after"] and not HOUR_LAST.match("-" + match["after"]):
+        part = ""  # "tomorrow morning 7:00" doesn't need it, but "tomorrow morning at 7" does
     part = "at night" if part == "night" else part and f"in the {part}"
     words = [before, part, (match["after"] or "").lstrip(",")]
     words = " ".join(" ".join(filter(None, words)).split())
     if ONLY_A_TIME.fullmatch(words):
         return text, None
-    return words, find_day(match["day"].lower(), (match["which"] or "").strip().lower(), open_day)
+    return words, day
 
 
-def find_day(name: str, which: str, open_day: date) -> date:
+def find_day(match: re.Match, open_day: date) -> date:
     """The first day with this name, from the open day on. "Next Friday" is a week later."""
+    name, which = match["day"].lower(), (match["which"] or "").strip().lower()
     if name in ("today", "tomorrow"):
         return date.today() + timedelta(days=name == "tomorrow")
     number = WEEKDAYS.index(name)
@@ -74,20 +105,39 @@ def find_day(name: str, which: str, open_day: date) -> date:
     return open_day + timedelta(days=(number - open_day.weekday()) % 7)
 
 
+def find_date(text: str) -> date | None:
+    """Read "9 January", "Jan 9th" or "9 January 2028". Without a year it is the next one."""
+    number = int(re.search(r"\b\d\d?(?!\d)", text)[0])
+    [name] = re.findall(MONTH, text, re.IGNORECASE)
+    month = next(n for n, each in enumerate(MONTHS) if each and name.lower().startswith(each[:3]))
+    year = re.search(r"20\d\d$", text)
+    this_year = date.today().year
+    for each in [int(year[0])] if year else range(this_year, this_year + 9):
+        with suppress(ValueError):  # there is no 30 February
+            day = date(each, month, number)
+            if year or day >= date.today():
+                return day
+    return None
+
+
 def write_day(day: date) -> str:
-    """Write "today", "tomorrow" or "Friday, 8 January"."""
+    """Write "today", "tomorrow" or "Friday, 8 January", and the year if it is another one."""
     near = {0: "today", 1: "tomorrow"}
-    return near.get((day - date.today()).days, f"{day:%A}, {day.day} {day:%B}")
+    year = "" if day.year == date.today().year else f" {day.year}"
+    return near.get((day - date.today()).days, f"{day:%A}, {day.day} {day:%B}{year}")
 
 
 def read_plan(text: str, day: date) -> PlanItem | None:
-    """Read text such as "Gym", "18:00 Gym", "6-7pm Gym", "18:00-19:30 Gym" or "Gym at 6pm"."""
+    """Read text such as "Gym", "18:00 Gym", "6-7pm Gym", "18:00-19:30 Gym" or "Gym at 6"."""
     text = write_both_halves(text.strip())
     match = TIME_FIRST.match(text)
     if match and not match[1]:
         match = TIME_FIRST.match(TIME_LAST.sub(r"\2 \1", text))
     if not match:
         return None
+    only_hour = None if match[1] else HOUR_LAST.match(text)
+    if only_hour and (start := read_hour(only_hour[2], text)):
+        return PlanItem(day=day, title=only_hour[1], start=start)
     start, end, title = match.groups()
     return PlanItem(
         day=day,
@@ -105,6 +155,16 @@ def write_both_halves(text: str) -> str:
         return match[0] + match[5] if first < second else match[0]
 
     return SHARED_HALF.sub(add_half, text, count=1)
+
+
+def read_hour(number: str, text: str) -> time | None:
+    """Read the 7 of "Gym at 7", if it is clear which half of the day is meant."""
+    hour, words = int(number), set(re.findall(r"\w+", text.lower()))
+    if number.startswith("0") or hour > 12 or words & MORNING:
+        return time(hour)
+    if words & EVENING:
+        return time(hour + 12) if 5 <= hour < 12 else None  # "Sleep at 12" is the next day
+    return time(hour + 12 if hour <= 7 else hour)
 
 
 def read_clock(text: str) -> time:

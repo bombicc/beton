@@ -25,7 +25,12 @@
               {% for value, name in {"never": "Doesn't repeat", "daily": "Every day", "weekdays": "Weekdays", "weekly": "Every " ~ day_names[day.weekday()]}.items() %}<option value="{{ value }}" {{ "selected" if value == rhythm }}>{{ name }}</option>{% endfor %}
             </select>
           {% endif %}
-          {% if rhythm %}<p>A new text or time also changes the days after. A new day moves only this one.</p>{% endif %}
+          {% if rhythm %}
+            <div class="choices" role="radiogroup" aria-label="What changes">
+              <label><input type="radio" name="later" value="false" checked>Only this day</label>
+              <label><input type="radio" name="later" value="true">The days after it too</label>
+            </div>
+          {% endif %}
           {{ save() }}
         </form>
       </li>

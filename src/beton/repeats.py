@@ -58,61 +58,110 @@ def days_between(first: date, last: date) -> list[date]:
     return [first + timedelta(days=number) for number in range((last - first).days + 1)]
 
 
-def change_item(database: Session, item: PlanItem, new: PlanItem, every: str | None) -> bool:
-    """Correct an item and how often it repeats. Later days follow, earlier ones stay.
+def change_item(
+    database: Session,
+    item: PlanItem,
+    new: PlanItem,
+    every: str | None,
+    day: date,
+    later: bool,
+) -> bool:
+    """Correct an item, its day and how often it repeats. Earlier days always stay.
 
-    Says whether other days may have changed with it.
+    Other days get the new text, and a weekly item its new weekday, only if "later" is true.
+    Says whether other days may have changed.
     """
     repeat = repeats_on(database, item.day).get(item.id)
     before = repeat.every if repeat else NEVER
     every = every or before
-    if (item.title, item.start, item.end, before) == (new.title, new.start, new.end, every):
+    is_same = text_of(item) == text_of(new) and item.day == day
+    if every == before and (is_same or not repeat or not later):
+        copy_text(new, item)
+        item.day = day
+        database.add(item)
+        database.commit()
         return False
     if repeat:  # earlier days nobody looked at yet still get the old text
         fill_days(database, repeat.since, item.day - timedelta(days=1))
     with one_at_a_time(database):
+        old_day, item.day = item.day, day
         copy_text(new, item)
         database.add(item)
-        if every != NEVER:
-            repeat = repeat or start_repeat(database, item)
-            copy_text(new, repeat)
-            repeat.every, repeat.since = every, item.day
-            database.add(repeat)
-            for filled, later in untouched_after(database, repeat, item.day):
-                if falls_on(repeat, later.day):
-                    copy_text(new, later)
-                else:
-                    database.delete(filled)
-                    database.delete(later)
-        elif repeat:
-            for _filled, later in untouched_after(database, repeat, item.day):
-                database.delete(later)
-            database.exec(delete(RepeatDay).where(RepeatDay.repeat_id == repeat.id))
-            database.delete(repeat)
+        if repeat:
+            change_repeat(database, repeat, item, every, old_day, later)
+        else:
+            start_repeat(database, item, every)
         database.commit()
-    return repeat is not None
+    return True
+
+
+def change_repeat(
+    database: Session, repeat: Repeat, item: PlanItem, every: str, old_day: date, later: bool
+) -> None:
+    """Change the days after one that was changed already."""
+    following = untouched_after(database, repeat, old_day)
+    rows = delete(RepeatDay).where(RepeatDay.repeat_id == repeat.id)
+    if every == NEVER:
+        for other in following:
+            database.delete(other)
+        database.exec(rows)
+        database.delete(repeat)
+        return
+    start = old_day
+    if later:
+        copy_text(item, repeat)
+        if every == "weekly" and item.day != old_day:
+            start = item.day
+            database.exec(rows.where(RepeatDay.day.in_([old_day, start])))
+            database.add(RepeatDay(repeat_id=repeat.id, day=start, plan_id=item.id))
+    repeat.every, repeat.since = every, first_day(every, start, repeat.since)
+    database.add(repeat)
+    for other in following:
+        if not falls_on(repeat, other.day) or start == other.day != old_day:
+            database.exec(rows.where(RepeatDay.plan_id == other.id))
+            database.delete(other)
+        elif later:
+            copy_text(item, other)
+
+
+def text_of(item: PlanItem | Repeat) -> tuple:
+    return item.title, item.start, item.end
 
 
 def copy_text(source: PlanItem, target: PlanItem | Repeat) -> None:
     target.title, target.start, target.end = source.title, source.start, source.end
 
 
-def start_repeat(database: Session, item: PlanItem) -> Repeat:
-    repeat = Repeat(title=item.title, every=NEVER, since=item.day)
+def start_repeat(database: Session, item: PlanItem, every: str) -> None:
+    """From a past day it starts today, so the days between stay as they were."""
+    skip_day(database, item)  # a repeat it came from must not change or remove it anymore
+    repeat = Repeat(every=every, since=first_day(every, item.day, date.today()))
+    copy_text(item, repeat)
     database.add(repeat)
     database.flush()  # gives the repeat its id
     database.add(RepeatDay(repeat_id=repeat.id, day=item.day, plan_id=item.id))
-    return repeat
 
 
-def untouched_after(database: Session, repeat: Repeat, day: date) -> list:
-    """The items of later days, without those you ticked or gave another day."""
-    return database.exec(
-        select(RepeatDay, PlanItem)
-        .join(PlanItem, PlanItem.id == RepeatDay.plan_id)
+def first_day(every: str, day: date, earliest: date) -> date:
+    """The day itself, or if that is too early, the first one after it with the same rhythm."""
+    first = max(day, earliest)
+    while first != day and (
+        (every == "weekly" and first.weekday() != day.weekday())
+        or (every == "weekdays" and first.weekday() > 4)
+    ):
+        first += timedelta(days=1)
+    return first
+
+
+def untouched_after(database: Session, repeat: Repeat, day: date) -> list[PlanItem]:
+    """The items of later days, without those you ticked, moved or gave another text."""
+    found = database.exec(
+        select(PlanItem)
+        .join(RepeatDay, PlanItem.id == RepeatDay.plan_id)
         .where(RepeatDay.repeat_id == repeat.id, RepeatDay.day > day)
         .where(PlanItem.day == RepeatDay.day, ~PlanItem.done)
-    ).all()
+    )
+    return [item for item in found if text_of(item) == text_of(repeat)]
 
 
 def skip_day(database: Session, item: PlanItem) -> None:
