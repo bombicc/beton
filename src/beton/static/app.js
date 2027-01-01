@@ -480,6 +480,14 @@ document.addEventListener("submit", (event) => {
   addTyped().finally(() => event.target.submit());
 });
 
+// An empty date looks empty.
+function markEmptyDates() {
+  for (const field of document.querySelectorAll("[type^=date]")) field.classList.toggle("no-date", !field.value && !field.validity.badInput);
+}
+markEmptyDates();
+for (const name of ["input", "htmx:afterSettle"]) document.addEventListener(name, markEmptyDates);
+document.addEventListener("reset", () => setTimeout(markEmptyDates));
+
 // Scrolling with the mouse over a number must not change it.
 document.addEventListener("wheel", ({ target }) => {
   if (target.type === "number" && target === document.activeElement) target.blur();

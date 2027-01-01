@@ -1,16 +1,16 @@
 .new-note { display: flex; align-items: center; gap: 1.5rem; }
 
 /* The list: title, first words, date */
-.notes a { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 5.5rem; gap: 1.5rem; padding: .7rem 0; text-decoration: none; transition: color var(--quick); }
+.notes a { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 6.25rem; gap: 1.5rem; padding: .7rem 0; text-decoration: none; transition: color var(--quick); }
 .notes a:hover { color: var(--colour-text); }
-.notes time { text-align: right; }
+.notes time { text-align: right; white-space: nowrap; }
 .notes strong { font-weight: 580; overflow-wrap: anywhere; }
 .notes span { overflow: hidden; color: var(--soft); text-overflow: ellipsis; white-space: nowrap; }
 
 /* One note */
 .note { max-width: 46rem; }
 .note h1 { margin-top: .5rem; padding-bottom: 0; line-height: .95; }
-.note h1 textarea { display: block; width: 100%; padding-bottom: .2em; outline: 0; resize: none; letter-spacing: inherit; field-sizing: content; }
+.note h1 textarea { display: block; width: 100%; margin-top: -.15em; padding: .15em 0 .2em; outline: 0; resize: none; letter-spacing: inherit; field-sizing: content; }
 .note #text { min-height: 50vh; margin-top: 1rem; }
 
 @media (max-width: 44em) {

@@ -32,11 +32,12 @@ ul { padding: 0; list-style: none; }
 a { color: inherit; text-underline-offset: .2em; }
 :focus-visible { outline: 2px solid var(--colour); outline-offset: 3px; }
 ::placeholder { color: var(--soft); opacity: 1; }
+[type^="date"].no-date:not(:focus) { color: var(--soft); }  /* Safari writes today in it */
 
 h1, #calendar h2 {
   margin: 0 0 -.2em -.04em;
   padding: .02em .06em .2em .04em;
-  overflow: clip;
+  overflow: clip visible;  /* an accent on a capital stands out above the line */
   --title: min(clamp(3rem, 5vw, 4.5rem), max(2.25rem, 12dvh));
   font-size: var(--title);
   font-weight: 680;
@@ -97,8 +98,8 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .quiet::after { content: ""; position: absolute; inset: -.45rem -.375rem; }  /* a click just beside the word counts too */
 /* Pointing at words you can click colours them */
 @media (hover: hover) { :is(.quiet, summary, select, .rows li > a, .page p a):hover { color: var(--colour-text); transition-duration: 0s; } }
-.actions { display: flex; gap: .75rem; opacity: 0; transition: opacity var(--quick); }
-:is(li, header):hover > .actions, .actions:focus-within { opacity: 1; transition-duration: 0s; }
+.actions { display: flex; gap: .75rem; }
+.actions a { text-decoration: none; }
 .add { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; }
 .add:focus { border-color: var(--colour); }
 
@@ -121,11 +122,15 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 .choices label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .choices [type="radio"] { position: absolute; appearance: none; }
 
-/* Edit: a row makes place for its form */
+/* Edit has its own place and is always there, so nothing flickers under the mouse.
+   A row makes place for its form, and only then shows Remove. */
 .change { display: none; flex: 1; align-items: center; gap: 1rem; }
 .save { display: flex; gap: .75rem; margin-left: auto; }
 .editing > * { display: none; }
 .editing > .change { display: flex; }
+.actions button:not(.edit), .editing .edit { display: none; }
+.editing > .actions { display: flex; order: 1; }
+.editing .actions button:not(.edit) { display: block; }
 .gone, section:has(> .gone) { opacity: 0; transition: opacity var(--quick); }  /* just before a removed row leaves the list */
 
 /* What you clicked in Search */
@@ -226,7 +231,7 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
   .notice { bottom: calc(var(--bar) + 1rem); width: calc(100% - 2 * var(--gap)); }
 
   #menu { position: fixed; inset: auto 0 0; justify-content: space-between; gap: 0; height: var(--bar); padding: 0 var(--gap) env(safe-area-inset-bottom); }
-  #menu:not(.open) a, #more { padding: .9rem 0; font-size: 1.0625rem; line-height: 1.6; letter-spacing: -.03em; }
+  #menu:not(.open) a, #more { padding: .9rem 0; font-size: min(1.0625rem, 4.9vw); line-height: 1.6; letter-spacing: -.03em; }
   #add-anything { margin: 0; padding: .5rem .8rem; }
   #menu:not(.open, :has(#add-anything)) #more { margin: 0; }
 
@@ -247,20 +252,10 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
   .rows .editing > .actions { margin-left: 0; }
 }
 
-/* A mouse: Edit and Remove wait in the empty middle of a row, so the rest lines up on the right */
-@media (hover: hover) and (min-width: 44.01em) {
-  .rows li > :is(time, small, strong, .track, .quiet, [type="range"], output) { order: 1; }
-}
-
-/* Fingers: nothing hides until you point at it, and everything is big enough to hit.
-   Edit is always there. Remove appears once you edit. */
+/* Fingers: everything is big enough to hit */
 @media (hover: none) {
   .quiet, summary { min-height: 2.75rem; align-content: center; }
   .switches button, [type="date"] { min-height: 2.75rem; }
   a.quiet { display: inline-block; }
-  .actions { opacity: 1; }
-  .actions button:not(.edit), .editing .actions .edit { display: none; }
-  .editing > .actions { display: flex; order: 1; }
-  .editing .actions button:not(.edit) { display: block; }
   .button:hover, #add-anything:hover { background: var(--colour); color: #fff; }
 }

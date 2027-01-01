@@ -4,6 +4,9 @@
 .new-resource:focus-within { border-color: var(--colour); }
 #topics header h2 { font-size: 1.5rem; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere; }
 #topics header .actions { margin-top: .4rem; }
+#topics header.editing { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; }
+#topics header.editing > .change { display: contents; }
+#topics header .save { margin: 0; }
 .rows li { align-items: center; }
 .rows li > :is(a, span) { flex: 1; min-width: 0; padding: .6rem 0; overflow-wrap: anywhere; }
 .rows li > a { flex: 0 1 auto; margin-right: auto; }  /* beside the words is not the link */

@@ -17,15 +17,10 @@
 .top .strip small { font-size: .8125rem; white-space: nowrap; }
 .top .now { color: var(--ink); font-weight: 640; }
 
-/* Edit has its own place and is always there, so nothing flickers under the mouse. Up and Remove appear once you edit. */
-.strips .actions { justify-self: end; opacity: 1; }
-.strips .actions .quiet:not(.edit) { display: none; }
+.strips .actions { justify-self: end; }
 .strips .editing { display: flex; }
 .strips .editing > .strip { display: none; }
 .strips .editing > .change { min-height: 2.75rem; }
-.strips .editing > .actions { display: flex; order: 1; }
-.strips .editing .edit { display: none; }
-.strips .editing .actions .quiet:not(.edit) { display: block; }
 .change .hours { width: 3rem; padding: .65rem 0; border-bottom: 1px solid var(--line); outline: 0; text-align: center; }
 .change .hours:focus { border-color: var(--colour); }
 
