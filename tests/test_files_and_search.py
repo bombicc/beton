@@ -104,6 +104,8 @@ def test_search_knows_the_names_of_files_habits_and_goals(client):
     upload(client, "Swimming course.pdf")
     client.post("/lists/habits", data={"entry": "Swim far"})
     client.post("/goals", data={"measure": "own", "period": "year", "title": "Swim a kilometre"})
+    client.post("/goals", data={"measure": "journal", "period": "week", "target": 2})
+    assert "/goals#row-2" in client.post("/search", data={"words": "days written"}).text
     page = client.post("/search", data={"words": "swim"}).text
     for link in (f"/day/{TODAY}#file-1", "/habits#strip-Swim%20far", "/goals#row-1"):
         assert f'href="{link}"' in page
@@ -162,6 +164,12 @@ def test_search_ignores_accents_and_capitals(client):
     client.post("/tasks", data={"title": "Întâlnire cu Ștefan"})
     for words in ("ștefan", "STEFAN", "intalnire"):
         assert "Întâlnire cu Ștefan" in client.post("/search", data={"words": words}).text
+
+
+def test_search_knows_letters_that_are_hard_to_type(client):
+    client.post("/tasks", data={"title": "Flight to Łódź, then Tromsø"})
+    for words in ("lodz", "tromso", "Łódź"):
+        assert "Flight to Łódź" in client.post("/search", data={"words": words}).text
 
 
 def test_iphone_photos_become_pictures(client):

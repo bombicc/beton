@@ -11,11 +11,11 @@ from sqlmodel import Session, func, or_, select
 
 from beton.database import plain
 from beton.files import is_picture
+from beton.goals import goal_progress
 from beton.preferences import load_preferences
 from beton.tables import (
     Application,
     Attachment,
-    Goal,
     JournalPage,
     Note,
     PlanItem,
@@ -112,8 +112,9 @@ def search(database: Session, words: str) -> list[Result]:
         ]
     if "goals" not in disabled:
         results += [
-            Result("Goal", goal.title, f"/goals#row-{goal.id}")
-            for goal in matches(Goal, Goal.title)
+            Result("Goal", each.title, f"/goals#row-{each.goal.id}")
+            for each in goal_progress(database)
+            if all(word in plain(each.title) for word in every_word)
         ]
     if "habits" not in disabled:
         results += [

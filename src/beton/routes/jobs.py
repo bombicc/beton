@@ -91,7 +91,10 @@ def change_details(
 
 @router.put("/{application_id}/history/{change_id}")
 def correct_history(
-    database: Database, application_id: int, change_id: int, day: Annotated[date, Form()]
+    database: Database,
+    application_id: int,
+    change_id: int,
+    day: Annotated[date, Form(ge=date(2000, 1, 1), le=date(2999, 12, 31))],
 ):
     """Say when it really happened, for what you add later."""
     change = find(database, StageChange, change_id)

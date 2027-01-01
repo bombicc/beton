@@ -17,7 +17,7 @@
     <div class="days">
       <div class="names">{% for name in day_names %}<small>{{ name[:3] }}</small>{% endfor %}</div>
       {% for square in year.squares %}<a class="{{ square.style }}" {% if square.shade %}style="--shade: {{ square.shade }}%"{% endif %} href="/day/{{ square.day }}" tabindex="-1"><span>{{ day_names[square.day.weekday()][:3] }} {{ short_date(square.day) }}{{ ": " ~ square.label if square.label }}</span></a>{% endfor %}
-      <div class="averages">{% for number in range(7) %}<small><b>{{ day_names[number][:3] }}</b> {{ year.scale.short(year.weekdays[number]) if number in year.weekdays }}</small>{% endfor %}</div>
+      <div class="averages">{% for number in range(7) %}<small><b>{{ day_names[number][:3] }}</b> {{ year.scale.short(year.weekdays[number]) if number in year.weekdays and year.has_average }}</small>{% endfor %}</div>
     </div>
 
     {% if year.has_enough %}

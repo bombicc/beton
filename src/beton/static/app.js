@@ -32,7 +32,8 @@ document.addEventListener("htmx:afterRequest", ({ detail, target }) => {
   if (target.matches(".details")) {
     for (const field of target.querySelectorAll("input:valid")) field.defaultValue = field.value;
   }
-  if (target.matches(SAYS_SAVED) && saved === typed) find("#saved").textContent = "Saved";
+  const isComplete = !target.matches(".details:has(:invalid)");
+  if (target.matches(SAYS_SAVED) && saved === typed && isComplete) find("#saved").textContent = "Saved";
 });
 
 for (const [failure, advice] of [
@@ -292,6 +293,7 @@ document.addEventListener("htmx:confirm", async (event) => {
 let openLists = [];
 let byKeyboard = false;
 let places = [];  // the row you are in, or the ones next to it if you remove it
+let button;  // what you used in it
 let moving;  // the row that goes up, and what you typed in it
 
 document.addEventListener("htmx:beforeRequest", ({ detail }) => {
@@ -299,7 +301,9 @@ document.addEventListener("htmx:beforeRequest", ({ detail }) => {
   const focused = document.activeElement;
   byKeyboard = focused.matches(":focus-visible") && !focused.closest("dialog");
   const row = focused.closest(".editable[id]");
-  places = [row, row?.nextElementSibling, row?.previousElementSibling].map((each) => each?.id);
+  const all = [...document.querySelectorAll(".editable[id]")];
+  places = row ? [0, 1, -1].map((step) => all[all.indexOf(row) + step]?.id) : [];
+  button = focused.matches(".tick") ? ".tick" : ".edit";
   const isUp = detail.elt.id.startsWith("up-");
   if (isUp) moving = { id: detail.elt.id, row: detail.elt.closest(".editable").id, name: detail.elt.closest(".editable").querySelector(".change .add").value };
 });
@@ -318,8 +322,8 @@ document.addEventListener("htmx:afterSettle", () => {
     return;
   }
   if (!byKeyboard || document.activeElement !== document.body) return;
-  const row = places.map((id) => id && document.getElementById(id)).find(Boolean);
-  (row?.querySelector(".edit") ?? find("main .add:not(.change *)"))?.focus();
+  const row = places.map((id) => id && document.getElementById(id)).find((each) => each?.checkVisibility());
+  (row?.querySelector(button) ?? find("main .add:not(.change *)"))?.focus();
 });
 
 // New colours are there all at once, or some parts would fade behind the rest.
@@ -513,7 +517,8 @@ if (location.hash && localStorage.getItem("searchInNewTab")) {
 
 // A result opens at its exact place. Words inside a text field get selected, but typing doesn't replace them.
 
-const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/[‘’]/g, "'").replace(/[“”„]/g, '"').toLowerCase();
+const ALIKE = { "‘": "'", "’": "'", "“": '"', "”": '"', "„": '"', ł: "l", ø: "o", đ: "d" };  // as in database.py
+const plain = (text) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[‘’“”„łøđ]/g, (letter) => ALIKE[letter]);
 
 // Some letters, like the heart in an emoji or an accent, are longer or shorter once they are plain.
 function placesOf(text) {
@@ -527,10 +532,10 @@ function placesOf(text) {
 }
 
 // Where most of the words are close to each other, or else the first of them. The same as in search.py.
-function findTogether(value) {
+function findTogether(value, words = searched()) {
   const text = [...value].map(plain).join("");
   const found = [];
-  for (const word of new Set(searched())) {
+  for (const word of new Set(words)) {
     for (let at = text.indexOf(word), n = 0; at >= 0 && n < 200; at = text.indexOf(word, at + word.length), n++) found.push({ at, word });
   }
   if (!found.length) return;
@@ -541,8 +546,10 @@ function findTogether(value) {
 }
 
 function selectFound() {
+  const name = plain([...document.querySelectorAll(".details :is([name=company], [name=role])")].map(({ value }) => value).join(" "));
+  const others = searched().filter((word) => !name.includes(word));  // the results show where these are
   for (const field of document.querySelectorAll("#text, .note textarea, .details :is(input:not([type]), textarea)")) {
-    const found = findTogether(field.value);
+    const found = findTogether(field.value, others.length ? others : searched());
     if (!found) continue;
     const [start, end] = found;
     if (field.matches("textarea")) scrollToLetter(field, start);
@@ -751,11 +758,12 @@ if (calendar) {
   // In a short window the calendar scrolls, so start at the open day.
   if (calendar.scrollHeight > calendar.clientHeight) calendar.querySelector(".open")?.scrollIntoView({ block: "nearest" });
 
-  // "Week" and "Month" go to the open day, if the calendar shows it.
+  // "Week", "Month" and "Year" go to the open day, if the calendar shows it.
   document.addEventListener("htmx:configRequest", ({ detail }) => {
     const isInYear = find(".year") && find("#calendar h2").textContent === openDay().slice(0, 4);
     if (!find(".square.open") && !isInYear) return;
     if (detail.elt.id === "show-week") detail.path = `/calendar/week/${openDay()}`;
+    if (detail.elt.id === "show-year") detail.path = `/calendar/${openDay().slice(0, 4)}`;
     if (detail.elt.id === "show-month") detail.path = `/calendar/${openDay().slice(0, 7).replace("-", "/")}`;
   });
 

@@ -54,9 +54,10 @@ def test_everything_you_use_has_its_own_year(client):
 
 
 def test_the_address_says_what_is_shown(client):
-    tick(client, "Read", 0)
-    client.put(f"/day/{TODAY}/rating", data={"rating": "Mood", "score": 4})
-    client.put(f"/day/{TODAY}/sleep", data={"hours": 7.5})
+    tick(client, "Read", *range(7))
+    for ago in range(7):
+        client.put(f"/day/{days_ago(ago)}/rating", data={"rating": "Mood", "score": 4})
+        client.put(f"/day/{days_ago(ago)}/sleep", data={"hours": 7.5})
     for show, sentence in {
         "": "Mood is 4.0 of 5 on average.",
         "sleep": "You sleep 7.5 hours on average.",
@@ -66,8 +67,17 @@ def test_the_address_says_what_is_shown(client):
         assert f"<h3>{sentence}</h3>" in shown(client, show)
 
 
+def test_a_few_days_are_not_an_average(client):
+    plan(client, 1, done=2)
+    page = shown(client)
+    assert "<b>1</b> day with a plan so far" in page
+    assert "<h3>1 day so far</h3>" in page
+    assert "100%" not in page.split('class="averages"')[1].split("</div>")[0]
+
+
 def test_your_plan_has_the_colours_of_the_calendar(client):
-    plan(client, 1, done=1)
+    for ago in range(1, 8):
+        plan(client, ago, done=1)
     plan(client, 0, done=0)  # today isn't over, so it doesn't count yet
     page = shown(client)
     assert "you finish 50% of your plan" in page
@@ -144,7 +154,8 @@ def test_the_best_weekday_needs_some_weeks():
 def test_a_habit_counts_from_the_day_it_began():
     done = {days_ago(3), days_ago(1)}
     assert done_or_not(done) == {days_ago(3): 1, days_ago(2): 0, days_ago(1): 1}
-    assert "4.7 days a week" in year(done_or_not(done), HABIT).sentence
+    done = {days_ago(7), days_ago(1)}
+    assert "2.0 days a week" in year(done_or_not(done), HABIT).sentence
 
 
 def test_a_week_of_a_habit_is_written_in_days():

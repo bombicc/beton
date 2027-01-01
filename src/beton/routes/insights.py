@@ -44,6 +44,9 @@ def summarise(years: list[Year], planned_today: int) -> tuple[str, str]:
     lately = years[0].last_weeks if years and years[0].id == "plan" else []
     if not lately:
         return "", "Today counts once it is over" if planned_today else "Nothing planned lately"
+    if not years[0].has_average:
+        number, *words = years[0].so_far.split()
+        return number, " ".join([words[0], "with a plan", *words[1:]])
     return years[0].scale.write(mean(lately)), f"of your plan done in the last {LATELY} weeks"
 
 
