@@ -88,7 +88,7 @@ main { min-height: 0; }
 .felt h2 { display: flex; justify-content: space-between; }
 .felt h2 a { text-decoration: none; }
 .journal { flex: 1; display: flex; flex-direction: column; }
-.journal h2 { display: flex; gap: .75rem; margin-bottom: .35rem; }
+.journal h2 { display: flex; gap: .5rem; margin-bottom: .35rem; }
 :is(.journal, .felt) .quiet { font-weight: 560; }
 
 @supports (field-sizing: content) {  /* where the text field grows by itself, a photo comes right after the last line */
