@@ -1,7 +1,7 @@
 .new-job { display: grid; grid-template-columns: 1fr 1fr auto auto; align-items: center; gap: 1.5rem; }
 
 /* Board */
-#board { overflow-x: auto; display: grid; grid-template-columns: repeat(5, minmax(9.5rem, 1fr)); border-top: 2px solid var(--ink); }
+#board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
 .stage { min-height: 60vh; padding: .75rem; border-left: 1px solid var(--line); transition: background var(--quick); }
 .stage:first-child { padding-left: 0; border: 0; }
 .stage:last-child { padding-right: 0; }
@@ -22,7 +22,7 @@
 .stages [aria-pressed="true"], .stages [aria-pressed="true"]:hover { background: var(--colour); color: #fff; }
 .hint { display: none; margin-top: .3rem; color: var(--ink); font-weight: 580; }
 :invalid + .hint { display: block; }
-.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem 2rem; }
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1.25rem 2rem; }
 .details label { color: var(--soft); font-size: .875rem; }
 .details :is(input, textarea) { display: block; width: 100%; padding: .4rem 0; border-bottom: 1px solid var(--line); outline: 0; color: var(--ink); font-size: 1.0625rem; }
 .details :is(input, textarea):focus { border-color: var(--colour); }

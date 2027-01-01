@@ -2,12 +2,11 @@
 
 .date { display: flex; justify-content: space-between; margin: -.7rem 0 1.6rem; font-weight: 520; }
 
-#plan li { position: relative; }
-#plan .actions { position: absolute; top: .6rem; right: 0; padding-left: .75rem; background: var(--paper); }
 #plan small { display: inline-block; margin-left: .3em; color: var(--soft); }  /* a ticked item's line leaves it alone */
 
-/* Editing: the text, then its day and how often */
-#plan .change { flex-wrap: wrap; gap: 0 1rem; }
+/* Editing: the text, then its day and how often, then Save and Remove */
+#plan .editing { flex-wrap: wrap; gap: 0 1rem; }
+#plan .editing > .change { display: contents; }
 #plan .change .add { flex: 1 0 100%; }
 #plan .change label { color: var(--soft); }
 #plan .change :is([type="date"], select) { padding-block: .6rem; color: var(--ink); }
@@ -55,9 +54,6 @@
 }
 @media (hover: none) {
   .habit:not(.done):hover { background-color: var(--level-0); }
-  #plan .actions { position: static; padding: 0; }
-  #plan .editing { flex-wrap: wrap; row-gap: 0; }
-  #plan .editing > .change { display: contents; }
   #plan select { min-height: 2.75rem; }
   .events a { padding: .7rem .75rem; }
   .suggestions button { width: 100%; padding: .65rem 0; border-bottom: 1px solid var(--line); }

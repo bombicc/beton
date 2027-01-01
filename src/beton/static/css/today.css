@@ -70,7 +70,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 
 /* Year */
 .year { flex: 1 0 auto; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 1.5rem var(--gap); min-height: 50cqi; }
-.year button { display: flex; flex-direction: column; gap: .45rem; font-weight: 620; transition: color var(--quick); }
+.year button { display: flex; flex-direction: column; gap: .45rem; font-size: min(1rem, 3.6cqi); font-weight: 620; transition: color var(--quick); }
 .year button:hover { color: var(--colour-text); }
 .year span { flex: 1; align-self: stretch; display: grid; grid-template: repeat(6, 1fr) / repeat(7, 1fr); gap: 2px; }
 .year i { grid-area: calc(var(--row) + 1) / calc(var(--column) + 1); background: var(--fill, var(--level-0)); }
@@ -79,7 +79,8 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 
 /* Open day */
 main { min-height: 0; }
-#day { height: 100%; overflow-y: auto; }
+#day { container-type: inline-size; height: 100%; overflow-y: auto; }
+#day h1 { font-size: min(var(--title), (100cqi - 2 * var(--gap)) / 5.1); }  /* Wednesday is the longest */
 [data-open] { display: flex; flex-direction: column; gap: 1.6rem; min-height: 100%; padding: var(--gap); }
 
 .felt { display: grid; gap: .9rem; }
@@ -112,11 +113,11 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
 .focused #text { font-size: 1.625rem; line-height: 1.5; }
 
 /* Small squares show their number, the open day says the rest. */
-@container (max-width: 26rem) { .look-back { margin: .6rem 0 0; } }
+@container (max-width: 29rem) { .look-back { margin: .6rem 0 0; } }
 @container (max-width: 30rem) {
   .square { padding: .4rem; }
   .square b { font-size: 1.125rem; }
-  .square.today small { font-size: .6875rem; }
+  .square.today small { font-size: min(.6875rem, 3.2cqi); }
   .square small { position: absolute; clip-path: inset(50%); }
   .week > li { grid-template-columns: 5.5rem minmax(0, 1fr); }
   .week .square { flex-direction: column-reverse; justify-content: flex-end; align-items: start; gap: .15rem; padding: .5rem; }
@@ -136,11 +137,12 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 66em) {
   body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); }
   #menu { grid-column: 1 / -1; }
+  #calendar h2 { font-size: min(var(--title), 170cqi / var(--letters)); }
   .focused main { grid-row: 1 / -1; }
   .week { flex: 1 0 auto; grid-auto-rows: auto; }
   .wall { flex: none; grid-auto-rows: clamp(2.75rem, 11dvh, 7.5rem); }
   .year { min-height: 22rem; max-height: 36rem; gap: 1.5rem 1rem; }
-  .year button { font-size: .875rem; }
+  .year button { font-size: min(.875rem, 3.6cqi); }
 }
 
 /* Phones: a small calendar with the open day right below it */
@@ -156,6 +158,7 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   .square small { position: absolute; clip-path: inset(50%); }
   .week > li { min-height: 3.5rem; }
   .year { grid-template: none / repeat(3, minmax(0, 1fr)); gap: 1rem; max-height: none; }
+  .year button { font-size: .875rem; }
   .year span { flex: none; aspect-ratio: 7 / 6; }
   #day { height: auto; overflow: visible; }
   #day h1 { scroll-margin: 1.5rem 0 24rem; }

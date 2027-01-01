@@ -70,7 +70,7 @@
 @media (max-width: 44em) {
   #your-year h3 { font-size: 1.5rem; }
   .together { grid-template-columns: minmax(0, 1fr); }
-  .key { display: block; margin: .5rem 0 0; }
+  .key { display: block; margin: .5rem 0 0; white-space: normal; }
   .key i:first-child { margin-left: 0; }
 }
 
