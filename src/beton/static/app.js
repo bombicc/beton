@@ -276,14 +276,18 @@ document.addEventListener("keydown", ({ key, target }) => {
 
 document.addEventListener("input", ({ target }) => { target.closest("[data-saved]")?.removeAttribute("data-saved"); });
 document.addEventListener("htmx:confirm", async (event) => {
-  const { target, elt, issueRequest } = event.detail;
+  const { target, elt, verb, triggeringEvent, issueRequest } = event.detail;
+  if (verb === "delete" && triggeringEvent?.detail > 1) return event.preventDefault();  // a double click on Edit
   if (elt.matches("[type=range]") && Number(elt.value) < 100) return;  // the list stays, so Cancel still works
   const forms = [...target.querySelectorAll(".editing > .change:not([data-saved])")];
   const others = forms.filter((form) => !form.parentElement.contains(elt) && form.checkValidity());
   if (!others.length) return;
   event.preventDefault();
   for (const form of forms) form.dataset.saved = "";  // or two open ones would keep saving each other
-  for (const form of others) await htmx.ajax("PUT", form.getAttribute("hx-put"), { source: form, swap: "none" });
+  for (const form of others) {
+    await htmx.ajax("PUT", form.getAttribute("hx-put"), { source: form, swap: "none" });
+    await joining;
+  }
   issueRequest();
 });
 
@@ -293,6 +297,7 @@ document.addEventListener("htmx:confirm", async (event) => {
 let openLists = [];
 let byKeyboard = false;
 let places = [];  // the row you are in, or the ones next to it if you remove it
+let renamed;  // the place of a row that may get another id
 let button;  // what you used in it
 let moving;  // the row that goes up, and what you typed in it
 
@@ -303,6 +308,7 @@ document.addEventListener("htmx:beforeRequest", ({ detail }) => {
   const row = focused.closest(".editable[id]");
   const all = [...document.querySelectorAll(".editable[id]")];
   places = row ? [0, 1, -1].map((step) => all[all.indexOf(row) + step]?.id) : [];
+  renamed = detail.requestConfig.verb === "put" ? all.indexOf(row) : -1;
   button = focused.matches(".tick") ? ".tick" : ".edit";
   const isUp = detail.elt.id.startsWith("up-");
   if (isUp) moving = { id: detail.elt.id, row: detail.elt.closest(".editable").id, name: detail.elt.closest(".editable").querySelector(".change .add").value };
@@ -322,7 +328,8 @@ document.addEventListener("htmx:afterSettle", () => {
     return;
   }
   if (!byKeyboard || document.activeElement !== document.body) return;
-  const row = places.map((id) => id && document.getElementById(id)).find((each) => each?.checkVisibility());
+  const [same, ...others] = places.map((id) => id && document.getElementById(id));
+  const row = [same, document.querySelectorAll(".editable[id]")[renamed], ...others].find((each) => each?.checkVisibility());
   (row?.querySelector(button) ?? find("main .add:not(.change *)"))?.focus();
 });
 
@@ -454,8 +461,12 @@ function tell(text) {
 }
 
 document.addEventListener("tell", ({ detail }) => tell(detail.value));  // Beton answered with something to say
+let joining;
 document.addEventListener("ask", ({ target: form, detail }) => {  // or with a question
-  if (confirm(detail.value)) htmx.ajax("PUT", form.getAttribute("hx-put"), { source: form, values: { join: true } });
+  if (!confirm(detail.value)) return;
+  const more = "saved" in form.dataset ? { swap: "none" } : {};  // the list is about to be replaced anyway
+  const join = () => htmx.ajax("PUT", form.getAttribute("hx-put"), { source: form, values: { join: true }, ...more });
+  joining = Promise.resolve().then(join);  // once the form's first request is over, or htmx doesn't wait for this one
 });
 
 // "Finish" in the evening review and "Start my first day" also add what is still in a text field.

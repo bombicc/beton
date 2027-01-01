@@ -5,12 +5,12 @@
 <li id="task-{{ task.id }}" class="editable {{ 'done' if done }}">
   <button id="tick-{{ task.id }}" class="tick" hx-post="/tasks/{{ task.id }}/done" hx-swap="outerHTML swap:.2s" hx-on::before-on-load="if (event.detail.xhr.status < 400) this.closest('li').classList.toggle('done')" aria-pressed="{{ 'true' if done else 'false' }}"><i></i><span>{{ task.title }}</span></button>
   {{ caller() }}
-  {{ actions(task.title, "/tasks/%d" % task.id) }}
   <form class="change" hx-put="/tasks/{{ task.id }}">
     <input class="add" name="title" value="{{ task.title }}" required autocomplete="off" aria-label="Task">
     <input type="date" name="due" value="{{ task.due or '' }}" min="2000-01-01" max="2999-12-31" aria-label="Due">
     {{ save() }}
   </form>
+  {{ actions(task.title, "/tasks/%d" % task.id) }}
 </li>
 {% endmacro %}
 

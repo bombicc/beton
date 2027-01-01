@@ -16,7 +16,6 @@
           <time>{{ times(item) }}</time>
           <span>{{ item.title }}{% if rhythm %}<small> {{ rhythm }}</small>{% endif %}</span>
         </button>
-        {{ actions(item.title, "/plan/%d" % item.id, "Remove “%s” from this day only? To stop it, edit it and choose “Doesn't repeat”." % item.title if rhythm) }}
         <form class="change" hx-put="/plan/{{ item.id }}">
           <input class="add" name="text" value="{{ (times(item) ~ ' ' ~ item.title) | trim }}" required autocomplete="off" aria-label="Time and title">
           <label>Day <input type="date" name="day" value="{{ day }}" min="2000-01-01" max="2999-12-31"></label>
@@ -33,6 +32,7 @@
           {% endif %}
           {{ save() }}
         </form>
+        {{ actions(item.title, "/plan/%d" % item.id, "Remove “%s” from this day only? To stop it, edit it and choose “Doesn't repeat”." % item.title if rhythm) }}
       </li>
     {% endfor %}
     {% for task in own_tasks %}

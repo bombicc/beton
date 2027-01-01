@@ -5,11 +5,11 @@
     <section>
       <header id="topic-{{ topic.id }}" class="editable">
         <h2>{{ topic.name }}</h2>
-        {{ actions(topic.name, "/learning/%d" % topic.id, "Remove “%s” and everything in it? This can't be undone." % topic.name) }}
         <form class="change" hx-put="/learning/{{ topic.id }}">
           <input class="add" name="name" value="{{ topic.name }}" required autocomplete="off" aria-label="Topic">
           {{ save() }}
         </form>
+        {{ actions(topic.name, "/learning/%d" % topic.id, "Remove “%s” and everything in it? This can't be undone." % topic.name) }}
       </header>
       <div>
         <ul class="rows">
@@ -26,12 +26,12 @@
                        oninput="this.style.setProperty('--done', this.value + '%'); this.nextElementSibling.value = this.value + '%'">
                 <output>{{ resource.progress }}%</output>
               {% endif %}
-              {{ actions(resource.title, "/learning/resources/%d" % resource.id) }}
               <form class="change" hx-put="/learning/resources/{{ resource.id }}">
                 <input class="add" name="title" value="{{ resource.title }}" required autocomplete="off" aria-label="Title">
                 <input class="add" name="link" value="{{ resource.link }}" autocomplete="off" placeholder="Link, if it has one" aria-label="Link" pattern="{{ link_pattern }}" title="An address, like wikipedia.org/wiki/SQL">
                 {{ save() }}
               </form>
+              {{ actions(resource.title, "/learning/resources/%d" % resource.id) }}
             </li>
           {% endfor %}
         </ul>

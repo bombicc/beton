@@ -1,6 +1,7 @@
 .new-job { display: grid; grid-template-columns: 1fr 1fr auto auto; align-items: center; gap: 1.5rem; }
 
 /* Board */
+.page.wide { container-type: inline-size; }
 #board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
 .stage { min-height: 60vh; padding: .75rem; border-left: 1px solid var(--line); transition: background var(--quick); }
 .stage:first-child { padding-left: 0; border: 0; }
@@ -35,16 +36,17 @@
 .page:not(.wide) h1 { margin-top: .5rem; line-height: .95; overflow-wrap: anywhere; white-space: normal; }
 .page:not(.wide) section { margin-top: 2rem; }
 
-/* Phones: the stages go below each other, so nothing is off the screen */
+/* Phones and large text: the stages go below each other, so nothing is off the screen */
+@container (max-width: 42rem) {
+  #board { display: block; border: 0; }
+  .stage, .stage:first-child { min-height: 0; padding: .9rem 0 1.25rem; border: 0; border-top: 2px solid var(--ink); }
+  .stage h2:last-child { padding: 0; }
+}
 @media (max-width: 44em) {
   .new-job { grid-template-columns: 1fr auto; gap: .75rem 1rem; }
   .new-job .add { grid-column: 1 / -1; }
-  #board { display: block; border: 0; }
-  .stage { min-height: 0; padding: .9rem 0 1.25rem; border: 0; border-top: 2px solid var(--ink); }
-  .stage:first-child { border-top: 2px solid var(--ink); }
   .stages { display: grid; grid-template-columns: repeat(6, 1fr); }  /* three, then two */
   .stages button { grid-column: span 2; padding-inline: .5rem; text-align: center; }
   .stages button:nth-child(n + 4) { grid-column: span 3; }
-  .stage h2:last-child { padding: 0; }
 }
 @media (hover: none) { .details input { height: 3rem; } }
