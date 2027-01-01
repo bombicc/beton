@@ -31,6 +31,7 @@ def open_database(folder: Path):
     event.listen(engine, "connect", lambda opened, _: opened.create_function("plain", 1, plain))
     SQLModel.metadata.create_all(engine)
     with engine.begin() as connection:
+        connection.exec_driver_sql("BEGIN")  # all of it or nothing
         upgrade_database(connection)
     return engine
 

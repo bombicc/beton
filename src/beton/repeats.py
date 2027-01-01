@@ -118,7 +118,7 @@ def untouched_after(database: Session, repeat: Repeat, day: date) -> list:
 def skip_day(database: Session, item: PlanItem) -> None:
     """Call before removing an item. Its day stays filled, so it doesn't come back.
 
-    The id is cleared because SQLite gives it to the next new item.
+    The id is cleared because after an import, a new item could get it.
     """
     database.exec(update(RepeatDay).where(RepeatDay.plan_id == item.id).values(plan_id=None))
 

@@ -73,15 +73,15 @@ def test_a_removed_day_stays_away(client, planner):
     assert planner.days("Something new", count=6) == [3]
 
 
-def test_a_new_item_with_the_id_of_a_skipped_one_is_on_its_own(client, planner):
+def test_a_new_item_on_a_skipped_day_is_on_its_own(client, planner):
     planner.change(planner.add(MONDAY, "Gym"), "Gym", "daily")
-    planner.items(day(49))  # so the next day gets the newest id
     skipped = planner.items(day(50))["Gym"]
     client.delete(f"/plan/{skipped}")
-    assert planner.add(day(50), "Dentist") == skipped  # SQLite uses the id again
+    new = planner.add(day(50), "Dentist")
+    assert new != skipped
     assert "this day only" not in client.get(f"/day/{day(50)}").text
 
-    planner.change(skipped, "Doctor", "never")
+    planner.change(new, "Doctor", "never")
     assert planner.days("Gym", first=day(48), count=5) == [0, 1, 3, 4]
     assert planner.days("Doctor", first=day(48), count=5) == [2]
 

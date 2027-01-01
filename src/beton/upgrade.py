@@ -1,12 +1,13 @@
 """Bring along what an older Beton saved.
 
 Mood and energy were the only ratings, and the evening review had steps to switch off.
-A goal only knew the last time you ticked it.
+A goal only knew the last time you ticked it. New things got the numbers of removed ones.
 """
 
 from datetime import date
 
-from sqlalchemy import Connection, inspect, text
+from sqlalchemy import Connection, Table, inspect, text
+from sqlmodel import SQLModel
 
 OLD_RATINGS = {"mood": "Mood", "energy": "Energy"}
 
@@ -17,6 +18,28 @@ def upgrade_database(connection: Connection) -> None:
         upgrade_ratings(connection)
     if "done_on" in {column["name"] for column in old.get_columns("goal")}:
         upgrade_goals(connection)
+    for table in SQLModel.metadata.sorted_tables:
+        if "id" in table.c and "AUTOINCREMENT" not in written_as(connection, table.name):
+            write_again(connection, table)
+
+
+def written_as(connection: Connection, name: str) -> str:
+    return connection.scalar(
+        text("SELECT sql FROM sqlite_master WHERE name = :name"), {"name": name}
+    )
+
+
+def write_again(connection: Connection, table: Table) -> None:
+    """SQLite can't change how a table counts, so its rows move to a new one."""
+    columns = ", ".join(f'"{column.name}"' for column in table.c)
+    for index in table.indexes:
+        index.drop(connection, checkfirst=True)
+    connection.execute(text(f"ALTER TABLE {table.name} RENAME TO old_{table.name}"))
+    table.create(connection)
+    connection.execute(
+        text(f"INSERT INTO {table.name} ({columns}) SELECT {columns} FROM old_{table.name}")
+    )
+    connection.execute(text(f"DROP TABLE old_{table.name}"))
 
 
 def upgrade_goals(connection: Connection) -> None:

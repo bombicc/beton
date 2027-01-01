@@ -40,7 +40,8 @@ def test_a_new_photo_is_not_mistaken_for_a_removed_one(client):
     upload(client, "beach.jpg", b"beach")
     client.delete("/files/1")
     upload(client, "river.jpg", b"river")
-    photo = client.get("/files/1")  # the same address again, so the browser has to ask
+    assert client.get("/files/1").status_code == 404
+    photo = client.get("/files/2")
     assert photo.content == b"river"
     assert photo.headers["cache-control"] == "no-cache"
 

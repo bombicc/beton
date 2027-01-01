@@ -93,3 +93,23 @@ def test_an_older_export_keeps_its_goals(client):
         archive.writestr("journal.json", json.dumps({"journalpage": [], "goal": goals}))
     client.post("/import", files={"export": ("beton.zip", content.getvalue())})
     assert "<b>1</b> of 2 goals reached" in client.get("/goals").text
+
+
+def test_an_older_journal_learns_not_to_use_numbers_again(client):
+    client.post("/tasks", data={"title": "Pay the rent", "due": "2030-01-01"})
+    client.post("/tasks", data={"title": "Call mum"})
+    with closing(sqlite3.connect(data_dir() / "beton.db")) as old:
+        [written] = old.execute("SELECT sql FROM sqlite_master WHERE name = 'task'").fetchone()
+        old.execute("ALTER TABLE task RENAME TO new")
+        old.execute(written.replace(" AUTOINCREMENT", ""))
+        old.execute("INSERT INTO task SELECT * FROM new")
+        old.execute("DROP TABLE new")
+        old.commit()
+    for _start in range(2):
+        open_database.cache_clear()
+        page = client.get("/tasks").text
+        assert "Pay the rent" in page
+        assert "Call mum" in page
+    client.delete("/tasks/2")
+    client.post("/tasks", data={"title": "Water the plants"})
+    assert 'id="task-3"' in client.get("/tasks").text
