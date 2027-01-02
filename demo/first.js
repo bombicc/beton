@@ -3,6 +3,7 @@
 import { calm, find, lastCells, squareAt, theme } from "./wall.js";
 
 const PROJECT = "https://github.com/bombicc/beton";
+const isPhone = matchMedia("(max-width: 44em)");  // as in Beton, which shows one week there
 let ready = false;
 let wanted = false;
 let failed = false;
@@ -39,10 +40,10 @@ function show(demo) {
   else find("#demo").addEventListener("transitionend", arrived, { once: true });
 }
 
-// A month of squares travels along and becomes the demo's calendar. Without a calendar, the demo just slides.
+// A month of squares, or a week on a phone, travels along and becomes the demo's calendar. Without a calendar, the demo just slides.
 function carryMonth() {
   const frame = find("iframe");
-  const targets = [...frame.contentDocument.querySelectorAll(".wall .square")];
+  const targets = [...frame.contentDocument.querySelectorAll(isPhone.matches ? ".square" : ".wall .square")];
   if (!targets.length) return;
   const scale = frame.getBoundingClientRect().width / frame.offsetWidth;
   const spots = targets.map((target) => {
@@ -160,8 +161,8 @@ const DAY_HEIGHT = 890;
 const frameSpace = find("#window");
 const isOnItsSide = matchMedia("(hover: none) and (max-height: 30rem)");
 new ResizeObserver(() => {
-  const isPhone = frameSpace.clientWidth < 720 || isOnItsSide.matches;
-  const scale = isPhone ? 1 : Math.min(1, Math.max(.7, frameSpace.clientHeight / DAY_HEIGHT));
+  const isSmall = frameSpace.clientWidth < 720 || isOnItsSide.matches;
+  const scale = isSmall ? 1 : Math.min(1, Math.max(.7, frameSpace.clientHeight / DAY_HEIGHT));
   frameSpace.style.setProperty("--scale", scale);
 }).observe(frameSpace);
 
@@ -170,7 +171,7 @@ new ResizeObserver(() => {
 // The service worker brings what the demo asks for, the worker answers it.
 const waiting = new Map();
 let asks = 0;
-const worker = new Worker(`worker.js?theme=${theme}`, { type: "module" });
+const worker = new Worker(`worker.js?theme=${theme}&view=${isPhone.matches ? "week" : "month"}`, { type: "module" });
 let start;
 let isStarted = false;
 const started = new Promise((done) => { start = done; });

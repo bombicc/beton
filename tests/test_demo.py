@@ -44,6 +44,15 @@ def test_today_has_what_the_website_talks_about(year):
     assert re.search(r'class="square[ "]', today)
 
 
+def test_on_a_phone_the_demo_starts_with_one_week(new_client, tmp_path):
+    from journal import fill
+
+    fill(tmp_path, DEMO / "photos", view="week")
+    page = new_client.get("/").text
+    assert 'class="week"' in page
+    assert page.count('class="square') == 7
+
+
 @pytest.mark.parametrize("day", ["2027-01-01", "2028-02-29", "2027-03-31", "2026-12-31"])
 def test_the_year_can_end_on_any_day(tmp_path, monkeypatch, day):
     import journal
