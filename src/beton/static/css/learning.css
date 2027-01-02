@@ -1,5 +1,5 @@
 .new-topic, .new-resource { display: flex; align-items: center; gap: 1.5rem; }
-.new-resource { border-bottom: 1px solid var(--line); }
+.new-resource { border-bottom: 1px solid transparent; }
 .new-resource .add { border: 0; }
 .new-resource:focus-within { border-color: var(--colour); }
 #topics header h2 { font-size: 1.5rem; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere; }

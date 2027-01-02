@@ -1,7 +1,7 @@
 .new-task { display: flex; align-items: center; gap: 1.5rem; }
 .new-task label { flex: none; color: var(--soft); }
 #tasks:is(.htmx-swapping, :has(.tick.htmx-request)) { pointer-events: none; }  /* you see the tick before the row goes, and a second click can't hit the next one */
-details { padding-top: .9rem; border-top: 2px solid var(--ink); }
+details { padding-top: .2rem; }
 summary { font-size: 1.125rem; font-weight: 640; letter-spacing: -.02em; }
 details .rows { margin-left: calc(var(--label) + 2rem); }
 

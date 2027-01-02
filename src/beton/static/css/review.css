@@ -32,7 +32,6 @@ li:not(.editing) > .question, .question label { display: contents; }
 .review #plan { padding: 1.1rem 0 1.5rem; border-top: 2px solid var(--ink); }
 .review #plan h2 { margin-bottom: .4rem; font-size: 1.125rem; line-height: 1.25; letter-spacing: -.02em; }
 .review #plan .date { display: none; }
-.review #plan :is(.rows li, form:not(.change) .add) { border: 0; }
 .review .events { margin-top: 0; }
 
 /* Finish is always in the same place */

@@ -81,13 +81,12 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .level-4 { --fill: var(--level-4); --text: #fff; }
 .level-5 { --fill: var(--level-5); --text: light-dark(#fff, #121212); }
 
-/* Lists of things to tick off */
-.rows li { display: flex; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--line); }
-.rows li.editing { border-color: transparent; }  /* its field has a line already */
-.tick { flex: 1; display: flex; align-items: baseline; gap: .75rem; min-width: 0; padding: .6rem 0; }
+/* Lists of things to tick off. Space keeps rows and sections apart, a line is only where you type. */
+.rows li { display: flex; align-items: baseline; gap: 1rem; }
+.tick { flex: 1; display: flex; align-items: baseline; gap: .75rem; min-width: 0; padding: .45rem 0; }
 .tick i { flex: none; align-self: center; width: 1.1rem; height: 1.1rem; border: 1.5px solid; background: linear-gradient(var(--colour) 0 0) 0 100% / 100% 0 no-repeat border-box; transition: background-size var(--quick) var(--cut), border-color var(--quick); }
 .tick span { overflow-wrap: anywhere; }
-.rows li > span:first-child { flex: 1; min-width: 0; padding: .6rem 0; overflow-wrap: anywhere; }
+.rows li > span:first-child { flex: 1; min-width: 0; padding: .45rem 0; overflow-wrap: anywhere; }
 .tick time { flex: none; }
 .tick:hover i { border-color: var(--colour); }
 .done .tick i { border-color: var(--colour); background-size: 100% 100%; }
@@ -104,7 +103,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .add:focus { border-color: var(--colour); }
 
 /* The last row of a list: add another */
-.new-entry { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--line); }
+.new-entry { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid transparent; }
 .new-entry .add { border: 0; }
 .new-entry:focus-within { border-color: var(--colour); }
 
@@ -163,13 +162,13 @@ select { appearance: none; padding: .6rem 1rem .6rem 0; background: linear-gradi
 #summary { margin: 0 0 1.75rem; padding: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; word-spacing: .08em; text-wrap: balance; white-space: normal; }
 #summary b { color: var(--colour-text); font-weight: inherit; }
 .page > form { margin-bottom: 2rem; }
-.page > form .add { border-bottom: 2px solid var(--ink); }
+.page > form .add { border-color: var(--ink); }
 .page > form .add:focus { border-color: var(--colour); }
 
-.page section { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); gap: .75rem 2rem; padding: .9rem 0 2.25rem; border-top: 2px solid var(--ink); }
+.page section { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); gap: .75rem 2rem; padding: .2rem 0 2rem; }
 .page section > header h2 { font-size: 1.125rem; line-height: 1.25; letter-spacing: -.02em; }
 .page section > header p { margin-top: .3rem; font-size: .875rem; }
-.page section .rows { margin-top: -.6rem; }
+.page section .rows { margin-top: -.45rem; }
 
 .hidden { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; clip-path: inset(50%); }
 
@@ -265,6 +264,7 @@ body:has(#menu.open) #added { display: none; }
 /* Fingers: everything is big enough to hit */
 @media (hover: none) {
   .quiet, summary { min-height: 2.75rem; align-content: center; }
+  .tick, .rows li > span:first-child { padding-block: .6rem; }
   .switches button, [type="date"] { min-height: 2.75rem; }
   a.quiet { display: inline-block; }
   .button:hover, #add-anything:hover { background: var(--colour); color: #fff; }
