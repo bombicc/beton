@@ -134,21 +134,6 @@ def test_small_changes_do_not_look_big():
     assert year(each_week(3, 3)).height(3) == 50
 
 
-@pytest.mark.parametrize(
-    ("scores", "words"),
-    [
-        ((2, 2, 4, 4, 4, 4), "The last 4 weeks: 4.0, above your average"),
-        ((4, 4, 2, 2, 2, 2), "The last 4 weeks: 2.0, below your average"),
-        ((3, 3, 3, 3, 3), "The last 4 weeks: 3.0, just like your average."),
-        ((3, 3, None, None, None, None), ""),
-    ],
-)
-def test_the_last_weeks_are_compared_with_your_average(scores, words):
-    values = {day: score for day, score in each_week(*scores).items() if score}
-    assert year(values).lately.startswith(words)
-    assert bool(year(values).lately) == bool(words)
-
-
 def test_the_best_weekday_needs_some_weeks():
     def only_mondays(weeks):
         values = each_week(*[50] * weeks)

@@ -22,14 +22,16 @@
         {% for task, planned in tasks %}
           {% call row(task) %}
             {% if task.due and task.due != today() %}<time>{{ short_date(task.due) }}</time>{% endif %}
-            {% if planned %}<small>Planned {{ "today" if planned == today() else short_date(planned) }}</small> <button class="quiet" hx-delete="/tasks/{{ task.id }}/plan">Undo</button>
+            {% set is_in_today = task.due and task.due <= today() and planned in (none, today()) %}
+            {% if is_in_today %}{# due, so it is in today's plan by itself #}
+            {% elif planned %}<small>Planned {{ "today" if planned == today() else short_date(planned) }}</small> <button class="quiet" hx-delete="/tasks/{{ task.id }}/plan">Undo</button>
             {% else %}<button class="quiet" hx-post="/tasks/{{ task.id }}/today">Plan today</button>{% endif %}
           {% endcall %}
         {% endfor %}
       </ul>
     </section>
   {% else %}
-    <p class="empty">Add a task above, then plan it for today with one click.</p>
+    <p class="empty">For things without a day yet. On its due day, a task shows up in your plan by itself.</p>
     {% if preferences.examples and not finished %}{{ examples.tasks() }}{% endif %}
   {% endfor %}
 
