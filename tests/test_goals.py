@@ -126,3 +126,9 @@ def test_only_spaces_are_not_a_day_written_about(client):
     client.post("/goals", data={"measure": "journal", "period": "week", "target": 3})
     client.put(f"/day/{TODAY}/journal", data={"text": " \n "})
     assert "0 of 3" in client.get("/goals").text
+
+
+def test_nothing_to_count_is_chosen_at_first(client):
+    page = client.get("/goals").text
+    assert page.index('<option value="">Choose what') < page.index('value="own"')
+    assert client.post("/goals", data={"measure": "", "period": "week"}).status_code == 422

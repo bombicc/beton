@@ -317,7 +317,10 @@ def jobs(today: date):
         ],
         1,
     ):
-        applied_on = None if stage == "Saved" else today - timedelta(days=ago)
+        steps = ["Applied", stage] if stage == "Rejected" else order[: order.index(stage) + 1]
+        days = {
+            name: today - timedelta(days=max(0, ago - step * 6)) for step, name in enumerate(steps)
+        }
         follow_up = today + timedelta(days=number - 2) if stage == "Applied" else None
         meeting = today + timedelta(days=number * 7 - 5)
         while meeting.weekday() > 4 or (meeting.month, meeting.day) == (1, 1):
@@ -327,15 +330,13 @@ def jobs(today: date):
             company=company,
             role=role,
             stage=stage,
-            applied_on=applied_on,
+            applied_on=days.get("Applied"),
             follow_up=follow_up,
             interview=datetime.combine(meeting, time(14, 30)) if stage == "Interview" else None,
             location=["Remote", "Bucharest", "Lisbon"][number % 3],
             notes=notes,
         )
-        steps = ["Applied", stage] if stage == "Rejected" else order[: order.index(stage) + 1]
-        for step, name in enumerate(steps):
-            day = today - timedelta(days=max(0, ago - step * 6))
+        for name, day in days.items():
             yield tables.StageChange(application_id=number, stage=name, day=day)
 
 
