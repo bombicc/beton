@@ -41,7 +41,7 @@ class Result:
 
 
 def search(database: Session, words: str) -> list[Result]:
-    """Things you keep first, then what you wrote, then plans. The newest of each come first.
+    """Whole words first. Then things you keep, what you wrote, and plans. The newest come first.
 
     Each links to its exact place. "#found" is the text field with the words, see app.js.
     """
@@ -133,6 +133,7 @@ def search(database: Session, words: str) -> list[Result]:
     ]
     results.sort(
         key=lambda result: (
+            not all(has_word(result.text, word) for word in every_word),
             ORDER.get(result.kind, 0),
             result.day is None or result.day > today,
             -(result.day or date.min).toordinal(),
@@ -162,11 +163,17 @@ def describe(note: Note, words: str) -> str:
 def describe_job(job: Application, words: str) -> str:
     """The company and role, and where else the words are."""
     name = f"{job.company} {job.role}".strip()
-    missing = [word for word in plain(words).split() if word not in plain(name)]
-    for text in (job.location, job.salary, job.contact, job.cv, job.link, job.notes):
-        if any(word in plain(text) for word in missing):
-            return f"{name} · {snippet(text, ' '.join(missing))}"
+    for has in (has_word, lambda text, part: part in plain(text)):
+        missing = [word for word in plain(words).split() if not has(name, word)]
+        for text in (job.location, job.salary, job.contact, job.cv, job.link, job.notes):
+            if any(has(text, word) for word in missing):
+                return f"{name} · {snippet(text, ' '.join(missing))}"
     return name
+
+
+def has_word(text: str, word: str) -> bool:
+    """Whether a word stands on its own: "ana" is in "Lunch with Ana", but not in "Analyst"."""
+    return bool(re.search(rf"\b{re.escape(word)}\b", plain(text)))
 
 
 def snippet(text: str, words: str) -> str:
@@ -177,14 +184,20 @@ def snippet(text: str, words: str) -> str:
 
 
 def find_together(text: str, words: list[str]) -> int:
-    """Where most of the words are close to each other, or else the first of them."""
+    """Where most of the words are close to each other, whole words first."""
     found = sorted(
         (match.start(), word)
         for word in set(words)
         for match in islice(re.finditer(re.escape(word), text), MOST_MATCHES)
     )
 
-    def words_near(start: int) -> int:
-        return len({word for place, word in found if start <= place < start + CONTEXT})
+    def words_near(start: int) -> tuple[int, int]:
+        near = [(place, word) for place, word in found if start <= place < start + CONTEXT]
+        whole = {
+            word
+            for place, word in near
+            if has_word(text[max(place - 1, 0) : place + len(word) + 1], word)
+        }
+        return len({word for _, word in near}), len(whole)
 
     return max((place for place, _ in found), key=words_near, default=0)

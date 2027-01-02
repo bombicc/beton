@@ -231,3 +231,11 @@ def test_ticking_a_planned_task_on_a_past_day_counts_then(client):
     client.post("/plan/1/done")
     with Session(open_database(data_dir())) as database:
         assert database.get(Task, 1).done_on == YESTERDAY
+
+
+def test_a_task_that_is_due_is_in_the_plan_already(client):
+    for days, title in ((-1, "Late"), (0, "Now"), (1, "Soon")):
+        client.post("/tasks", data={"title": title, "due": TODAY + timedelta(days=days)})
+    page = client.get("/tasks").text
+    assert page.count("Plan today") == 1
+    assert 'hx-post="/tasks/3/today"' in page
