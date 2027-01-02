@@ -846,6 +846,10 @@ if (calendar) {
   }
 }
 
+// The evening review waits for your first answer. On a phone, the keyboard would cover the page.
+const firstAnswer = [...document.querySelectorAll(".question textarea")].find(({ value }) => !value);
+if (matchMedia("(hover: hover)").matches) firstAnswer?.focus({ preventScroll: true });
+
 // Photos: a click shows one large. The arrow keys, a swipe or a click on it go to the next.
 
 const viewer = find("#viewer");
