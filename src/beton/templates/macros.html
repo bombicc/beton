@@ -7,6 +7,18 @@
 </div>
 {% endmacro %}
 
+{# What the two fields of a day say while they are empty. On your first day, the next one to use speaks up. #}
+{% macro plan_words(day, next_step) %}
+{%- if next_step == "add" %}What do you want to do today? Type it here
+{%- elif day < today() %}Add something you did
+{%- else %}Add something, like {{ clock(evening) }} Call mum{% endif -%}
+{% endmacro %}
+{% macro journal_words(next_step) %}
+{%- if next_step == "write" %}See your square? It got its colour. Now write one line about your day
+{%- else %}Write about your day{% endif -%}
+{% endmacro %}
+{% macro tick_words() %}<small class="hint">Done with it? Tick it off</small>{% endmacro %}
+
 {# The end of a form that Edit opens. #}
 {% macro save() %}
 <div class="save">
