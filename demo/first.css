@@ -10,8 +10,8 @@
   --level-1: color-mix(in oklab, var(--colour) 20%, var(--level-0));
   --level-2: color-mix(in oklab, var(--colour) 38%, var(--level-0));
   --level-3: color-mix(in oklab, var(--colour) 58%, var(--level-0));
-  --level-4: var(--colour);
-  --level-5: color-mix(in oklab, var(--colour) 62%, light-dark(#000, #fff));
+  --level-4: light-dark(var(--colour), color-mix(in oklab, var(--colour) 78%, var(--level-0)));
+  --level-5: light-dark(color-mix(in oklab, var(--colour) 62%, #000), var(--colour));
 }
 [data-colour="cobalt"], [data-pick="cobalt"] { --colour: #2438f0; }
 [data-colour="rust"], [data-pick="rust"] { --colour: #a83110; }

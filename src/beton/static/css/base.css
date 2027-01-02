@@ -68,9 +68,9 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .tools [aria-pressed="true"] { border-color: var(--colour); color: var(--ink); }
 
 /* A day on the calendar: as much of your colour as you finished of your plan, and the darkest for all of it. */
-.shade { --fill: color-mix(in oklab, var(--colour) var(--shade), var(--level-0)); --text: light-dark(#121212, #fff); }
+.shade { --fill: light-dark(color-mix(in oklab, var(--colour) var(--shade), var(--level-0)), color-mix(in oklab, var(--colour) calc(var(--shade) * .78), var(--level-0))); --text: light-dark(#121212, #fff); }
 .shade.deep { --text: #fff; }
-.shade.whole { --fill: var(--level-5); --text: light-dark(#fff, #121212); }
+.shade.whole { --fill: var(--level-5); --text: #fff; }
 .today:not(.shade) { --fill: var(--ink); --text: var(--paper); }
 
 /* Steps for the habits page and Insights */
@@ -79,7 +79,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .level-2 { --fill: var(--level-2); }
 .level-3 { --fill: var(--level-3); --text: light-dark(#121212, #fff); }
 .level-4 { --fill: var(--level-4); --text: #fff; }
-.level-5 { --fill: var(--level-5); --text: light-dark(#fff, #121212); }
+.level-5 { --fill: var(--level-5); --text: #fff; }
 
 /* Lists of things to tick off. Space keeps rows and sections apart, a line is only where you type. */
 .rows li { display: flex; align-items: baseline; gap: 1rem; }
