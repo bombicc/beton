@@ -1,8 +1,8 @@
-{% from "macros.html" import calendar_header, calendar_square, look_back %}
+{% from "macros.html" import calendar_header, calendar_square, look_back, weekdays %}
 {% set back = "%d/%d" % ((year, month - 1) if month > 1 else (year - 1, 12)) %}
 {% set next = "%d/%d" % ((year, month + 1) if month < 12 else (year + 1, 1)) %}
 {{ calendar_header(month_names[month] ~ ("" if year == today().year else " " ~ year), "Month", back, next, near) }}
-<div class="weekdays" aria-hidden="true">{% for name in day_names %}<span>{{ name[:3] }}</span>{% endfor %}</div>
+{{ weekdays() }}
 <div class="wall">
   {% for square in squares %}{{ calendar_square(square) }}{% endfor %}
 </div>

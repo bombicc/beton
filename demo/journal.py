@@ -16,7 +16,6 @@ HABITS = {"Read": 0.8, "Exercise": 0.5, "Stretch": 0.6, "Early night": 0.4, "Wri
 SETTINGS = {
     "habits": list(HABITS),
     "disabled_modules": [],
-    "view": "month",
     "start": False,
     "idle": 0,
 }
@@ -138,11 +137,12 @@ ANSWERS = {
 CHORES = ["Pay the rent", "Renew library card", "Return the parcel", "Back up my photos"]
 
 
-def fill(folder: Path, photos: Path, theme: str = "system") -> None:
+def fill(folder: Path, photos: Path, theme: str = "system", view: str = "month") -> None:
     """Write the whole journal, so that its last page is today."""
     today, chance = date.today(), random.Random(7)
     (folder / "files").mkdir(parents=True)
-    (folder / "settings.json").write_text(json.dumps(SETTINGS | {"theme": theme}))
+    settings = SETTINGS | {"theme": theme, "view": view}
+    (folder / "settings.json").write_text(json.dumps(settings))
     rows = [
         *past_days(today, chance),
         *today_and_soon(today),
