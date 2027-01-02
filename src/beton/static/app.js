@@ -729,6 +729,13 @@ document.addEventListener("paste", (event) => {
   }
 });
 
+// On your first day, the plan also knows what the fields say next. They stay when it is replaced.
+document.addEventListener("htmx:afterSettle", () => {
+  if (!find("#plan") || !find("#text")) return;
+  find("#add").placeholder = find("#plan").dataset.add;
+  find("#text").placeholder = find("#plan").dataset.write;
+});
+
 // Calendar
 
 const calendar = find("#calendar");

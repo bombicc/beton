@@ -11,6 +11,7 @@ from sqlalchemy.orm import aliased
 from sqlmodel import func, select
 
 from beton.calendar import (
+    Square,
     days_in_month,
     days_in_week,
     get_days,
@@ -280,6 +281,7 @@ def get_plan(database: Database, day: date) -> dict:
     shown = {task.plan_id for task in own_tasks}
     unfinished = [item for item in unfinished if item.id not in shown]
     offered = {item.id for item in unfinished}
+    square = get_squares(database, [day])[0]
     return {
         "day": day,
         "day_before": day - timedelta(days=1),
@@ -287,12 +289,25 @@ def get_plan(database: Database, day: date) -> dict:
         "repeats": repeats_on(database, day),
         "from_tasks": set(database.exec(select(Task.plan_id))),
         "plan_is_unused": is_unused(database, PlanItem),
-        "square": get_squares(database, [day])[0],
+        "square": square,
+        "next_step": get_next_step(database, square),
         "events": events_on(database, day),
         "unfinished": unfinished,
         "own_tasks": own_tasks,
         "tasks": [task for task in tasks if task not in own_tasks and task.plan_id not in offered],
     }
+
+
+def get_next_step(database: Database, square: Square) -> Literal["add", "tick", "write", ""]:
+    """What to try next on your very first day. The place for it says so, until you did it."""
+    used = (PlanItem.day, HabitCheck.day, JournalPage.day)
+    before = (database.exec(select(day).where(day < square.day).limit(1)).first() for day in used)
+    if square.day != date.today() or any(before):
+        return ""
+    if not square.done:
+        return "tick" if square.planned else "add"
+    page = database.get(JournalPage, square.day)
+    return "" if page and page.text.strip() else "write"
 
 
 def get_unfinished(database: Database, day: date) -> list[PlanItem]:

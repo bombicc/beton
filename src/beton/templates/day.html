@@ -1,3 +1,4 @@
+{% from "macros.html" import journal_words %}
 <div data-open="{{ day }}">
   <h1>{{ day_names[day.weekday()] }}</h1>
   {% include "plan.html" %}
@@ -10,7 +11,7 @@
              hx-on::after-request="this.value = '' // so the same file can be added again"></label>
       <button id="focus" class="quiet" type="button">Focus</button>
     </h2>
-    <textarea id="text" name="text" placeholder="Write about your day"
+    <textarea id="text" name="text" placeholder="{{ journal_words(next_step) }}"
               hx-put="/day/{{ day }}/journal" hx-trigger="input changed delay:400ms, change" hx-swap="none" hx-sync="this:replace">
 {{ text }}</textarea>
     {% include "attachments.html" %}
