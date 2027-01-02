@@ -44,10 +44,10 @@
 </ul>
 {% endmacro %}
 
-{# `near` is the day that the other views continue from. #}
-{% macro calendar_header(title, view, back, next, near) %}
+{# `near` is the day that the other views continue from. On a phone, a week only says its month. #}
+{% macro calendar_header(title, view, back, next, near, month="") %}
 <header>
-  <h2 style="--letters: {{ title | string | length }}">{{ title }}</h2>
+  <h2 style="--letters: {{ title | string | length }}"><span>{{ title }}</span>{% if month %}<span class="month">{{ month }}</span>{% endif %}</h2>
   <div class="tools" hx-target="#calendar">
     <button class="quiet" id="back" hx-get="/calendar/{{ back }}">Back</button>
     <button class="quiet" id="next" hx-get="/calendar/{{ next }}">Next</button>
@@ -56,6 +56,10 @@
     {% endfor %}
   </div>
 </header>
+{% endmacro %}
+
+{% macro weekdays() %}
+<div class="weekdays" aria-hidden="true">{% for name in day_names %}<span>{{ name[:3] }}</span>{% endfor %}</div>
 {% endmacro %}
 
 {# The way to a story. `shown` is the title of the calendar above it. #}
