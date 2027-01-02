@@ -729,6 +729,10 @@ document.addEventListener("paste", (event) => {
   }
 });
 
+// The evening review waits for your first answer. On a phone, the keyboard would cover the page.
+const firstAnswer = [...document.querySelectorAll(".question textarea")].find(({ value }) => !value);
+if (matchMedia("(hover: hover)").matches) firstAnswer?.focus({ preventScroll: true });
+
 // Calendar
 
 const calendar = find("#calendar");
