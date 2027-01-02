@@ -7,12 +7,12 @@
   --ground: light-dark(var(--colour), color-mix(in oklab, var(--colour) 78%, #000));  /* calmer at night */
   --edge: max(clamp(1.25rem, 3vw, 2.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
   --level-0: light-dark(#ebebe9, #232322);
-  --some: #4b4b4d;
+  --some: #565658;
   --level-1: light-dark(color-mix(in oklab, var(--colour) 20%, var(--level-0)), color-mix(in oklab, var(--level-5) 12%, var(--some)));
   --level-2: light-dark(color-mix(in oklab, var(--colour) 38%, var(--level-0)), color-mix(in oklab, var(--level-5) 26%, var(--some)));
   --level-3: light-dark(color-mix(in oklab, var(--colour) 58%, var(--level-0)), color-mix(in oklab, var(--level-5) 42%, var(--some)));
   --level-4: light-dark(var(--colour), color-mix(in oklab, var(--level-5) 62%, var(--some)));
-  --level-5: light-dark(color-mix(in oklab, var(--colour) 62%, #000), oklch(from var(--colour) .46 calc(c * .85) h));
+  --level-5: light-dark(color-mix(in oklab, var(--colour) 62%, #000), oklch(from var(--colour) .4 calc(c * .85) h));
 }
 [data-colour="cobalt"], [data-pick="cobalt"] { --colour: #2438f0; }
 [data-colour="rust"], [data-pick="rust"] { --colour: #a83110; }
