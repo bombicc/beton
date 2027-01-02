@@ -27,8 +27,12 @@ class Choices(BaseModel):
     idle: int = Field(5, ge=0)  # minutes until the start screen comes back, 0 for never
 
 
+View = Literal["week", "month", "year"]
+
+
 class Preferences(Choices):
-    view: Literal["week", "month", "year"] = "month"  # how you left the calendar
+    view: View = "month"  # how you left the calendar
+    phone_view: View = "week"  # a month is a lot on a small screen
     disabled_modules: set[str] = {"jobs", "learning"}  # not everybody needs these
     order: list[str] = []  # of the modules in the menu
     habits: list[str] = ["Read", "Exercise"]

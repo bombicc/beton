@@ -63,7 +63,7 @@ def today(request: Request, database: Database):
 def open_day(request: Request, database: Database, day: CalendarDay):
     """Show a day. Clicking a square only needs the day itself, not the whole page."""
     is_part = "HX-Request" in request.headers
-    calendar = {} if is_part else get_calendar(database, day)
+    calendar = {} if is_part else get_calendar(request, database, day)
     page = database.get(JournalPage, day)
     context = (
         get_plan(database, day)
@@ -80,19 +80,19 @@ def open_day(request: Request, database: Database, day: CalendarDay):
 
 @router.get("/calendar/week/{day}")
 def week(request: Request, database: Database, day: CalendarDay):
-    remember_view("week")
+    remember_view(request, "week")
     return render(request, "week.html", **get_week(database, day))
 
 
 @router.get("/calendar/{year}/{month}")
 def month(request: Request, database: Database, year: Year, month: Month):
-    remember_view("month")
+    remember_view(request, "month")
     return render(request, "month.html", **get_month(database, year, month))
 
 
 @router.get("/calendar/{year}")
 def year(request: Request, database: Database, year: Year):
-    remember_view("year")
+    remember_view(request, "year")
     return render(request, "year.html", **get_year(database, year))
 
 
@@ -343,14 +343,20 @@ def get_habits(database: Database, day: date) -> dict:
     }
 
 
-def remember_view(view: str) -> None:
+def view_setting(request: Request) -> str:
+    """A phone and a computer can share a journal. Each keeps its own view of the calendar."""
+    return "phone_view" if "Mobi" in request.headers.get("User-Agent", "") else "view"
+
+
+def remember_view(request: Request, view: str) -> None:
     """The calendar opens the way you left it."""
-    if load_preferences().view != view:
-        change_preferences(view=view)
+    setting = view_setting(request)
+    if getattr(load_preferences(), setting) != view:
+        change_preferences(**{setting: view})
 
 
-def get_calendar(database: Database, day: date) -> dict:
-    view = load_preferences().view
+def get_calendar(request: Request, database: Database, day: date) -> dict:
+    view = getattr(load_preferences(), view_setting(request))
     if view == "week":
         return get_week(database, day) | {"view": view}
     if view == "year":
