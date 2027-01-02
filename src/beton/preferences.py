@@ -11,6 +11,9 @@ from pydantic import BaseModel, Field, ValidationError
 
 from beton.upgrade import upgrade_settings
 
+# The pages as the welcome page offers them
+FIRST_ORDER = ["tasks", "habits", "notes", "photos", "goals", "jobs", "learning"]
+
 
 class Choices(BaseModel):
     """Everything that is one switch or one choice."""
@@ -60,8 +63,8 @@ def is_first_start() -> bool:
 
 
 def load_preferences() -> Preferences:
-    if is_first_start():
-        return Preferences()
+    if is_first_start():  # nothing is in the menu until you tick it
+        return Preferences(order=FIRST_ORDER, disabled_modules=set(FIRST_ORDER))
     return read_preferences(settings_file().read_bytes())
 
 

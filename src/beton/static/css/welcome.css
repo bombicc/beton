@@ -1,0 +1,123 @@
+/* Welcome: tick what you need, then see how it works. */
+
+.welcome { display: grid; min-height: 100dvh; padding: 2rem 2.5rem; overflow: clip; }
+.welcome > section { display: flex; flex-direction: column; min-width: 0; }
+.welcome [hidden] { display: none; }
+.welcome h1 { margin-left: -.03em; padding: 0; font-size: clamp(2.375rem, 4.2vw, 3.75rem); line-height: .98; white-space: normal; text-wrap: balance; }
+.under { margin-top: 1.25rem; color: var(--soft); font-size: 1.1875rem; line-height: 1.4; text-wrap: pretty; }
+.foot { display: flex; align-items: center; gap: 1.5rem; margin-top: auto; padding-top: 1.5rem; }
+.foot .button { min-width: 11rem; padding: .9rem 1.75rem; text-align: center; }
+
+/* The menu only shows what you ticked. You can't go there yet. */
+#menu :is(a[href="/insights"], a[href="/search"], a[href="/guide"], a[href="/settings"], .switches, #add-anything) { display: none; }
+
+/* What do you need? */
+.welcome .name { align-self: start; height: 2rem; margin-bottom: 2.25rem; }
+#pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 4px; max-width: 58rem; margin-top: 2rem; }
+#pages label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .15rem .8rem; padding: 1.1rem 1.2rem; background: var(--level-0); transition: background var(--quick), color var(--quick); }
+#pages [type="checkbox"] { position: absolute; appearance: none; }
+#pages i { width: 1.1rem; height: 1.1rem; border: 1.5px solid; }
+#pages strong { font-size: 1.25rem; font-weight: 640; letter-spacing: -.03em; }
+#pages small { grid-column: 2; color: var(--soft); font-size: .9375rem; }
+@media (hover: hover) { #pages label:hover { background: var(--level-1); } }
+#pages label:has(:checked) { --soft: #fff; background: var(--colour); color: #fff; }
+#pages :checked + i { border-color: #fff; background: #fff; }
+#pages label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+#pick .import { max-width: none; margin-top: 1rem; }
+#pick .import label { font-size: .9375rem; }
+
+/* How it works: the words on the left, what happens on the right */
+#parts { display: flex; gap: 4px; padding: 0; list-style: none; }
+#parts li { flex: 1; }
+#parts button { display: block; width: 100%; padding: .6rem 0; }
+#parts button::before { content: ""; display: block; height: 4px; background: linear-gradient(var(--colour) 0 0) 0 0 / 0 100% no-repeat var(--level-0); transition: background-size .4s var(--cut); }
+#parts .seen button::before { background-size: 100% 100%; }
+#film > div { flex: 1; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 40rem); align-items: center; justify-content: space-between; gap: 2rem 4rem; padding: 2rem 0; }
+#stage { position: relative; align-content: center; min-height: 25rem; font-size: 1.5rem; letter-spacing: -.025em; }
+#say > *, #stage > div { animation: rise .5s var(--cut) backwards; }
+@keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
+
+#stage h2 { margin-top: 1.5rem; font-size: 1rem; }
+#stage h2:first-child { margin-top: 0; }
+#stage li { gap: .8rem; }
+#stage .tick i { width: 1.1em; height: 1.1em; }
+#stage em { margin-left: auto; color: var(--soft); font-size: 1.0625rem; font-style: normal; }
+.field { min-height: 3.1rem; align-content: center; border-bottom: 2px solid var(--colour); }
+.field:empty::before { content: attr(data-hint); color: var(--soft); }
+.typing::after { content: ""; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; background: var(--colour); vertical-align: -.18em; }
+.finger { position: absolute; top: 0; left: 0; z-index: 5; width: 2.5rem; height: 2.5rem; margin: -1.25rem; border-radius: 50%; background: color-mix(in oklab, var(--ink) 30%, transparent); opacity: 0; transition: opacity .2s; }
+.flying { position: absolute; z-index: 4; }
+
+.days { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 1.5rem; }
+.days b { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1; padding: .5rem .6rem; background: var(--fill); color: var(--text, inherit); font-size: 1.25rem; line-height: 1; }
+.days small { font-size: .75rem; font-weight: 560; letter-spacing: 0; }
+.days .open { outline: 3px solid var(--ink); outline-offset: -3px; }
+.page-of-today { min-height: 4.4rem; padding-top: .3rem; line-height: 1.4; }
+
+.week-of { display: grid; grid-template-columns: 7.5rem repeat(7, 1fr) 3rem; align-items: center; gap: 4px; margin-bottom: 4px; }
+.week-of i { display: grid; place-items: center; aspect-ratio: 1; background: var(--level-0); }
+.week-of .on { background: var(--colour); }
+.week-of .on::after { content: ""; width: .9rem; height: .48rem; border: solid #fff; border-width: 0 0 2.5px 2.5px; translate: 0 -.1rem; rotate: -45deg; }
+.week-of b { font-size: 1.75rem; letter-spacing: -.05em; text-align: right; }
+
+.a-note strong { display: block; min-height: 3.6rem; font-size: 3rem; line-height: 1.1; letter-spacing: -.055em; }
+.a-note p { min-height: 8rem; line-height: 1.45; }
+
+.pictures { display: grid; grid-template: repeat(2, 11.5rem) / repeat(3, 1fr); }
+.pictures p { display: flex; align-items: end; padding: .8rem 1rem; background: var(--colour); color: #fff; font-size: 2.25rem; font-weight: 680; line-height: 1; letter-spacing: -.055em; }
+.pictures img { width: 100%; height: 100%; min-height: 0; object-fit: cover; opacity: 0; }
+
+.so-far { margin: .6rem 0 1.5rem; font-size: 7rem; font-weight: 680; line-height: .9; letter-spacing: -.065em; }
+.so-far small { font-size: .4em; letter-spacing: -.045em; }
+#stage .track { width: auto; height: 1.75rem; }
+
+.stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 1.125rem; }
+.stages > div { min-height: 19rem; padding: .7rem; background: var(--level-0); transition: background .2s; }
+.stages .here { background: var(--level-1); }
+.stages h2 { margin: 0; }
+.card { margin-top: .5rem; padding: .8rem; background: var(--paper); font-weight: 640; line-height: 1.2; }
+.card small { display: block; font-size: inherit; font-weight: 450; }
+.card.yours { position: relative; z-index: 2; background: var(--colour); color: #fff; }
+
+.a-month { display: grid; grid-template-columns: repeat(7, 1fr); }
+.a-month i { aspect-ratio: 1.35; background: var(--fill); }
+
+@media (max-width: 66em) {
+  .welcome { min-height: calc(100dvh - 3.5rem); padding: 1rem var(--gap); }
+  .welcome .name { height: 1.6rem; margin: .5rem 0 1.5rem; }
+  #film > div { grid-template: auto 1fr / minmax(0, 1fr); gap: 1.25rem; padding-bottom: 0; }
+  #say { min-height: 7rem; }
+}
+@media (max-width: 44em) {
+  .welcome { min-height: calc(100dvh - var(--bar)); }
+  .under { margin-top: 1rem; font-size: 1.0625rem; }
+  #pages { grid-template-columns: 1fr 1fr; margin-top: 1.25rem; }
+  #pages label { padding: .95rem .9rem; }
+  #pages strong { font-size: 1.125rem; }
+  #pages small { display: none; }
+  #pick .foot { flex-wrap: wrap; gap: .25rem; }
+  #pick .foot > * { flex: 1 0 100%; text-align: center; }
+  #pick .import { margin: 0; text-align: center; }
+  #film .foot { position: sticky; bottom: var(--bar); z-index: 6; gap: 1rem; margin-bottom: -1rem; padding-block: 1rem; background: var(--paper); }
+  #film .foot .button { flex: 1; }
+
+  #film > div { padding-top: 1rem; }
+  #stage { min-height: 0; font-size: 1.1875rem; }
+  #stage h2 { margin-top: 1rem; font-size: .9375rem; }
+  #stage li { padding: 0; }
+  .field { min-height: 2.7rem; }
+  .days { margin-bottom: 1rem; }
+  .days b { padding: .3rem .35rem; font-size: 1rem; }
+  .days small { font-size: .625rem; }
+  .week-of { grid-template-columns: 4.5rem repeat(7, 1fr) 1.5rem; gap: 3px; font-size: 1.0625rem; }
+  .week-of b { font-size: 1.25rem; }
+  .week-of .on::after { width: .75rem; height: .4rem; }
+  .a-note strong { min-height: 2.8rem; font-size: 2.25rem; }
+  .pictures { grid-template-rows: repeat(2, 9.5rem); }
+  .pictures p { padding: .6rem; font-size: 1.5rem; }
+  .so-far { font-size: 5.5rem; }
+  .stages { gap: 4px; font-size: .9375rem; }
+  .stages > div { min-height: 15rem; padding: .5rem; }
+  .stages h2 { font-size: .875rem; }
+  .card { padding: .6rem; }
+}

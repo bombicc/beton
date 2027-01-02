@@ -1,9 +1,9 @@
-"""The first start: pick what you need, then begin."""
+"""The first start: tick what you need, see how it works, then begin."""
 
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 
-from beton.preferences import Preferences, is_first_start, save_preferences
+from beton.preferences import is_first_start, load_preferences, save_preferences
 from beton.templating import render
 
 router = APIRouter(prefix="/welcome")
@@ -16,7 +16,7 @@ def welcome(request: Request):
 
 @router.post("")
 def start():
-    """Every choice is saved already. Without any, the defaults are saved."""
+    """Every tick is saved already. Without any, you start with an empty menu."""
     if is_first_start():
-        save_preferences(Preferences())
+        save_preferences(load_preferences())
     return RedirectResponse("/", status_code=303)

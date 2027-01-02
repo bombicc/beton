@@ -20,7 +20,7 @@
       <p>Switch off what you don't use. Anything you saved in it is kept. On a phone, the first two are always in reach.</p>
     </header>
     <div>
-      {% with can_move = true %}{% include "choose_modules.html" %}{% endwith %}
+      {% include "choose_modules.html" %}
       {% call options() %}{{ switch("review", "Evening review", "Your questions and tomorrow's plan, on one page at the end of each day.") }}{% endcall %}
     </div>
   </section>

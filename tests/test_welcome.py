@@ -1,5 +1,12 @@
 from conftest import use_modules
 
+from beton.modules import MODULES
+from beton.preferences import FIRST_ORDER
+
+
+def tick(client, *pages):
+    return client.post("/settings/modules", data={"order": FIRST_ORDER, "enabled": pages})
+
 
 def test_a_new_user_is_welcomed_once(new_client):
     assert new_client.get("/").url.path == "/welcome"
@@ -7,11 +14,28 @@ def test_a_new_user_is_welcomed_once(new_client):
     assert new_client.get("/").url.path == "/"
 
 
-def test_a_new_user_starts_without_jobs_and_learning(new_client):
-    menu = new_client.post("/welcome").text
-    assert 'href="/goals"' in menu
-    assert 'href="/jobs"' not in menu
-    assert 'href="/learning"' not in menu
+def test_a_new_user_starts_with_only_what_they_ticked(new_client):
+    menu = tick(new_client, "habits", "notes").text
+    assert 'href="/habits"' in menu
+    assert 'href="/tasks"' not in menu
+    page = new_client.post("/welcome").text
+    assert 'href="/notes"' in page
+    assert 'href="/tasks"' not in page
+
+
+def test_without_a_tick_there_is_only_today(new_client):
+    page = new_client.post("/welcome").text
+    assert 'id="add"' in page
+    assert not any(f'href="/{module.id}"' in page for module in MODULES)
+
+
+def test_every_page_can_be_ticked_and_shows_how_it_works(new_client):
+    page = new_client.get("/welcome").text
+    script = new_client.get("/static/welcome.js").text
+    assert set(FIRST_ORDER) == {module.id for module in MODULES}
+    for module in MODULES:
+        assert f'name="enabled" value="{module.id}"' in page
+        assert f"  async {module.id}() {{" in script
 
 
 def test_choices_are_kept(new_client):

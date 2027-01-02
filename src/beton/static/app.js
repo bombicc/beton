@@ -428,7 +428,7 @@ const thisDay = () => new Date().toLocaleDateString("sv");
 
 function openQuickAdd() {
   if (find("#menu.open")) toggleMenu();
-  if (find("#menu").offsetHeight) find("#quick").showModal();
+  if (find("#menu").offsetHeight && !find("#menu").inert) find("#quick").showModal();
 }
 
 let pressed;  // selecting words may end outside of the window, which is no click there
@@ -491,7 +491,7 @@ document.addEventListener("ask", ({ target: form, detail }) => {  // or with a q
   joining = Promise.resolve().then(join);  // once the form's first request is over, or htmx doesn't wait for this one
 });
 
-// "Finish" in the evening review and "Start my first day" also add what is still in a text field.
+// "Finish" in the evening review also adds what is still in a text field.
 
 const stillTyped = () => [...document.querySelectorAll("#add, .new-entry .add")].filter(({ value }) => value.trim());
 
@@ -506,11 +506,6 @@ document.addEventListener("click", (event) => {
   if (!link || !stillTyped().length) return;
   event.preventDefault();
   addTyped().then(() => location.assign(link.href), () => {});  // the page already says what was not saved
-});
-document.addEventListener("submit", (event) => {
-  if (!event.target.matches(".begin") || !stillTyped().length) return;
-  event.preventDefault();
-  addTyped().finally(() => event.target.submit());
 });
 
 // An empty date looks empty.

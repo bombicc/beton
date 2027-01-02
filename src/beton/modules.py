@@ -12,16 +12,44 @@ class Module:
     id: str  # also its address: /jobs
     name: str
     summary: str
+    short: str  # on the welcome page
 
 
 MODULES = [
-    Module("tasks", "Tasks", "Things to do that don't have a day yet, or have a deadline."),
-    Module("jobs", "Jobs", "Every application, its stage and what to do next."),
-    Module("learning", "Learning", "Topics with their courses, books and links."),
-    Module("habits", "Habits", "Daily habits, how you slept, and your own ratings."),
-    Module("notes", "Notes", "Ideas and lists that don't belong to a day."),
-    Module("photos", "Photos", "Every photo by month. Days keep their photos when this is off."),
-    Module("goals", "Goals", "What you want to reach. They fill in as you go."),
+    Module(
+        "tasks",
+        "Tasks",
+        "Things to do that don't have a day yet, or have a deadline.",
+        "Things to do later",
+    ),
+    Module(
+        "jobs",
+        "Jobs",
+        "Every application, its stage and what to do next.",
+        "Applications and interviews",
+    ),
+    Module(
+        "learning", "Learning", "Topics with their courses, books and links.", "Courses and books"
+    ),
+    Module(
+        "habits",
+        "Habits",
+        "Daily habits, how you slept, and your own ratings.",
+        "Small things, every day",
+    ),
+    Module("notes", "Notes", "Ideas and lists that don't belong to a day.", "Ideas and lists"),
+    Module(
+        "photos",
+        "Photos",
+        "Every photo by month. Days keep their photos when this is off.",
+        "Your days in pictures",
+    ),
+    Module(
+        "goals",
+        "Goals",
+        "What you want to reach. They fill in as you go.",
+        "What you want to reach",
+    ),
 ]
 
 
