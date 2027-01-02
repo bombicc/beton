@@ -68,7 +68,7 @@ h2, h3 { font-size: .9375rem; font-weight: 640; }
 .tools [aria-pressed="true"] { border-color: var(--colour); color: var(--ink); }
 
 /* A day on the calendar: as much of your colour as you finished of your plan, and the darkest for all of it. */
-.shade { --fill: light-dark(color-mix(in oklab, var(--colour) var(--shade), var(--level-0)), color-mix(in oklab, var(--colour) calc(var(--shade) * .78), var(--level-0))); --text: light-dark(#121212, #fff); }
+.shade { --fill: light-dark(color-mix(in oklab, var(--colour) var(--shade), var(--level-0)), color-mix(in oklab, var(--level-5) calc(var(--shade) * .7), color-mix(in oklab, var(--some) min(100%, var(--shade) * 5), var(--level-0)))); --text: light-dark(#121212, #fff); }
 .shade.deep { --text: #fff; }
 .shade.whole { --fill: var(--level-5); --text: #fff; }
 .today:not(.shade) { --fill: var(--ink); --text: var(--paper); }
