@@ -239,3 +239,14 @@ def test_photos_keep_their_shape(client, size, turned, shape):
     upload(client, "tower.jpg", photo.getvalue())
     for page in ("/", "/photos"):
         assert f"--shape: {shape}" in client.get(page).text
+
+
+def test_whole_words_come_first(client):
+    client.post("/jobs", data={"company": "Contoso", "role": "Data Analyst"})
+    client.post("/jobs", data={"company": "Fabrikam", "role": "Data Analyst"})
+    client.put("/jobs/2", data={"notes": "More analysis. Ana knows the team."})
+    client.put(f"/day/{TODAY}/journal", data={"text": "Lunch with Ana, the analyst"})
+    page = client.post("/search", data={"words": "ana"}).text
+    assert page.index("Ana knows") < page.index("Lunch with") < page.index("Contoso")
+    page = client.post("/search", data={"words": "anal"}).text  # not a whole word yet
+    assert page.index("Contoso") < page.index("Lunch with")

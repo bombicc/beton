@@ -16,7 +16,6 @@ HABITS = {"Read": 0.8, "Exercise": 0.5, "Stretch": 0.6, "Early night": 0.4, "Wri
 SETTINGS = {
     "habits": list(HABITS),
     "disabled_modules": [],
-    "view": "month",
     "start": False,
     "idle": 0,
 }
@@ -138,11 +137,12 @@ ANSWERS = {
 CHORES = ["Pay the rent", "Renew library card", "Return the parcel", "Back up my photos"]
 
 
-def fill(folder: Path, photos: Path, theme: str = "system") -> None:
+def fill(folder: Path, photos: Path, theme: str = "system", view: str = "month") -> None:
     """Write the whole journal, so that its last page is today."""
     today, chance = date.today(), random.Random(7)
     (folder / "files").mkdir(parents=True)
-    (folder / "settings.json").write_text(json.dumps(SETTINGS | {"theme": theme}))
+    settings = SETTINGS | {"theme": theme, "view": view}
+    (folder / "settings.json").write_text(json.dumps(settings))
     rows = [
         *past_days(today, chance),
         *today_and_soon(today),
@@ -317,7 +317,10 @@ def jobs(today: date):
         ],
         1,
     ):
-        applied_on = None if stage == "Saved" else today - timedelta(days=ago)
+        steps = ["Applied", stage] if stage == "Rejected" else order[: order.index(stage) + 1]
+        days = {
+            name: today - timedelta(days=max(0, ago - step * 6)) for step, name in enumerate(steps)
+        }
         follow_up = today + timedelta(days=number - 2) if stage == "Applied" else None
         meeting = today + timedelta(days=number * 7 - 5)
         while meeting.weekday() > 4 or (meeting.month, meeting.day) == (1, 1):
@@ -327,15 +330,13 @@ def jobs(today: date):
             company=company,
             role=role,
             stage=stage,
-            applied_on=applied_on,
+            applied_on=days.get("Applied"),
             follow_up=follow_up,
             interview=datetime.combine(meeting, time(14, 30)) if stage == "Interview" else None,
             location=["Remote", "Bucharest", "Lisbon"][number % 3],
             notes=notes,
         )
-        steps = ["Applied", stage] if stage == "Rejected" else order[: order.index(stage) + 1]
-        for step, name in enumerate(steps):
-            day = today - timedelta(days=max(0, ago - step * 6))
+        for name, day in days.items():
             yield tables.StageChange(application_id=number, stage=name, day=day)
 
 

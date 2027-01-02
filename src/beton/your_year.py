@@ -92,18 +92,6 @@ class Year:
         return f"{number} day{'s' if number > 1 else ''} so far"
 
     @property
-    def lately(self) -> str:
-        """The last weeks next to your average."""
-        found = self.last_weeks
-        if not found:
-            return ""
-        now, usual = self.scale.write(mean(found)), self.scale.write(self.average)
-        if now == usual:
-            return f"The last {LATELY} weeks: {now}, just like your average."
-        side = "above" if mean(found) > self.average else "below"
-        return f"The last {LATELY} weeks: {now}, {side} your average of {usual}."
-
-    @property
     def last_weeks(self) -> list[float]:
         return self.between(this_monday() - timedelta(weeks=LATELY - 1), LATELY * 7)
 

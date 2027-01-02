@@ -62,6 +62,15 @@ def test_the_calendar_opens_the_way_you_left_it(client, address, view):
     assert f'class="{view}"' in client.get("/").text
 
 
+def test_a_phone_starts_with_the_week_and_keeps_its_own_view(client):
+    phone = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Mobile/15E148"}
+    assert 'class="week"' in client.get("/", headers=phone).text
+    assert 'class="wall"' in client.get("/").text
+    client.get("/calendar/2026", headers=phone)
+    assert 'class="year"' in client.get("/", headers=phone).text
+    assert 'class="wall"' in client.get("/").text
+
+
 def test_defaults_come_back_without_touching_what_you_wrote(client):
     mine = {"habits": ["Swim"], "ratings": ["Stress"], "questions": ["Why?"], "order": ["notes"]}
     save_preferences(Preferences(theme="dark", idle=0, sleep=False, review=False, **mine))

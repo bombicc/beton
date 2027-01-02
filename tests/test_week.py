@@ -17,7 +17,15 @@ LATER = TODAY + timedelta(days=9)
     ],
 )
 def test_the_title_says_which_week(client, day, title):
-    assert f">{title}</h2>" in client.get(f"/calendar/week/{day}").text
+    assert f"<span>{title}</span>" in client.get(f"/calendar/week/{day}").text
+
+
+@pytest.mark.parametrize(
+    ("day", "month"), [("1999-12-01", "December"), ("2000-01-01", "December"), (TODAY, None)]
+)
+def test_on_a_phone_a_week_says_its_month(client, day, month):
+    month = month or f"{TODAY:%B}"  # also when most of this week is in another month
+    assert f'<span class="month">{month}</span>' in client.get(f"/calendar/week/{day}").text
 
 
 def test_a_week_shows_its_seven_days_and_their_plans(client):

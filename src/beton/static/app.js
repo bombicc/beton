@@ -729,6 +729,13 @@ document.addEventListener("paste", (event) => {
   }
 });
 
+// On your first day, the plan also knows what the fields say next. They stay when it is replaced.
+document.addEventListener("htmx:afterSettle", () => {
+  if (!find("#plan") || !find("#text")) return;
+  find("#add").placeholder = find("#plan").dataset.add;
+  find("#text").placeholder = find("#plan").dataset.write;
+});
+
 // Calendar
 
 const calendar = find("#calendar");
@@ -845,6 +852,10 @@ if (calendar) {
     }, { capture: true });
   }
 }
+
+// The evening review waits for your first answer. On a phone, the keyboard would cover the page.
+const firstAnswer = [...document.querySelectorAll(".question textarea")].find(({ value }) => !value);
+if (matchMedia("(hover: hover)").matches) firstAnswer?.focus({ preventScroll: true });
 
 // Photos: a click shows one large. The arrow keys, a swipe or a click on it go to the next.
 

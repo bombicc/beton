@@ -15,7 +15,7 @@ class Module:
 
 
 MODULES = [
-    Module("tasks", "Tasks", "Things to do, with due dates and a place in your day."),
+    Module("tasks", "Tasks", "Things to do that don't have a day yet, or have a deadline."),
     Module("jobs", "Jobs", "Every application, its stage and what to do next."),
     Module("learning", "Learning", "Topics with their courses, books and links."),
     Module("habits", "Habits", "Daily habits, how you slept, and your own ratings."),

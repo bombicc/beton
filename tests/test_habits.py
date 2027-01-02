@@ -191,3 +191,18 @@ def test_the_weeks_before_appear_once_there_is_one(client):
     assert "The weeks before" not in client.get("/habits").text
     check(client, 7)
     assert "The weeks before" in client.get("/habits").text
+
+
+def test_a_square_ticks_its_habit(client):
+    square = f'id="habit-1-{TODAY}" class="level-{{}} {{}}"'
+    assert square.format(0, "") in client.get("/habits").text
+    page = client.post(f"/habits/days/{TODAY}", data={"habit": "Read"}).text
+    assert square.format(4, "ticked") in page
+    assert "<b>1</b> habit ticked off this week" in page
+    assert 'aria-pressed="true"' in client.get("/").text.split(f'id="habit-{TODAY}-Read"')[1][:40]
+    assert square.format(0, "") in client.post(f"/habits/days/{TODAY}", data={"habit": "Read"}).text
+
+
+def test_a_rating_still_opens_its_day(client):
+    page = client.get("/habits").text.split("How you felt")[1]
+    assert f'href="/day/{TODAY}"' in page

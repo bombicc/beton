@@ -1,7 +1,7 @@
-{% from "macros.html" import actions, calendar_square, event_links, save, short_date, times, week_items %}
+{% from "macros.html" import actions, calendar_square, event_links, journal_words, plan_words, save, short_date, tick_words, times, week_items with context %}
 {% import "examples.html" as examples %}
 
-<section id="plan" hx-target="#plan" hx-swap="outerHTML">
+<section id="plan" data-next="{{ next_step }}" data-add="{{ plan_words(day, next_step) }}" data-write="{{ journal_words(next_step) }}" hx-target="#plan" hx-swap="outerHTML">
   <p class="date"><span>{{ day.day }} {{ month_names[day.month] }}{{ "" if day.year == today().year else " " ~ day.year }}</span> <span>{{ square.label }}</span></p>
   <h2>{{ "Today's plan" if day == today() else "Tomorrow's plan" if day_before == today() else "Plan" if day > today() else "What you did" }}</h2>
   {% if events and "jobs" not in preferences.disabled_modules %}
@@ -14,7 +14,7 @@
         <button id="tick-{{ item.id }}" class="tick" hx-post="/plan/{{ item.id }}/done" aria-pressed="{{ 'true' if item.done else 'false' }}">
           <i id="box-{{ item.id }}"></i>
           <time>{{ times(item) }}</time>
-          <span>{{ item.title }}{% if rhythm %}<small> {{ rhythm }}</small>{% endif %}</span>
+          <span>{{ item.title }}{% if rhythm %}<small> {{ rhythm }}</small>{% endif %}{% if next_step == "tick" and loop.first %}{{ tick_words() }}{% endif %}</span>
         </button>
         <form class="change" hx-put="/plan/{{ item.id }}">
           <input class="add" name="text" value="{{ (times(item) ~ ' ' ~ item.title) | trim }}" required autocomplete="off" aria-label="Time and title">
@@ -40,7 +40,7 @@
         <button id="tick-task-{{ task.id }}" class="tick" hx-post="/day/{{ day }}/plan/task/{{ task.id }}/done" aria-pressed="{{ 'true' if task.done_on == day else 'false' }}">
           <i id="box-task-{{ task.id }}"></i>
           <time></time>
-          <span>{{ task.title }}{% if task.done_on and task.done_on != day %}<small> done {{ "today" if task.done_on == today() else short_date(task.done_on) }}</small>{% elif task.due and not task.done_on %}<small> due {{ "today" if task.due == today() else short_date(task.due) }}</small>{% endif %}</span>
+          <span>{{ task.title }}{% if task.done_on and task.done_on != day %}<small> done {{ "today" if task.done_on == today() else short_date(task.done_on) }}</small>{% elif task.due and not task.done_on %}<small> due {{ "today" if task.due == today() else short_date(task.due) }}</small>{% endif %}{% if next_step == "tick" and loop.first and not items %}{{ tick_words() }}{% endif %}</span>
         </button>
         <div class="actions"><a class="quiet" href="/tasks#task-{{ task.id }}" aria-label="Edit {{ task.title }}">Edit</a></div>
       </li>
@@ -50,10 +50,10 @@
   <form id="add-to-{{ day }}" hx-post="/day/{{ day }}/plan" hx-preserve
         hx-on::after-request="if (event.detail.successful) { this.reset(); this.elements.text.focus() }">
     <input id="add" class="add" name="text" required autocomplete="off" aria-label="Add to this day"
-           placeholder="{{ 'Add something you did' if day < today() else 'Add something, like %s Call mum' % clock(evening) }}">
+           placeholder="{{ plan_words(day, next_step) }}">
   </form>
   {% if unfinished %}
-    <details id="unfinished" class="suggestions" {{ "open" if reviewed }}>
+    <details id="unfinished" class="suggestions">
       <summary>{% set first = unfinished[0].day %}{{ unfinished | length }} unfinished {{ "yesterday" if first == day_before and day == today() else "today" if first == day_before else "since " ~ ("last " if (day - first).days == 7) ~ day_names[first.weekday()] }}, pick one to plan it again</summary>
       {% for item in unfinished %}<button hx-post="/day/{{ day }}/plan/again/{{ item.id }}">{{ item.title }}{% if item.day < day_before %} <time>{{ day_names[item.day.weekday()][:3] }}</time>{% endif %}</button>{% endfor %}
     </details>

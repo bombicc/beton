@@ -7,7 +7,7 @@ const PACKAGES = ["annotated-doc", "anyio", "jinja2", "pillow", "pillow-heif", "
 const SIZE = 23e6;  // of everything that gets loaded, to show how far it is
 
 const home = new URL("app/", location).pathname;
-const theme = new URL(location).searchParams.get("theme");
+const { theme, view } = Object.fromEntries(new URL(location).searchParams);
 
 let loaded = 0;
 const get = fetch;
@@ -41,7 +41,7 @@ async function start() {
   const python = await loadPyodide({ indexURL: PYODIDE, packages: PACKAGES });
   python.unpackArchive(await files, "zip", { extractDir: "/beton" });
   python.runPython("import sys; sys.path.insert(0, '/beton')");
-  return python.pyimport("server").start(home, theme);
+  return python.pyimport("server").start(home, theme, view);
 }
 
 const fail = (error) => postMessage({ error: String(error) });
