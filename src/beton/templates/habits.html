@@ -11,15 +11,23 @@
 <li class="top" aria-hidden="true"><span></span><span class="strip">{% for day in week %}<small {% if day == today() %}class="now"{% endif %}>{{ day_names[day.weekday()][:3] }} {{ day.day }}</small>{% endfor %}</span><small>So far</small></li>
 {% endmacro %}
 
-{# One habit or rating in this week. A caller adds what can be changed about it. #}
-{% macro strip(row) %}
+{# A habit's day, to tick off right here. It only replaces itself and what it counts for. #}
+{% macro tick(row, cell, number) %}
+{% set id = "habit-%d-%s" % (number, cell.day) %}
+<button id="{{ id }}" class="{{ cell.style }} {{ 'ticked' if cell.label == 'Done' }}" hx-post="/habits/days/{{ cell.day }}" hx-vals='{{ {"habit": row.name} | tojson }}'
+        hx-target="this" hx-select="#{{ id }}" hx-select-oob="#summary, #earlier, #so-far-{{ number }}"
+        title="{{ short_date(cell.day) }}" aria-label="{{ row.name }}, {{ short_date(cell.day) }}" aria-pressed="{{ 'true' if cell.label == 'Done' else 'false' }}"></button>
+{% endmacro %}
+
+{# One habit or rating in this week. A habit has a number. A caller adds what can be changed about it. #}
+{% macro strip(row, number=0) %}
 <li id="strip-{{ row.name | urlencode }}" class="editable">
   <strong>{{ row.name }}</strong>
   <span class="strip">
-    {% for cell in row.cells %}<a class="{{ cell.style }} {{ 'ticked' if cell.label == 'Done' }}" href="/day/{{ cell.day }}" title="{{ short_date(cell.day) }}: {{ cell.label }}" aria-label="{{ row.name }}, {{ short_date(cell.day) }}: {{ cell.label }}">{{ cell.text }}</a>{% endfor %}
+    {% for cell in row.cells %}{% if number %}{{ tick(row, cell, number) }}{% else %}<a class="{{ cell.style }} " href="/day/{{ cell.day }}" title="{{ short_date(cell.day) }}: {{ cell.label }}" aria-label="{{ row.name }}, {{ short_date(cell.day) }}: {{ cell.label }}">{{ cell.text }}</a>{% endif %}{% endfor %}
     {% for _ in range(7 - row.cells | length) %}<i></i>{% endfor %}
   </span>
-  <small><b>{{ row.so_far }}</b>{% if row.usually %} usually {{ row.usually }}{% endif %}</small>
+  <small {% if number %}id="so-far-{{ number }}"{% endif %}><b>{{ row.so_far }}</b>{% if row.usually %} usually {{ row.usually }}{% endif %}</small>
   {{ caller() }}
 </li>
 {% endmacro %}
@@ -33,13 +41,13 @@
     <section>
       <header>
         <h2>This week</h2>
-        <p>Tick your habits off below your journal. Every square opens its day.</p>
+        <p>Click a day to tick it off.</p>
       </header>
       <div>
         <ul class="strips">
           {% if habits %}{{ weekdays() }}{% endif %}
           {% for row in habits %}
-            {% call strip(row) %}{{ lists.tools("habits", row.name, "Remove “" ~ row.name ~ "”?" ~ kept) }}{% endcall %}
+            {% call strip(row, loop.index) %}{{ lists.tools("habits", row.name, "Remove “" ~ row.name ~ "”?" ~ kept) }}{% endcall %}
           {% endfor %}
         </ul>
         {{ lists.add("habits") }}
@@ -50,7 +58,7 @@
     <section>
       <header>
         <h2>How you felt</h2>
-        <p>Rate your days from 1 to 5, for anything you like, such as stress or focus. The stronger the colour, the higher the number.</p>
+        <p>Anything you like from 1 to 5, such as stress or focus. Click a day to open it and rate it.</p>
       </header>
       <div>
         <ul class="strips">
@@ -73,7 +81,7 @@
       </div>
     </section>
 
-    {% if earlier %}
+    <div id="earlier">{% if earlier %}
       <section>
         <header>
           <h2>The weeks before</h2>
@@ -90,7 +98,7 @@
           {% endfor %}
         </ul>
       </section>
-    {% endif %}
+    {% endif %}</div>
   </div>
 </main>
 {% endblock %}

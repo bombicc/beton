@@ -21,6 +21,7 @@ from beton.calendar import (
 )
 from beton.database import Database, find, is_unused, save_row
 from beton.files import get_attachments
+from beton.habits import switch_habit
 from beton.jobs import events_on
 from beton.look_back import Period, under_calendar
 from beton.preferences import change_preferences, is_first_start, load_preferences
@@ -238,14 +239,8 @@ def write_journal(database: Database, day: date, text: Annotated[str, Form()] = 
 
 
 @router.post("/day/{day}/habit")
-def switch_habit(request: Request, database: Database, day: date, habit: Annotated[str, Form()]):
-    check = database.get(HabitCheck, (day, habit))
-    if check:
-        database.delete(check)
-    else:
-        database.add(HabitCheck(day=day, habit=habit))
-    database.commit()
-    checked = {habit} if not check else set()
+def tick_habit(request: Request, database: Database, day: date, habit: Annotated[str, Form()]):
+    checked = {habit} if switch_habit(database, habit, day) else set()
     square = get_squares(database, [day])[0]
     return render(request, "habit.html", day=day, habit=habit, checked=checked, changed=square)
 
