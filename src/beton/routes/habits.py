@@ -14,6 +14,7 @@ from beton.habits import (
     days_checked,
     habit_week,
     rating_weeks,
+    switch_habit,
     weeks_before,
 )
 from beton.preferences import change_preferences, load_preferences
@@ -42,6 +43,12 @@ def habits(request: Request, database: Database):
         habits_are_unused=is_unused(database, HabitCheck),
         ratings_are_unused=is_unused(database, Score) and is_unused(database, Sleep),
     )
+
+
+@router.post("/days/{day}")
+def tick_day(database: Database, day: date, habit: Annotated[str, Form()]):
+    switch_habit(database, habit, day)
+    return RedirectResponse("/habits", status_code=303)
 
 
 @router.post("/sleep")

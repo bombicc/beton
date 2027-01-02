@@ -56,6 +56,17 @@ def days_checked(database: Session, habit: str) -> set[date]:
     return set(database.exec(select(HabitCheck.day).where(HabitCheck.habit == habit)))
 
 
+def switch_habit(database: Session, habit: str, day: date) -> bool:
+    """Tick a habit off, or take the tick away. Returns whether it is ticked now."""
+    check = database.get(HabitCheck, (day, habit))
+    if check:
+        database.delete(check)
+    else:
+        database.add(HabitCheck(day=day, habit=habit))
+    database.commit()
+    return not check
+
+
 def done_or_not(done: set[date]) -> dict[date, int]:
     """1 or 0 for each day since the habit began. Today only counts once it is done."""
     if not done:
