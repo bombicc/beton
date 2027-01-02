@@ -291,7 +291,7 @@ function open(section) {
 }
 
 fillMonth(find("#hello .a-month"));
-find("#hello .choices").addEventListener("change", () => fillMonth(find("#hello .a-month")));
+find("#hello .choices").addEventListener("change", ({ target }) => { if (target.name) fillMonth(find("#hello .a-month")); });  // not while you slide
 find("#to-pages").addEventListener("click", () => {
   open(find("#pick"));
   find("#show-me").focus({ focusVisible: false });

@@ -35,12 +35,11 @@ label.option:hover [role="switch"]:not(:checked) { background: var(--level-1); }
 
 .choices [data-colour]:not(:has(:checked))::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; background: var(--colour); }
 
-/* Your own colour: a flat square that opens the picker */
-[type="color"] { width: 2.5rem; height: auto; padding: 0; border: 0; background: none; }
-[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0; }
-[type="color"]::-moz-color-swatch { border: 0; border-radius: 0; }
-.choices:not(:has([value="own"]:checked)) [type="color"] { display: none; }
+/* Your own colour: slide along all of them. app.js paints the strip. */
+#any-colour { appearance: none; flex: 1 0 100%; height: 2.75rem; margin: .4rem 0 0; color: var(--colour); touch-action: pan-y; }
+#any-colour::-webkit-slider-thumb { appearance: none; width: 1.1rem; height: 2.75rem; border: 3px solid #fff; background: var(--colour); outline: 3px solid #121212; }
+#any-colour::-moz-range-thumb { box-sizing: border-box; width: 1.1rem; height: 2.75rem; border: 3px solid #fff; border-radius: 0; background: var(--colour); outline: 3px solid #121212; }
+.choices:not(:has([value="own"]:checked)) #any-colour { display: none; }
 
 /* Import */
 .import { max-width: 18rem; }
