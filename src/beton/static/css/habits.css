@@ -13,6 +13,7 @@
 .strip > :is(a, i) { display: grid; place-items: center; height: 2.75rem; background: var(--fill, none); color: var(--text, inherit); font-weight: 620; font-style: normal; font-variant-numeric: tabular-nums; text-decoration: none; }  /* no fade: halfway, a number has the colour of its square */
 .strip > i:not([class]) { border: 1px solid var(--line); }  /* still to come, or before you began */
 @media (hover: hover) { .strip a:hover { background: var(--ink); color: var(--paper); } }
+.ticked { --fill: light-dark(var(--level-4), var(--level-5)); }
 .ticked::after { content: ""; width: .95rem; height: .5rem; border: solid; border-width: 0 0 2.5px 2.5px; translate: 0 -.12rem; rotate: -45deg; }
 .top .strip small { font-size: .8125rem; white-space: nowrap; }
 .top .now { color: var(--ink); font-weight: 640; }

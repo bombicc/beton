@@ -24,11 +24,12 @@
 
   /* How busy a day was, from nothing (0) to a lot (5) */
   --level-0: light-dark(#ebebe9, #232322);
-  --level-1: color-mix(in oklab, var(--colour) 20%, var(--level-0));
-  --level-2: color-mix(in oklab, var(--colour) 38%, var(--level-0));
-  --level-3: color-mix(in oklab, var(--colour) 58%, var(--level-0));
-  --level-4: var(--colour);
-  --level-5: color-mix(in oklab, var(--colour) 62%, light-dark(#000, #fff));
+  --some: #565658;  /* in the dark, a day goes from grey to your colour, and never gets lighter */
+  --level-1: light-dark(color-mix(in oklab, var(--colour) 20%, var(--level-0)), color-mix(in oklab, var(--level-5) 12%, var(--some)));
+  --level-2: light-dark(color-mix(in oklab, var(--colour) 38%, var(--level-0)), color-mix(in oklab, var(--level-5) 26%, var(--some)));
+  --level-3: light-dark(color-mix(in oklab, var(--colour) 58%, var(--level-0)), color-mix(in oklab, var(--level-5) 42%, var(--some)));
+  --level-4: light-dark(var(--colour), color-mix(in oklab, var(--level-5) 62%, var(--some)));
+  --level-5: light-dark(color-mix(in oklab, var(--colour) 62%, #000), oklch(from var(--colour) .4 calc(c * .85) h));
 
   --font: "Inter Tight", "Helvetica Neue", Helvetica, sans-serif;
   --gap: 1.5rem;
