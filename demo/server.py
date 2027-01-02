@@ -19,10 +19,10 @@ async def run_here(function, *args, **_options):
     return function(*args)
 
 
-def start(home: str, theme: str):
+def start(home: str, theme: str, view: str):
     """Fill the journal and open Beton. Its pages get addresses that start with home."""
     os.environ["BETON_DATA_DIR"] = str(HERE / "data")
-    fill(HERE / "data", HERE / "photos", theme)
+    fill(HERE / "data", HERE / "photos", theme, view)
     anyio.to_thread.run_sync = run_here  # browsers have no threads
     from beton.app import app
 

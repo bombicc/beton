@@ -7,10 +7,11 @@
 <main class="page">
   {% include "summary.html" %}
   <form class="new-goal" hx-sync="this:drop" hx-post="/goals" hx-target="#goals" hx-swap="outerHTML" hx-on::after-request="if (event.detail.successful) this.elements.title.value = ''">
-    <select name="measure" aria-label="What to count" autocomplete="off"
+    <select name="measure" aria-label="What to count" autocomplete="off" required
             onchange="const own = this.value === 'own', { title, target, period } = this.form.elements; title.disabled = !own; target.disabled = own; period.lastElementChild.disabled = !own; if (!own &amp;&amp; period.value === 'once') period.value = 'week'">
-      {% for id, measure in measures.items() %}<option value="{{ id }}">{{ measure.name }}</option>{% endfor %}
+      <option value="">Choose what to count</option>
       <option value="own">My own goal</option>
+      {% for id, measure in measures.items() %}<option value="{{ id }}">{{ measure.name }}</option>{% endfor %}
     </select>
     <input class="add number" type="number" name="target" min="1" max="9999" value="5" required aria-label="How many">
     <input class="add title" name="title" autocomplete="off" placeholder="What do you want to reach?" required disabled aria-label="Your goal">

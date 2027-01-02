@@ -10,23 +10,28 @@ html { scroll-padding-bottom: 7rem; }  /* what you write never ends up behind Fi
 #panel :focus-visible { outline-color: #fff; }
 
 .review { display: flex; flex-direction: column; max-width: 64rem; min-height: 100dvh; padding: 2rem 2.5rem 0; }
-.review header { display: flex; align-items: baseline; gap: 1rem; }
+.review header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.5rem; }
+.review #summary { margin: 0; color: var(--soft); font-size: 1.125rem; font-weight: 560; letter-spacing: -.02em; }
 
-/* Every part has its name on the left, like on the other pages */
-#questions li, .review #plan { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); gap: 0 2rem; padding: .9rem 0 1.5rem; border-top: 2px solid var(--ink); }
-#questions li:focus-within { border-color: var(--colour); }
-#questions li.editing { display: flex; }
-.review :is(h2, label > strong) { font-size: 1.125rem; font-weight: 640; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+/* A question with its answer right below it. Space keeps them apart, so they need no lines. */
+#questions li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .25rem 1rem; }
+#questions li.editing { display: flex; flex-wrap: wrap; margin-bottom: 2rem; }
 li:not(.editing) > .question, .question label { display: contents; }
-.question strong { grid-area: 1 / 1; }
-.question textarea { grid-area: 1 / 2 / span 2; width: 100%; min-height: 4.5rem; outline: 0; font-size: 1.25rem; font-weight: 450; line-height: 1.4; resize: none; field-sizing: content; }
-#questions .actions { grid-area: 2 / 1; }
-#questions .new-entry { margin-bottom: 2.25rem; border-top: 2px solid var(--ink); }
+.question strong { font-size: 1.75rem; font-weight: 600; line-height: 1.15; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.question textarea { grid-area: 2 / 1 / auto / -1; width: 100%; min-height: 4.7rem; padding-bottom: 2rem; outline: 0; font-size: 1.25rem; font-weight: 450; line-height: 1.4; resize: none; field-sizing: content; }
 
-.review #plan > * { grid-column: 2; }
-.review #plan h2 { grid-area: 1 / 1 / span 9; }
+/* Edit and Add wait until you want to change the questions */
+#questions:not(:has(+ #change-questions :checked)) :is(.actions, .new-entry) { display: none; }
+#questions .new-entry { margin-bottom: 1rem; }
+#change-questions { align-self: start; margin-bottom: 2rem; }
+#change-questions input { position: absolute; appearance: none; }
+#change-questions:has(:focus-visible) { outline: 2px solid var(--colour); outline-offset: 3px; }
+#change-questions:has(:checked) span:first-of-type, #change-questions:not(:has(:checked)) span:last-of-type { display: none; }
+
+/* Tomorrow, below the only line */
+.review #plan { padding: 1.1rem 0 1.5rem; border-top: 2px solid var(--ink); }
+.review #plan h2 { margin-bottom: .4rem; font-size: 1.125rem; line-height: 1.25; letter-spacing: -.02em; }
 .review #plan .date { display: none; }
-.review #plan h2 + .rows { margin-top: -.6rem; }
 .review .events { margin-top: 0; }
 
 /* Finish is always in the same place */
@@ -41,16 +46,9 @@ li:not(.editing) > .question, .question label { display: contents; }
 }
 @media (max-width: 44em) {
   body { padding-bottom: 0; }
-  #questions li, .review #plan { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; }
-  .question strong { align-self: center; }
-  .question textarea { grid-area: 2 / 1 / auto / -1; }
-  #questions .actions { grid-area: 1 / 2; }
-  #questions li.editing { flex-wrap: wrap; }
+  .question strong { font-size: 1.5rem; }
   #questions .editing > .change { display: contents; }
   #questions .editing .add { flex: 1 0 100%; }
-  .review #plan > *, .review #plan h2 { grid-area: auto; grid-column: 1 / -1; }
-  .review #plan { gap: 0; }
-  .review #plan h2 + .rows { margin-top: 0; }
   .review nav { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
   .review nav .button { flex: 1; padding: .9rem; text-align: center; }
 }

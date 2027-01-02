@@ -41,7 +41,7 @@ body { grid-template-columns: var(--menu) minmax(0, 1.6fr) minmax(20rem, 1fr); h
 }
 
 /* Week: a row for each day, with its plan next to it */
-.weekday { display: none; }
+.weekday, .weekdays:has(+ .week), #calendar .month { display: none; }
 .week { flex: 1; display: grid; grid-auto-rows: 1fr; min-height: 0; padding: 0; border-bottom: 1px solid var(--line); overflow-y: auto; list-style: none; }
 .week > li { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); border-top: 1px solid var(--line); transition: background var(--quick); }
 .week > .drop-here { background: var(--level-1); }
@@ -106,6 +106,11 @@ main { min-height: 0; }
 
 .closing { text-align: center; text-decoration: none; }
 
+/* Your first day: the next place to use */
+#plan .hint { display: block; margin: 0; color: var(--colour-text); }
+[data-next="add"] #add { border-bottom: 2px solid var(--colour); }
+[data-next="add"] #add::placeholder, #day:has([data-next="write"]) #text::placeholder { color: var(--colour-text); }
+
 /* Focus: only you and the page */
 body.focused { grid-template-columns: minmax(0, 1fr); }
 .focused :is(#menu, #calendar, #plan, .attach, .answers, .felt, .closing) { display: none; }
@@ -146,7 +151,7 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   .year button { font-size: min(.875rem, 3.6cqi); }
 }
 
-/* Phones: a small calendar with the open day right below it */
+/* Phones: a small calendar with the open day right below it. A week is one row of it. */
 @media (max-width: 44em) {
   body { display: block; height: auto; overflow: auto; }
   #calendar { padding: 1rem var(--gap) 1px; }
@@ -156,8 +161,21 @@ body.focused { grid-template-columns: minmax(0, 1fr); }
   .look-back { margin: .6rem 0 .4rem; }
   #calendar .tools [aria-pressed="true"], #calendar :is(.wall, .week) ~ .legend { display: none; }
   .wall { grid-auto-rows: max(3rem, 9cqi); }
+  .square { padding: .4rem; }
+  .square b { font-size: 1.125rem; }
   .square small { position: absolute; clip-path: inset(50%); }
-  .week > li { min-height: 3.5rem; }
+  .square.today small { font-size: min(.6875rem, 3.2cqi); }
+
+  #calendar:has(.week) :is(h2 :not(.month), #back, #next) { display: none; }  /* a swipe does that */
+  #calendar:has(.week) :is(h2, .month) { display: block; flex: 1 0 auto; font-size: 2.25rem; }
+  .weekdays:has(+ .week) { display: grid; }
+  .week { flex: none; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: max(3rem, 9cqi); border: 0; overflow: visible; }
+  .week > li { display: contents; }
+  .week > li > div, .week .square .weekday { display: none; }
+  .week .square { flex-direction: column-reverse; justify-content: space-between; align-items: stretch; padding: .4rem; }
+  .week .square.ahead { margin: 0 -1px 0 0; border-width: 1px; }
+  .week .square.today small { order: 0; font-size: min(.6875rem, 3.2cqi); font-weight: 640; }
+
   .year { grid-template: none / repeat(3, minmax(0, 1fr)); gap: 1rem; max-height: none; }
   .year button { font-size: .875rem; }
   .year span { flex: none; aspect-ratio: 7 / 6; }

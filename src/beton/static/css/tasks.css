@@ -1,7 +1,7 @@
 .new-task { display: flex; align-items: center; gap: 1.5rem; }
 .new-task label { flex: none; color: var(--soft); }
 #tasks:is(.htmx-swapping, :has(.tick.htmx-request)) { pointer-events: none; }  /* you see the tick before the row goes, and a second click can't hit the next one */
-details { padding-top: .9rem; border-top: 2px solid var(--ink); }
+details { padding-top: .2rem; }
 summary { font-size: 1.125rem; font-weight: 640; letter-spacing: -.02em; }
 details .rows { margin-left: calc(var(--label) + 2rem); }
 
@@ -11,6 +11,7 @@ details .rows { margin-left: calc(var(--label) + 2rem); }
   .rows li { flex-wrap: wrap; row-gap: 0; }
   .rows li > .actions { margin-left: auto; }
   .rows .tick { flex-basis: 100%; padding-bottom: 0; }
+  .rows .tick:has(+ .change) { flex-basis: 0; padding-bottom: .6rem; }  /* nothing but Edit comes after it */
   .rows li:not(.editing) { padding-left: 1.85rem; }
   .rows li:not(.editing) .tick { margin-left: -1.85rem; }
 }

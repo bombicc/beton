@@ -4,7 +4,7 @@
 .number::-webkit-inner-spin-button { appearance: none; }
 
 #goals li { align-items: center; gap: .75rem; }
-#goals li > span { flex: 1; padding: .6rem 0; }
+#goals li > span { flex: 1; }
 #goals .track { flex-shrink: 1; }
 #goals strong { flex: none; width: 5.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #goals small { flex: none; width: 5rem; text-align: right; }

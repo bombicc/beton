@@ -367,15 +367,54 @@ function changeColours(change) {
 
 document.addEventListener("input", ({ target }) => {
   const page = document.documentElement;
-  if (["theme", "colour"].includes(target.name)) return changeColours(() => { page.dataset[target.name] = target.value; });
+  if (["theme", "colour"].includes(target.name)) {
+    changeColours(() => { page.dataset[target.name] = target.value; });
+    return placeColour();
+  }
   if (target.closest("main") && target.name in page.dataset) {
     page.dataset[target.name] = target.type === "checkbox" ? target.checked : target.value;
   }
-  if (target.name === "own_colour") {
-    page.style.setProperty("--own", target.value);
-    page.style.setProperty("--own-hand", `url(/settings/arrow/${target.value.slice(1)}.svg) 3 3, pointer`);
-  }
 });
+
+// Your own colour: a strip with all the colours that words can be read on. Everything follows while you slide.
+
+const strip = find("#any-colour");
+let colours = [];  // one for each degree of the colour wheel
+
+// The red, green and blue of some colours, as the screen shows them
+function inPixels(many) {
+  const canvas = Object.assign(document.createElement("canvas"), { width: many.length, height: 1 });
+  const context = canvas.getContext("2d");
+  many.forEach((colour, n) => { context.fillStyle = colour; context.fillRect(n, 0, 1, 1); });
+  const { data } = context.getImageData(0, 0, many.length, 1);
+  return many.map((_, n) => [...data.subarray(4 * n, 4 * n + 3)]);
+}
+
+// The strip stands at the colour you have
+function placeColour() {
+  if (!strip) return;
+  const [now] = inPixels([getComputedStyle(strip).color]);
+  const distances = colours.map((colour) => Math.hypot(...colour.map((part, n) => part - now[n])));
+  strip.value = distances.indexOf(Math.min(...distances));
+}
+
+if (strip) {
+  const inHex = (colour) => `#${colour.map((part) => part.toString(16).padStart(2, "0")).join("")}`;
+  const [own, saved] = [find('[name="colour"][value="own"]'), find('[name="own_colour"]')];
+  const { dataset, style } = document.documentElement;
+  colours = inPixels(Array.from({ length: 360 }, (_, angle) => `oklch(.5 .2 ${angle})`));
+  strip.style.background = `linear-gradient(to right, ${colours.filter((_, angle) => angle % 10 === 0).map(inHex)})`;
+  placeColour();
+  strip.addEventListener("input", () => {
+    saved.value = inHex(colours[strip.value]);
+    own.checked = true;
+    changeColours(() => {
+      dataset.colour = "own";
+      style.setProperty("--own", saved.value);
+    });
+  });
+  strip.addEventListener("change", () => style.setProperty("--own-hand", `url(/settings/arrow/${saved.value.slice(1)}.svg) 3 3, pointer`));
+}
 
 // Settings: Up moves a row, and htmx saves the new order.
 
@@ -428,7 +467,7 @@ const thisDay = () => new Date().toLocaleDateString("sv");
 
 function openQuickAdd() {
   if (find("#menu.open")) toggleMenu();
-  if (find("#menu").offsetHeight) find("#quick").showModal();
+  if (find("#menu").offsetHeight && !find("#menu").inert) find("#quick").showModal();
 }
 
 let pressed;  // selecting words may end outside of the window, which is no click there
@@ -491,7 +530,7 @@ document.addEventListener("ask", ({ target: form, detail }) => {  // or with a q
   joining = Promise.resolve().then(join);  // once the form's first request is over, or htmx doesn't wait for this one
 });
 
-// "Finish" in the evening review and "Start my first day" also add what is still in a text field.
+// "Finish" in the evening review also adds what is still in a text field.
 
 const stillTyped = () => [...document.querySelectorAll("#add, .new-entry .add")].filter(({ value }) => value.trim());
 
@@ -506,11 +545,6 @@ document.addEventListener("click", (event) => {
   if (!link || !stillTyped().length) return;
   event.preventDefault();
   addTyped().then(() => location.assign(link.href), () => {});  // the page already says what was not saved
-});
-document.addEventListener("submit", (event) => {
-  if (!event.target.matches(".begin") || !stillTyped().length) return;
-  event.preventDefault();
-  addTyped().finally(() => event.target.submit());
 });
 
 // An empty date looks empty.
@@ -729,6 +763,13 @@ document.addEventListener("paste", (event) => {
   }
 });
 
+// On your first day, the plan also knows what the fields say next. They stay when it is replaced.
+document.addEventListener("htmx:afterSettle", () => {
+  if (!find("#plan") || !find("#text")) return;
+  find("#add").placeholder = find("#plan").dataset.add;
+  find("#text").placeholder = find("#plan").dataset.write;
+});
+
 // Calendar
 
 const calendar = find("#calendar");
@@ -845,6 +886,10 @@ if (calendar) {
     }, { capture: true });
   }
 }
+
+// The evening review waits for your first answer. On a phone, the keyboard would cover the page.
+const firstAnswer = [...document.querySelectorAll(".question textarea")].find(({ value }) => !value);
+if (matchMedia("(hover: hover)").matches) firstAnswer?.focus({ preventScroll: true });
 
 // Photos: a click shows one large. The arrow keys, a swipe or a click on it go to the next.
 

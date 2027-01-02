@@ -11,6 +11,9 @@ from pydantic import BaseModel, Field, ValidationError
 
 from beton.upgrade import upgrade_settings
 
+# The pages as the welcome page offers them
+FIRST_ORDER = ["tasks", "habits", "notes", "photos", "goals", "jobs", "learning"]
+
 
 class Choices(BaseModel):
     """Everything that is one switch or one choice."""
@@ -27,8 +30,12 @@ class Choices(BaseModel):
     idle: int = Field(5, ge=0)  # minutes until the start screen comes back, 0 for never
 
 
+View = Literal["week", "month", "year"]
+
+
 class Preferences(Choices):
-    view: Literal["week", "month", "year"] = "month"  # how you left the calendar
+    view: View = "month"  # how you left the calendar
+    phone_view: View = "week"  # a month is a lot on a small screen
     disabled_modules: set[str] = {"jobs", "learning"}  # not everybody needs these
     order: list[str] = []  # of the modules in the menu
     habits: list[str] = ["Read", "Exercise"]
@@ -56,8 +63,8 @@ def is_first_start() -> bool:
 
 
 def load_preferences() -> Preferences:
-    if is_first_start():
-        return Preferences()
+    if is_first_start():  # nothing is in the menu until you tick it
+        return Preferences(order=FIRST_ORDER, disabled_modules=set(FIRST_ORDER))
     return read_preferences(settings_file().read_bytes())
 
 

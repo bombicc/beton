@@ -1,44 +1,58 @@
 {% extends "base.html" %}
 {% from "controls.html" import colour, options with context %}
-{% import "lists.html" as lists with context %}
 
 {% block title %}Welcome{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/settings.css">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/settings.css"><link rel="stylesheet" href="/static/css/welcome.css">{% endblock %}
 
 {% block content %}
-<main class="page welcome">
-  {% include "name.html" %}
-  <h1>Welcome</h1>
-  <p>This is your private journal and planner. Everything you write stays on this computer. Pick what you need, and change your mind any time.</p>
-  {% with label = "Used Beton before? Import your export" %}{% include "import.html" %}{% endwith %}
-
-  <section>
-    <header>
-      <h2>What do you need?</h2>
-      <p>Switch pages on and off. The menu follows along.</p>
-    </header>
-    {% include "choose_modules.html" %}
+<main class="welcome">
+  <section id="hello">
+    <div class="sides">
+      <div>
+        {% include "name.html" %}
+        <h1>Welcome</h1>
+        <p class="under">This is your journal and planner. It's private: what you write stays on your computer.</p>
+        <h2>Which colour is yours?</h2>
+        <p class="under">Every day fills with it as you finish your plans.</p>
+        {% call options() %}{{ colour() }}{% endcall %}
+      </div>
+      <div class="a-month" aria-hidden="true"></div>
+    </div>
+    <div class="foot"><button type="button" id="to-pages" class="button">Next</button></div>
+    {% with label = "Used Beton before? Import your export" %}{% include "import.html" %}{% endwith %}
   </section>
 
-  <section class="with-habits">
-    <header>
-      <h2>Your habits</h2>
-      <p>You tick them off once a day.</p>
-    </header>
-    {{ lists.whole("habits") }}
+  <section id="pick" hidden>
+    <h1>What do you need?</h1>
+    <p class="under">Tick a page, and it's in your menu. You can change it any time in Settings.</p>
+    <form id="pages" autocomplete="off" hx-post="/settings/modules" hx-trigger="change" hx-target="#menu" hx-sync="this:queue last">
+      {% for module in modules %}
+        <label>
+          <input type="hidden" name="order" value="{{ module.id }}">
+          <input type="checkbox" name="enabled" value="{{ module.id }}" {% if module.id not in preferences.disabled_modules %}checked{% endif %}>
+          <i></i><strong>{{ module.name }}</strong><small>{{ module.short }}</small>
+        </label>
+      {% endfor %}
+    </form>
+    <form class="foot" method="post" action="/welcome">
+      <button type="button" id="show-me" class="button">Show me how it works</button>
+      <button class="quiet">Start right away</button>
+    </form>
   </section>
 
-  <section>
-    <header>
-      <h2>Your colour</h2>
-      <p>It fills your calendar as you finish your plans.</p>
-    </header>
-    {% call options() %}{{ colour() }}{% endcall %}
+  {# What you do on each page, played by welcome.js #}
+  <section id="film" hidden>
+    <ol id="parts"></ol>
+    <div class="sides">
+      <div id="say" aria-live="polite"></div>
+      <div id="stage" aria-hidden="true"></div>
+    </div>
+    <form class="foot" method="post" action="/welcome">
+      <button type="button" id="next" class="button">Next</button>
+      <button id="skip" class="quiet">Skip</button>
+      <button type="button" id="again" class="quiet" hidden>Show it again</button>
+    </form>
   </section>
-
-  <form class="begin" method="post" action="/welcome">
-    <button class="button">Start my first day</button>
-    <p>Stuck later? There is a guide in the menu.</p>
-  </form>
 </main>
+<script src="/static/welcome.js" type="module"></script>
 {% endblock %}

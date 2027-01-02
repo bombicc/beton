@@ -20,15 +20,3 @@
   <button class="quiet">Add</button>
 </form>
 {% endmacro %}
-
-{# A whole list, one below the other. #}
-{% macro whole(list) %}
-<div id="{{ list }}" hx-target="this" hx-select="#{{ list }}" hx-swap="outerHTML">
-  <ul class="rows">
-    {% for entry in preferences[list] %}
-      <li id="{{ list }}-{{ entry | urlencode }}" class="editable"><span>{{ entry }}</span>{{ tools(list, entry) }}</li>
-    {% endfor %}
-  </ul>
-  {{ add(list) }}
-</div>
-{% endmacro %}

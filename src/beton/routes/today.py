@@ -11,6 +11,7 @@ from sqlalchemy.orm import aliased
 from sqlmodel import func, select
 
 from beton.calendar import (
+    Square,
     days_in_month,
     days_in_week,
     get_days,
@@ -21,6 +22,7 @@ from beton.calendar import (
 )
 from beton.database import Database, find, is_unused, save_row
 from beton.files import get_attachments
+from beton.habits import switch_habit
 from beton.jobs import events_on
 from beton.look_back import Period, under_calendar
 from beton.preferences import change_preferences, is_first_start, load_preferences
@@ -61,7 +63,7 @@ def today(request: Request, database: Database):
 def open_day(request: Request, database: Database, day: CalendarDay):
     """Show a day. Clicking a square only needs the day itself, not the whole page."""
     is_part = "HX-Request" in request.headers
-    calendar = {} if is_part else get_calendar(database, day)
+    calendar = {} if is_part else get_calendar(request, database, day)
     page = database.get(JournalPage, day)
     context = (
         get_plan(database, day)
@@ -78,19 +80,19 @@ def open_day(request: Request, database: Database, day: CalendarDay):
 
 @router.get("/calendar/week/{day}")
 def week(request: Request, database: Database, day: CalendarDay):
-    remember_view("week")
+    remember_view(request, "week")
     return render(request, "week.html", **get_week(database, day))
 
 
 @router.get("/calendar/{year}/{month}")
 def month(request: Request, database: Database, year: Year, month: Month):
-    remember_view("month")
+    remember_view(request, "month")
     return render(request, "month.html", **get_month(database, year, month))
 
 
 @router.get("/calendar/{year}")
 def year(request: Request, database: Database, year: Year):
-    remember_view("year")
+    remember_view(request, "year")
     return render(request, "year.html", **get_year(database, year))
 
 
@@ -238,14 +240,8 @@ def write_journal(database: Database, day: date, text: Annotated[str, Form()] = 
 
 
 @router.post("/day/{day}/habit")
-def switch_habit(request: Request, database: Database, day: date, habit: Annotated[str, Form()]):
-    check = database.get(HabitCheck, (day, habit))
-    if check:
-        database.delete(check)
-    else:
-        database.add(HabitCheck(day=day, habit=habit))
-    database.commit()
-    checked = {habit} if not check else set()
+def tick_habit(request: Request, database: Database, day: date, habit: Annotated[str, Form()]):
+    checked = {habit} if switch_habit(database, habit, day) else set()
     square = get_squares(database, [day])[0]
     return render(request, "habit.html", day=day, habit=habit, checked=checked, changed=square)
 
@@ -280,6 +276,7 @@ def get_plan(database: Database, day: date) -> dict:
     shown = {task.plan_id for task in own_tasks}
     unfinished = [item for item in unfinished if item.id not in shown]
     offered = {item.id for item in unfinished}
+    square = get_squares(database, [day])[0]
     return {
         "day": day,
         "day_before": day - timedelta(days=1),
@@ -287,12 +284,25 @@ def get_plan(database: Database, day: date) -> dict:
         "repeats": repeats_on(database, day),
         "from_tasks": set(database.exec(select(Task.plan_id))),
         "plan_is_unused": is_unused(database, PlanItem),
-        "square": get_squares(database, [day])[0],
+        "square": square,
+        "next_step": get_next_step(database, square),
         "events": events_on(database, day),
         "unfinished": unfinished,
         "own_tasks": own_tasks,
         "tasks": [task for task in tasks if task not in own_tasks and task.plan_id not in offered],
     }
+
+
+def get_next_step(database: Database, square: Square) -> Literal["add", "tick", "write", ""]:
+    """What to try next on your very first day. The place for it says so, until you did it."""
+    used = (PlanItem.day, HabitCheck.day, JournalPage.day)
+    before = (database.exec(select(day).where(day < square.day).limit(1)).first() for day in used)
+    if square.day != date.today() or any(before):
+        return ""
+    if not square.done:
+        return "tick" if square.planned else "add"
+    page = database.get(JournalPage, square.day)
+    return "" if page and page.text.strip() else "write"
 
 
 def get_unfinished(database: Database, day: date) -> list[PlanItem]:
@@ -333,14 +343,20 @@ def get_habits(database: Database, day: date) -> dict:
     }
 
 
-def remember_view(view: str) -> None:
+def view_setting(request: Request) -> str:
+    """A phone and a computer can share a journal. Each keeps its own view of the calendar."""
+    return "phone_view" if "Mobi" in request.headers.get("User-Agent", "") else "view"
+
+
+def remember_view(request: Request, view: str) -> None:
     """The calendar opens the way you left it."""
-    if load_preferences().view != view:
-        change_preferences(view=view)
+    setting = view_setting(request)
+    if getattr(load_preferences(), setting) != view:
+        change_preferences(**{setting: view})
 
 
-def get_calendar(database: Database, day: date) -> dict:
-    view = load_preferences().view
+def get_calendar(request: Request, database: Database, day: date) -> dict:
+    view = getattr(load_preferences(), view_setting(request))
     if view == "week":
         return get_week(database, day) | {"view": view}
     if view == "year":
