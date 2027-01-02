@@ -1,4 +1,4 @@
-// Welcome: shows how your day works, and then each page you ticked. Every part waits until you press Next.
+// Welcome: pick your colour, tick your pages, and see how they work. Every part waits until you press Next.
 
 const find = (selector, inside = document) => inside.querySelector(selector);
 const findAll = (selector, inside = document) => [...inside.querySelectorAll(selector)];
@@ -102,6 +102,12 @@ async function drag(card, column) {
 function fill(bar, from, to, time) {
   animate(bar, [{ width: `${from}%` }, { width: `${to}%` }], time);
   bar.style.width = `${to}%`;
+}
+
+function fillMonth(month) {
+  month.innerHTML = LEVELS.map((level) => `<i class="level-${level}"></i>`).join("");
+  findAll("i", month).forEach((day, n) =>
+    animate(day, [{ background: "var(--level-0)", scale: .8 }, { scale: 1 }], 380, 400 + 90 * (n % 7 + Math.floor(n / 7))));
 }
 
 // The scenes
@@ -246,9 +252,8 @@ const SCENES = {
 
   async end() {
     say("Now it's your turn", "This is a month. Yours starts with one square today.");
-    show(`<div class="a-month">${LEVELS.map((level) => `<i class="level-${level}"></i>`).join("")}</div>`);
-    findAll(".a-month i", stage).forEach((day, n) =>
-      animate(day, [{ background: "var(--level-0)", scale: .8 }, { scale: 1 }], 380, 500 + 90 * (n % 7 + Math.floor(n / 7))));
+    show(`<div class="a-month"></div>`);
+    fillMonth(find(".a-month", stage));
   },
 };
 
@@ -280,14 +285,24 @@ function go(way) {
   if (!find("#film").hidden && parts[part + way]) play(part + way);
 }
 
+function open(section) {
+  for (const each of findAll(".welcome > section")) each.hidden = each !== section;
+  scrollTo(0, 0);
+}
+
+fillMonth(find("#hello .a-month"));
+find("#hello .choices").addEventListener("change", () => fillMonth(find("#hello .a-month")));
+find("#to-pages").addEventListener("click", () => {
+  open(find("#pick"));
+  find("#show-me").focus({ focusVisible: false });
+});
+
 find("#show-me").addEventListener("click", () => {
   const ticked = findAll("#pages :checked").map(({ value }) => ({ scene: value, path: `/${value}` }));
   parts = [{ scene: "today", path: "/" }, ...ticked, { scene: "end" }];
   find("#parts").innerHTML = parts.map((_, n) => `<li><button aria-label="Part ${n + 1}"></button></li>`).join("");
   findAll("#parts button").forEach((button, n) => button.addEventListener("click", () => play(n)));
-  find("#pick").hidden = true;
-  find("#film").hidden = false;
-  scrollTo(0, 0);
+  open(find("#film"));
   next.focus({ focusVisible: false });
   play(0);
 });

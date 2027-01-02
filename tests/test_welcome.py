@@ -23,6 +23,17 @@ def test_a_new_user_starts_with_only_what_they_ticked(new_client):
     assert 'href="/tasks"' not in page
 
 
+def test_the_colour_comes_first_and_stays(new_client):
+    page = new_client.get("/welcome").text
+    assert page.index('name="colour"') < page.index('name="enabled"')
+    new_client.post("/settings/choices", data={"colour": "moss"})
+    tick(new_client, "goals")
+    page = new_client.post("/welcome").text
+    assert 'data-colour="moss"' in page
+    assert 'href="/goals"' in page
+    assert 'href="/tasks"' not in page
+
+
 def test_without_a_tick_there_is_only_today(new_client):
     page = new_client.post("/welcome").text
     assert 'id="add"' in page

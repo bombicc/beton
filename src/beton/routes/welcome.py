@@ -1,4 +1,4 @@
-"""The first start: tick what you need, see how it works, then begin."""
+"""The first start: pick your colour, tick what you need, see how it works."""
 
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
@@ -16,7 +16,7 @@ def welcome(request: Request):
 
 @router.post("")
 def start():
-    """Every tick is saved already. Without any, you start with an empty menu."""
+    """Every choice is saved already. Without a tick, you start with an empty menu."""
     if is_first_start():
         save_preferences(load_preferences())
     return RedirectResponse("/", status_code=303)

@@ -1,14 +1,30 @@
 {% extends "base.html" %}
+{% from "controls.html" import colour, options with context %}
 
 {% block title %}Welcome{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/settings.css"><link rel="stylesheet" href="/static/css/welcome.css">{% endblock %}
 
 {% block content %}
 <main class="welcome">
-  <section id="pick">
-    {% include "name.html" %}
+  <section id="hello">
+    <div class="sides">
+      <div>
+        {% include "name.html" %}
+        <h1>Welcome</h1>
+        <p class="under">This is your journal and planner. It's private: what you write stays on your computer.</p>
+        <h2>Which colour is yours?</h2>
+        <p class="under">Every day fills with it as you finish your plans.</p>
+        {% call options() %}{{ colour() }}{% endcall %}
+      </div>
+      <div class="a-month" aria-hidden="true"></div>
+    </div>
+    <div class="foot"><button type="button" id="to-pages" class="button">Next</button></div>
+    {% with label = "Used Beton before? Import your export" %}{% include "import.html" %}{% endwith %}
+  </section>
+
+  <section id="pick" hidden>
     <h1>What do you need?</h1>
-    <p class="under">Your private journal and planner. Tick a page, and it's in your menu.</p>
+    <p class="under">Tick a page, and it's in your menu. You can change it any time in Settings.</p>
     <form id="pages" autocomplete="off" hx-post="/settings/modules" hx-trigger="change" hx-target="#menu" hx-sync="this:queue last">
       {% for module in modules %}
         <label>
@@ -22,13 +38,12 @@
       <button type="button" id="show-me" class="button">Show me how it works</button>
       <button class="quiet">Start right away</button>
     </form>
-    {% with label = "Used Beton before? Import your export" %}{% include "import.html" %}{% endwith %}
   </section>
 
   {# What you do on each page, played by welcome.js #}
   <section id="film" hidden>
     <ol id="parts"></ol>
-    <div>
+    <div class="sides">
       <div id="say" aria-live="polite"></div>
       <div id="stage" aria-hidden="true"></div>
     </div>

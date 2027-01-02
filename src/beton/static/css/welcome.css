@@ -1,4 +1,4 @@
-/* Welcome: tick what you need, then see how it works. */
+/* Welcome: pick your colour, tick what you need, then see how it works. */
 
 .welcome { display: grid; min-height: 100dvh; padding: 2rem 2.5rem; overflow: clip; }
 .welcome > section { display: flex; flex-direction: column; min-width: 0; }
@@ -11,8 +11,24 @@
 /* The menu only shows what you ticked. You can't go there yet. */
 #menu :is(a[href="/insights"], a[href="/search"], a[href="/guide"], a[href="/settings"], .switches, #add-anything) { display: none; }
 
+/* Words on the left, what happens on the right */
+.sides { flex: 1; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 40rem); align-items: center; justify-content: space-between; gap: 2rem 4rem; padding: 2rem 0; }
+
+/* Your colour */
+.welcome .name { display: block; height: 2rem; margin-bottom: 2.25rem; }
+#hello h2 { margin-top: 2.5rem; font-size: 1.5rem; letter-spacing: -.04em; }
+#hello h2 + .under { margin-top: .35rem; font-size: 1rem; }
+#hello .option { display: block; min-height: 0; margin-top: 1.5rem; padding: 0; }
+#hello .option > strong { display: none; }
+#hello .choices { gap: .6rem; }
+#hello [type="color"] { min-width: 3.5rem; min-height: 2.75rem; }
+#hello .choices label { padding: .8rem 1.1rem; background: var(--colour); color: #fff; }
+#hello .choices label::before { content: none; }
+#hello .choices label:has(:checked) { outline: 3px solid var(--ink); outline-offset: 2px; }
+#hello .import { max-width: none; margin-top: 1rem; }
+#hello .import label { font-size: .9375rem; }
+
 /* What do you need? */
-.welcome .name { align-self: start; height: 2rem; margin-bottom: 2.25rem; }
 #pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 4px; max-width: 58rem; margin-top: 2rem; }
 #pages label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .15rem .8rem; padding: 1.1rem 1.2rem; background: var(--level-0); transition: background var(--quick), color var(--quick); }
 #pages [type="checkbox"] { position: absolute; appearance: none; }
@@ -23,18 +39,15 @@
 #pages label:has(:checked) { --soft: #fff; background: var(--colour); color: #fff; }
 #pages :checked + i { border-color: #fff; background: #fff; }
 #pages label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-#pick .import { max-width: none; margin-top: 1rem; }
-#pick .import label { font-size: .9375rem; }
 
-/* How it works: the words on the left, what happens on the right */
+/* How it works */
 #parts { display: flex; gap: 4px; padding: 0; list-style: none; }
 #parts li { flex: 1; }
 #parts button { display: block; width: 100%; padding: .6rem 0; }
 #parts button::before { content: ""; display: block; height: 4px; background: linear-gradient(var(--colour) 0 0) 0 0 / 0 100% no-repeat var(--level-0); transition: background-size .4s var(--cut); }
 #parts .seen button::before { background-size: 100% 100%; }
-#film > div { flex: 1; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 40rem); align-items: center; justify-content: space-between; gap: 2rem 4rem; padding: 2rem 0; }
 #stage { position: relative; align-content: center; min-height: 25rem; font-size: 1.5rem; letter-spacing: -.025em; }
-#say > *, #stage > div { animation: rise .5s var(--cut) backwards; }
+@media (prefers-reduced-motion: no-preference) { .welcome > section, #say > *, #stage > div { animation: rise .5s var(--cut) backwards; } }
 @keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
 
 #stage h2 { margin-top: 1.5rem; font-size: 1rem; }
@@ -85,7 +98,7 @@
 @media (max-width: 66em) {
   .welcome { min-height: calc(100dvh - 3.5rem); padding: 1rem var(--gap); }
   .welcome .name { height: 1.6rem; margin: .5rem 0 1.5rem; }
-  #film > div { grid-template: auto 1fr / minmax(0, 1fr); gap: 1.25rem; padding-bottom: 0; }
+  .sides { grid-template: auto 1fr / minmax(0, 1fr); gap: 1.25rem; padding-bottom: 0; }
   #say { min-height: 7rem; }
 }
 @media (max-width: 44em) {
@@ -97,11 +110,18 @@
   #pages small { display: none; }
   #pick .foot { flex-wrap: wrap; gap: .25rem; }
   #pick .foot > * { flex: 1 0 100%; text-align: center; }
-  #pick .import { margin: 0; text-align: center; }
-  #film .foot { position: sticky; bottom: var(--bar); z-index: 6; gap: 1rem; margin-bottom: -1rem; padding-block: 1rem; background: var(--paper); }
+  #hello .sides { align-items: start; gap: 2rem; padding-top: 0; }
+  #hello h2 { margin-top: 1.5rem; }
+  #hello .option { margin-top: 1rem; }
+  #hello .choices { display: grid; grid-template-columns: 1fr 1fr; }
+  #hello [type="color"] { grid-column: 1 / -1; width: 100%; }
+  #hello .foot > * { flex: 1; }
+  #hello .import { margin: .25rem 0 0; text-align: center; }
+  .foot { position: sticky; bottom: var(--bar); z-index: 6; padding-block: 1rem; background: var(--paper); }
+  #film .foot { gap: 1rem; margin-bottom: -1rem; }
   #film .foot .button { flex: 1; }
 
-  #film > div { padding-top: 1rem; }
+  #film .sides { padding-top: 1rem; }
   #stage { min-height: 0; font-size: 1.1875rem; }
   #stage h2 { margin-top: 1rem; font-size: .9375rem; }
   #stage li { padding: 0; }
